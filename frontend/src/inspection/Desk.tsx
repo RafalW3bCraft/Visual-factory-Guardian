@@ -26,6 +26,8 @@ import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/barlow-condensed/latin-600.css";
 import "./desk.css";
+import Monitor from "./Monitor";
+import { identity, type Member } from "./work";
 
 type Trace = Stats & {
   source: Kind;
@@ -123,7 +125,14 @@ function report(rows: Trace[]) {
       ),
       "Meko • " +
         (r.provider?.context
-          ? JSON.stringify(r.provider.context)
+          ? "Conversation " +
+            r.provider.context.conversation +
+            " · " +
+            r.provider.context.matches.length +
+            " prior matches. " +
+            (r.provider.context.saved
+              ? "Outcome saved."
+              : "No confirmed write.")
           : "No confirmed retrieval"),
       "NVIDIA • " + (r.provider?.summary?.text || "No confirmed summary"),
       ...(r.provider?.warnings || []),
@@ -141,6 +150,10 @@ function report(rows: Trace[]) {
           " memory writes confirmed · " +
           rows.filter((r) => route(r) !== "Log for routine review").length +
           " escalated\n\n" +
+          "Review queue · " +
+          rows.filter((r) => !r.local && !r.verdict).length +
+          " decisions still need a human label.\n" +
+          "Readings indicate visibility or movement. Check the original footage before acting. Times refer to media playback.\n\n" +
           lines.join("\n\n"),
       ],
       { type: "text/plain" },
@@ -174,6 +187,8 @@ export default function Desk() {
   const [rows, setRows] = useState<Trace[]>([]),
     [agent, setAgent] = useState("shift-a"),
     [verdict, setVerdict] = useState("");
+  const [member, setMember] = useState<Member | null>(null);
+  const authorized = member?.role === "operator" || member?.role === "admin";
   const [providers, setProviders] = useState({
       meko: false,
       nvidia: false,
@@ -188,9 +203,12 @@ export default function Desk() {
   const [auto, setAuto] = useState(false);
   const nextCapture = useRef(0),
     remaining = useRef(0);
+  const [workspaceMode, setWorkspaceMode] = useState(false);
   const active = rows.find((r) => r.id === selection) ?? rows[0],
     reason = signal(stats, limit),
-    cloud = providers.operator && (providers.meko || providers.nvidia);
+    cloud =
+      (authorized || (!workspaceMode && providers.operator)) &&
+      (providers.meko || providers.nvidia);
   const reset = () => {
     previous.current = undefined;
     count.current = 0;
@@ -224,9 +242,15 @@ export default function Desk() {
   useEffect(() => {
     document.title = "Inspection desk · Venturo Tech";
     refresh();
+    identity()
+      .then(setMember)
+      .catch(() => setMember(null));
     fetch("/api/v1/providers")
       .then((r) => r.json())
-      .then(setProviders)
+      .then((data) => {
+        setProviders(data);
+        setWorkspaceMode(Boolean(data.workspace));
+      })
       .catch(() => {});
     const leave = () => {
       stop();
@@ -434,7 +458,7 @@ export default function Desk() {
     setAlert("");
   }
   async function review(save: boolean) {
-    if (!active || busy || !access) return;
+    if (!active || busy || (!authorized && !access)) return;
     setBusy(true);
     setAlert("");
     const {
@@ -449,19 +473,24 @@ export default function Desk() {
       ...metrics
     } = active;
     try {
-      const r = await fetch("/api/v1/review", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + access,
+      const r = await fetch(
+        authorized ? "/api/work/review" : "/api/v1/review",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(authorized
+              ? { "X-Venturo-User": String(member?.id) }
+              : { Authorization: "Bearer " + access }),
+          },
+          body: JSON.stringify({
+            ...metrics,
+            decision_id: id,
+            ...(save ? { verdict, approved: true } : {}),
+          }),
+          signal: AbortSignal.timeout(55000),
         },
-        body: JSON.stringify({
-          ...metrics,
-          decision_id: id,
-          ...(save ? { verdict, approved: true } : {}),
-        }),
-        signal: AbortSignal.timeout(55000),
-      });
+      );
       if (!r.ok)
         throw Error(
           r.status === 401
@@ -521,7 +550,7 @@ export default function Desk() {
             <h1>Inspection desk</h1>
           </div>
           <span>
-            <ShieldCheck size={17} /> Video stays on this device
+            <ShieldCheck size={17} /> Local by default · opt-in AI
           </span>
         </div>
         <div className="dg-grid">
@@ -628,6 +657,20 @@ export default function Desk() {
               </span>
               <span data-testid="count">{stats.samples} samples</span>
             </div>
+            <Monitor
+              key={sequence.current}
+              stats={stats}
+              history={history}
+              kind={kind}
+              zone={zone}
+              threshold={limit}
+              setLimit={setLimit}
+              playing={playing}
+              agent={agent}
+              video={video}
+              stop={stop}
+              choose={setTab}
+            />
           </section>
           <aside>
             <small>01 / CONNECT</small>
@@ -665,8 +708,8 @@ export default function Desk() {
                   />
                 </label>
                 <p>
-                  Open a local MP4, WebM or supported MOV. No audio capture or
-                  uploads.
+                  Open a local MP4, WebM or supported MOV. No audio capture.
+                  Frame sharing is optional.
                 </p>
               </>
             ) : tab === "camera" ? (
@@ -777,7 +820,7 @@ export default function Desk() {
               {auto
                 ? remaining.current + " captures remaining. "
                 : "Up to 10 local decisions per run. "}
-              No automatic cloud requests.
+              Timed capture stores readings locally.
             </p>
             <p>
               Flags visual changes and image quality. A technician must verify
@@ -957,17 +1000,21 @@ export default function Desk() {
                 label to the configured services. Meko can record this
                 interaction. Approval also saves the chosen label to memory.
               </p>
-              <label>
-                Operator key
-                <input
-                  type="password"
-                  autoComplete="off"
-                  value={access}
-                  onChange={(e) => setAccess(e.target.value)}
-                />
-              </label>
+              {!authorized && (
+                <label>
+                  Operator key
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    value={access}
+                    onChange={(e) => setAccess(e.target.value)}
+                  />
+                </label>
+              )}
               <button
-                disabled={busy || auto || !access || !!active.verdict}
+                disabled={
+                  busy || auto || (!authorized && !access) || !!active.verdict
+                }
                 onClick={() => review(false)}
               >
                 {busy ? "Processing…" : "Review selected decision"}
@@ -1002,7 +1049,9 @@ export default function Desk() {
                 !active.verdict && (
                   <>
                     <button
-                      disabled={busy || auto || !access || !verdict}
+                      disabled={
+                        busy || auto || (!authorized && !access) || !verdict
+                      }
                       onClick={() => review(true)}
                     >
                       Approve and save to Meko
@@ -1015,7 +1064,7 @@ export default function Desk() {
             <p>
               {cloud
                 ? "Capture a decision to request review."
-                : "Local screening is active. Cloud review needs server configuration."}
+                : "Local screening is active. Cloud review requires operator access and a configured provider."}
             </p>
           )}
         </section>

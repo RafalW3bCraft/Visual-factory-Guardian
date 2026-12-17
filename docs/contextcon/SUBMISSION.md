@@ -13,7 +13,7 @@ When a production camera flags a change, the next shift needs to know what moved
 1. Open the desk and set the change threshold to 5% to make normal line motion visible in the exercise. Press **Play factory sample** and then **Capture every 2 seconds** promptly. Let the recording finish.
 2. In the log, expand a scene change. **Replay frame** seeks to that moment in the current recording. Compare it with the prior frames using the playback controls. The operator decides whether to investigate.
 3. Scroll to **Explain this decision**. Follow the measured change, matching context if any, route, and operator label. Choose an outcome after examining the clip. **Record locally** keeps the review in this browser tab.
-4. Export the report. Check the counts for local decisions, confirmed cloud conversations, and approved memory writes. No provider evidence is claimed by the public demo with providers disabled.
+4. Export the report. Check the counts for local decisions, confirmed cloud conversations, and approved memory writes. The public exercise makes no claim of live provider evidence.
 
 ## One decision in plain language
 
@@ -21,7 +21,7 @@ In the [timed test](timed-shift.txt), the sample at 18.5 seconds had adequate li
 
 ## How the components work together
 
-- The browser reads a local file, a device camera or a trusted HTTPS gateway. It samples frames locally, computes measurements, applies ordered quality rules and assigns a decision ID. No video or camera credentials go to the review backend.
+- The browser reads a local file, a device camera or a trusted HTTPS gateway. It samples frames locally, computes measurements, applies ordered quality rules and assigns a decision ID. The default review sends measurements. A separate, explicit operator choice can send JPEG previews to NVIDIA. Camera credentials stay at the gateway.
 - Shift A and Shift B use separate agent IDs for cloud review. The review service reconstructs the signal and asks Meko for a small set of outcomes for that signal. A matching prior inspection request can escalate an otherwise routine entry. A matching camera issue can trigger a camera check. New visibility problems and scene changes always require attention.
 - The service reconnects to the same Meko session for the same decision, shift and measurements. The conversation includes the evidence, route and any prior labels. Approval requires a successful review and an operator-selected outcome. Only the approval path calls the memory write tool. The service cannot prevent provider-side extraction of facts from saved turns.
 - Optional NVIDIA NIM summarizes measurements and prior labels as text. Its output never drives the route. The audit includes provider tool timings and reported token totals when available. No dollar cost estimate is inferred.

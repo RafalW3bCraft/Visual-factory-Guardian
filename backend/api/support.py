@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 from PIL import Image
 from pydantic import Field, SecretStr
 
-from .inspection import NVIDIA_URL, Case, classify, nim_key
+from .inspection import NVIDIA_URL, Case, classify, nim_key, providers, run_review
 from .workspace import Form, database, digest, mail_ready, operator, session, throttle
 
 router = APIRouter(prefix="/api/work")
@@ -263,3 +263,13 @@ def voice(case: Case, u: Annotated[dict, Depends(operator)]):
         speak("Venturo Tech. " + classify(case) + ". Review the camera view."),
         media_type="audio/wav",
     )
+
+
+@router.post("/review")
+async def member_review(case: Case, u: Annotated[dict, Depends(operator)]):
+    flags = providers()
+    if not (flags["meko"] or flags["nvidia"]) or (case.approved and not flags["meko"]):
+        raise HTTPException(503, "Required service is not configured")
+    throttle(("review", u["id"]), 10)
+    throttle("nim", 60, 3600)
+    return await run_review(case, flags, str(u["id"]))

@@ -221,3 +221,41 @@ def test_provider_boundaries(clients, monkeypatch):
         },
     ).content.startswith(b"RIFF")
     assert "low light" in calls[1][1]["text"] and "@" not in calls[1][1]["text"]
+
+
+def test_operator_review_boundaries(clients, monkeypatch):
+    from backend.api import inspection
+
+    u, a = clients
+    u.post("/api/work/register", json=creds)
+    login_admin(a)
+    data = {
+        "decision_id": str(uuid.uuid4()),
+        "agent": "shift-a",
+        "zone": "centre",
+        "source": "gateway",
+        "samples": 5,
+        "threshold": 18,
+        "time": 7.3,
+        "change": 3,
+        "light": 6,
+        "detail": 2,
+    }
+    assert u.post("/api/work/review", json=data).status_code == 403
+    assert a.post("/api/v1/review", json=data).status_code == 403
+    assert (
+        a.post(
+            "/api/work/event", json=data, headers={"X-Venturo-User": "999"}
+        ).status_code
+        == 409
+    )
+    monkeypatch.setenv("NVIDIA_API_KEY", "fixture")
+
+    async def summary(*args):
+        return {"text": "Inspection review"}
+
+    monkeypatch.setattr(inspection, "summarize", summary)
+    assert (
+        a.post("/api/work/review", json=data).json()["summary"]["text"]
+        == "Inspection review"
+    )

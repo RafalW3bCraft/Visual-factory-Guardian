@@ -1,4 +1,11 @@
-# Pilot evidence · 17 December 2026
+# Venturo Tech release checks · December 17, 2026
+
+- [400 local sessions](venturo-journeys.csv) passed on the monitoring build with six Chromium workers, fifty runs per journey. Median elapsed time was 1,729 ms and nearest-rank p95 was 2,133 ms. The eight routes and their evidence boundaries are listed below. This run preceded final review authorization and report wording changes.
+- [Duration matrix](durations.csv) covers every whole minute from 1 through 60 on the workspace build. FFmpeg looped the licensed 20.7-second sample. The player verified duration, sought to the middle and the last four seconds, and produced a capture-ready reading at each point including startup. All 180 readings were within the default threshold. These are seek and playback checks, not continuous hour-long monitoring or defect tests.
+- An isolated local PostgreSQL instance exercised permissions, origin checks, session revocation, admin actions, redaction, email verification, alert cooldown, user separation and provider contracts. There were 131 passing Python tests, two skipped legacy integration tests and 35 passing frontend tests. Provider calls in automated tests use doubles. The mobile Chromium journey covered registration, promotion, forced re-login, camera setup guidance, calibration, manual and automatic observation saving, report download and logout.
+- Use scripts/verify_duration.py against a local build at 127.0.0.1 port 8127. Use scripts/verify_workspace.py with a disposable local PostgreSQL instance and test-only environment variables for the admin identity. TEST_DATABASE_URL must point to a dedicated test instance for the Python integration suite. Never target production with either account or load tests.
+
+## Earlier inspection pilot
 
 The inspection desk on commit 966f6ba was tested in isolated Chromium sessions against a local production build served by FastAPI. [Raw results](journeys.csv) include width, outcome and elapsed time. Six workers completed 400 journeys, with 400 passes. Median duration was 1,919 ms and the nearest-rank 95th percentile was 2,456 ms. Each duration covers page creation and scripted interactions, excluding context setup and teardown. Widths ranged from 360 to 1536 CSS pixels.
 

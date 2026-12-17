@@ -70,6 +70,7 @@ def nim_key():
 @router.get("/providers")
 def providers():
     return {
+        **({"workspace": True} if os.getenv("VENTURO_ORIGIN") else {}),
         "meko": bool(os.getenv("MEKO_API_KEY") and os.getenv("MEKO_DATAPACK_ID")),
         "nvidia": bool(nim_key()),
         "operator": len(os.getenv("VFG_OPERATOR_TOKEN", "").strip()) >= 24,
@@ -285,6 +286,11 @@ async def review(case: Case, authorization: str = Header(default="")):
         raise HTTPException(401, "Check operator access")
     if not (flags["meko"] or flags["nvidia"]) or (case.approved and not flags["meko"]):
         raise HTTPException(503, "Required service is not configured")
+    return await run_review(case, flags)
+
+
+async def run_review(case: Case, flags: dict, subject: str = ""):
+    review_key = subject + ":" + session_key(case)
     start = time.monotonic()
     while recent and start - recent[0] > 60:
         recent.popleft()
@@ -295,7 +301,7 @@ async def review(case: Case, authorization: str = Header(default="")):
             if start - stamp > 3600:
                 del cache[old]
     if case.approved:
-        if session_key(case) not in reviewed:
+        if review_key not in reviewed:
             raise HTTPException(412, "Review this exact capture before saving.")
         if case.decision_id in approvals:
             raise HTTPException(
@@ -309,7 +315,7 @@ async def review(case: Case, authorization: str = Header(default="")):
         try:
             result["context"] = await asyncio.wait_for(context(case, signal), 25)
             if not case.approved:
-                reviewed[session_key(case)] = time.monotonic()
+                reviewed[review_key] = time.monotonic()
         except Exception:  # noqa: BLE001 - redact third-party failures including nested SDK errors
             result["warnings"].append(
                 "Meko could not confirm this operation. Check the datapack before retrying."

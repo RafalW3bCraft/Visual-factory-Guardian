@@ -154,6 +154,9 @@ def session(request: Request):
                 u["role"] != "admin"
                 or (u["email"] == owner() and u["admin_stamp"] == stamp())
             ):
+                subject = request.headers.get("x-venturo-user")
+                if subject is not None and subject != str(u["id"]):
+                    raise HTTPException(409, "Account changed. Reopen the desk.")
                 return u
     raise HTTPException(401, "Sign in to continue.")
 

@@ -11,12 +11,16 @@ export type Member = {
 export async function request<T = unknown>(
   path: string,
   body?: unknown,
+  subject?: number,
 ): Promise<T> {
   const r = await fetch("/api/work/" + path, {
     ...(body !== undefined
       ? {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...(subject ? { "X-Venturo-User": String(subject) } : {}),
+          },
           body: JSON.stringify(body),
         }
       : {}),

@@ -196,6 +196,11 @@ async def _lifespan(app: FastAPI):
         len(scenarios_list),
         scenarios_list,
     )
+    if os.getenv("VENTURO_PROVIDER_CHECK"):
+        from threading import Thread
+        from .checks import probe
+
+        Thread(target=probe, daemon=True).start()
     yield
 
 

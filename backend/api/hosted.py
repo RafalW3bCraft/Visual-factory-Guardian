@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import HTTPException, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import support, workspace
@@ -35,6 +35,14 @@ DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 @app.middleware("http")
 async def boundaries(request: Request, call_next):
+    canonical = os.getenv("VENTURO_ORIGIN")
+    if (
+        canonical
+        and request.method == "GET"
+        and request.url.path in ("/account", "/admin", "/inspect")
+        and "https://" + request.headers.get("host", "") != canonical
+    ):
+        return RedirectResponse(canonical + request.url.path, 307)
     if request.url.path.startswith("/api/work/") and request.method != "GET":
         origin = os.getenv("VENTURO_ORIGIN") or str(request.base_url).rstrip("/")
         if (
@@ -55,6 +63,8 @@ async def boundaries(request: Request, call_next):
             return JSONResponse(
                 {"detail": "Request exceeds the inspection limit."}, 413
             )
+    if request.url.path == "/api/v1/review" and os.getenv("VENTURO_ORIGIN"):
+        return JSONResponse({"detail": "Sign in as an operator."}, 403)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"

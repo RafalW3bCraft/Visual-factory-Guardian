@@ -51,6 +51,31 @@ with sync_playwright() as p:
         "PASS register, sessions, admin promotion, revocation, login, mobile layout",
         flush=True,
     )
+    user.get_by_role("link", name="Network CCTV").click()
+    expect(user.get_by_label("HTTPS feed")).to_be_visible()
+    user.get_by_label("Ask for setup help").fill("connect camera")
+    user.get_by_role("button", name="Guide me locally").click()
+    expect(user.get_by_role("button", name="Connect camera")).to_be_visible()
+    user.get_by_role("button", name="Play factory sample").click()
+    user.wait_for_function("()=>document.querySelector('video').currentTime>4")
+    user.get_by_role("button", name="Auto-calibrate").click()
+    expect(user.get_by_text("Set change threshold to", exact=False)).to_be_visible()
+    user.get_by_role("button", name="Save observation").click()
+    expect(user.get_by_text("Saved ·", exact=False)).to_be_visible()
+    user.locator("input[type=range]").fill("1")
+    user.get_by_label("Save flagged measurements", exact=False).check()
+    expect(user.get_by_text("Saved · Scene change", exact=False)).to_be_visible(
+        timeout=10000
+    )
+    user.get_by_role("link", name="Workspace", exact=True).click()
+    expect(user.get_by_text("2 saved ·", exact=False)).to_be_visible()
+    with user.expect_download() as result:
+        user.get_by_role("button", name="Download history").click()
+    assert "Scene change" in result.value.path().read_text()
+    print(
+        "PASS guided setup, calibration, personal history, automatic flags, report",
+        flush=True,
+    )
     user.get_by_role("button", name="Sign out", exact=True).click()
     expect(user.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
     browser.close()

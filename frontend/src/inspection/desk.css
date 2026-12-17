@@ -430,3 +430,44 @@ body:has(.desk) {
 .desk header a[href="/account"] {
   margin-left: auto;
 }
+.vt-monitor {
+  padding: 22px;
+  border-top: 1px solid var(--edge);
+}
+.vt-monitor > small {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+}
+.vt-controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.desk .vt-monitor label:has(input[type="checkbox"]) {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.desk .vt-monitor input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 1px 0;
+}
+.desk .vt-reading {
+  white-space: pre-wrap;
+  color: #124c47;
+  background: #ecf6f4;
+  padding: 12px;
+  border-radius: 8px;
+}
+@media (max-width: 540px) {
+  .vt-monitor {
+    padding: 14px;
+  }
+  .vt-controls button {
+    flex-grow: 1;
+  }
+}

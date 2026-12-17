@@ -20,6 +20,8 @@ services:
         value: admin@venturo.cv
       - key: VENTURO_ADMIN_PASSWORD
         generateValue: true
+      - key: VENTURO_PROVIDER_CHECK
+        value: pilot-01
       - key: VENTURO_ORIGIN
         value: https://venturo.cv
 
