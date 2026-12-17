@@ -58,6 +58,35 @@ def datapack_ids(result, depth=0):
             yield from datapack_ids(result[key], depth + 1)
 
 
+def failure_hint(result):
+    """Return only fixed diagnostics, never provider text or identifiers."""
+    text = json.dumps(result, ensure_ascii=True).lower()
+    for hint, words in (
+        (
+            "conversation required",
+            ("conversation_id", "conversation id", "conversation_create"),
+        ),
+        ("agent required", ("agent_id", "agent id")),
+        (
+            "authentication",
+            (
+                "unauthorized",
+                "unauthenticated",
+                "invalid token",
+                "api key",
+                "authentication",
+            ),
+        ),
+        ("access denied", ("permission", "forbidden", "access denied")),
+        ("rate limit", ("rate_limit", "quota", "too many requests")),
+        ("missing datapack", ("not_found", "not found")),
+        ("invalid request", ("invalid", "argument", "validation")),
+    ):
+        if any(w in text for w in words):
+            return hint
+    return "unconfirmed response"
+
+
 async def check_datapack(session, target):
     """Verify the configured ID without creating a conversation or memory."""
     response = await session.call_tool("datapack_describe", {"datapack_id": target})
@@ -70,14 +99,23 @@ async def check_datapack(session, target):
     # Some Cloud responses contain descriptive metadata without the primary key.
     # Search for the exact project only, then require the configured UUID in a result.
     if rejected(result):
-        return "unconfirmed response"
+        reason = failure_hint(result)
+        if reason in ("authentication", "access denied", "rate limit"):
+            return reason
+    else:
+        reason = "no ID"
     listing = await session.call_tool(
         "datapack_search", {"name": "Venturo Tech", "limit": 5}
     )
     if listing.isError:
-        return "search declined"
-    if target in datapack_ids(decoded(listing)):
-        return "datapack verified by name and ID"
+        return reason + " / search declined"
+    candidates = decoded(listing)
+    if target in datapack_ids(candidates):
+        return "datapack verified by name and ID" + (
+            " (description declined)" if rejected(result) else ""
+        )
+    if rejected(candidates):
+        return reason + " / search " + failure_hint(candidates)
     return "unconfirmed search"
 
 
@@ -124,7 +162,7 @@ def probe():
             meko_check = (
                 os.getenv("MEKO_API_KEY")
                 and os.getenv("MEKO_DATAPACK_ID")
-                and claim(run + ":meko:v2")
+                and claim(run + ":meko:v3")
             )
     except HTTPException:
         print("Venturo probe: database unavailable", flush=True)

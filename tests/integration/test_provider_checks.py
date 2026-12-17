@@ -14,12 +14,20 @@ from backend.api import checks
         ({"data": {"datapack": {"id": "target"}}}, False, "datapack verified"),
         ({"result": [{"datapackId": "target"}]}, False, "datapack verified"),
         ({"result": '{"id":"target"}'}, False, "datapack verified"),
-        ({"ok": False, "id": "target"}, False, "unconfirmed response"),
-        ({"status": "failed", "id": "target"}, False, "unconfirmed response"),
+        ({"ok": False, "id": "target", "message": "quota"}, False, "rate limit"),
+        (
+            {"status": "failed", "id": "target", "message": "unauthorized"},
+            False,
+            "authentication",
+        ),
         ({"id": "other"}, False, "datapack mismatch"),
-        ({"error": "rejected", "id": "target"}, False, "unconfirmed response"),
+        ({"error": "forbidden", "id": "target"}, False, "access denied"),
         ({"id": "target"}, True, "request declined"),
-        ({"success": False, "id": "target"}, False, "unconfirmed response"),
+        (
+            {"success": False, "id": "target", "message": "permission denied"},
+            False,
+            "access denied",
+        ),
     ],
 )
 def test_datapack_probe(payload, failed, expected):
@@ -94,4 +102,22 @@ def test_scoped_search_requires_identity(row, expected):
     assert asyncio.run(checks.check_datapack(session, "target")) == expected
     session.call_tool.assert_awaited_with(
         "datapack_search", {"name": "Venturo Tech", "limit": 5}
+    )
+
+
+def test_failed_description_is_never_identity_evidence():
+    session = AsyncMock()
+    session.call_tool.side_effect = [
+        SimpleNamespace(
+            isError=False,
+            structuredContent={"error": "conversation_id required", "id": "target"},
+        ),
+        SimpleNamespace(
+            isError=False,
+            structuredContent={"error": "agent_id user-private", "id": "target"},
+        ),
+    ]
+    assert (
+        asyncio.run(checks.check_datapack(session, "target"))
+        == "conversation required / search agent required"
     )
