@@ -252,6 +252,9 @@ export default function App() {
           >
             AMD
           </button>
+          <a href="/inspect" className="back-to-film">
+            Inspect video
+          </a>
           <button onClick={() => setTeam(true)}>Project</button>
         </nav>
         <div className="header-actions">

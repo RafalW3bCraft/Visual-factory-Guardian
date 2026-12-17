@@ -8,3 +8,4 @@ scikit-learn==1.8.0
 pillow==13.0.0
 pydantic==2.13.4
 python-multipart==0.0.32
+mcp==1.29.0

@@ -347,6 +347,9 @@ export default function Landing() {
         <span className="cinema-header-note">
           EVIDENCE-DRIVEN INDUSTRIAL AI
         </span>
+        <a className="cinema-project-link" href="/inspect">
+          Inspect video <span>↗</span>
+        </a>
         <a className="cinema-project-link" href="#/demo">
           Demo mode <span>↗</span>
         </a>

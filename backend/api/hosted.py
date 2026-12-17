@@ -1,4 +1,5 @@
 """Same-origin production entry point. The standalone simulation API stays available."""
+
 from pathlib import Path
 
 from fastapi import HTTPException, Request
@@ -6,8 +7,10 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from .app import create_app
+from .inspection import router
 
 app = create_app()
+app.include_router(router)
 DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 
@@ -16,12 +19,14 @@ async def boundaries(request: Request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
-    response.headers["Permissions-Policy"] = "camera=(self), microphone=(), geolocation=()"
+    response.headers["Permissions-Policy"] = (
+        "camera=(self), microphone=(), geolocation=()"
+    )
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; "
         "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-        "media-src 'self' blob: https:; worker-src 'self' blob:; form-action 'self'"
+        "connect-src 'self' https:; media-src 'self' blob: https:; worker-src 'self' blob:; form-action 'self'"
     )
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"

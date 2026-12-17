@@ -1,0 +1,365 @@
+body:has(.desk) {
+  background: #f3f2ed;
+  color: #172527;
+}
+.desk {
+  font:
+    15px/1.5 "DM Sans",
+    sans-serif;
+  --edge: #d3d8d3;
+  --accent: #af440f;
+  --green: #00665e;
+}
+.desk header,
+.dg-title,
+.dg-strip,
+.dg-readings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.desk header {
+  background: #13272a;
+  color: white;
+  padding: 18px max(4vw, (100vw - 1250px)/2);
+  font-size: 14px;
+}
+.desk header a,
+.dg-strip span,
+.dg-title span,
+.desk button,
+.dg-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.desk a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.desk header a {
+  text-decoration: none;
+}
+.desk header a:first-child {
+  font: 10px/1.15 "DM Sans";
+  letter-spacing: 0.13em;
+}
+.desk header svg:first-child {
+  color: #ff9558;
+}
+.desk header b {
+  font-size: 16px;
+}
+.desk main {
+  width: min(92%, 1250px);
+  margin: auto;
+  padding-bottom: 38px;
+}
+.dg-title {
+  padding: 32px 0 24px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.desk small,
+.dg-strip,
+.dg-title span,
+.desk p,
+.desk footer {
+  font-size: 13px;
+  color: #536365;
+}
+.desk small {
+  font-family: monospace;
+  letter-spacing: 0.08em;
+}
+.dg-title small,
+.desk aside > small {
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--accent);
+}
+.desk h1,
+.desk h2,
+.desk p {
+  margin: 0;
+}
+.desk h1,
+.dg-cover h2 {
+  font:
+    600 clamp(44px, 5vw, 68px)/1.05 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.desk h2 {
+  font-size: 24px;
+  letter-spacing: -0.035em;
+}
+.dg-grid {
+  display: grid;
+  grid-template-columns: 1.82fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.dg-grid > *,
+.dg-audit {
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.dg-screen {
+  position: relative;
+  background: #101d1e;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+}
+.dg-screen video {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dg-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding: 6%;
+  background:
+    linear-gradient(5deg, #0f2123ed 0%, #1323267d 45%, #131a1c15 85%),
+    url(/images/factory-960.webp) center/cover;
+  color: #fff;
+}
+.dg-cover small {
+  color: white;
+  font-size: 11px;
+}
+.desk .dg-cover h2 {
+  font-size: clamp(30px, 4vw, 58px);
+  margin-bottom: 8px;
+}
+.dg-zone {
+  position: absolute;
+  inset: 25%;
+  border: 2px dashed #ffb490;
+  pointer-events: none;
+}
+.dg-strip {
+  padding: 14px 22px;
+  flex-wrap: wrap;
+}
+.dg-strip i {
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+  background: #879395;
+}
+.dg-strip .dg-on {
+  background: #058274;
+}
+.desk button,
+.dg-upload {
+  font:
+    500 14px "DM Sans",
+    sans-serif;
+  cursor: pointer;
+  border: 1px solid #a7b3b2;
+  min-height: 42px;
+  padding: 10px 16px;
+  justify-content: center;
+  border-radius: 7px;
+  background: white;
+  color: #122629;
+}
+.desk button:hover,
+.dg-upload:hover {
+  background: #eaf5f4;
+}
+.desk button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.desk button.dg-primary {
+  background: #b5440d;
+  color: white;
+  border: 0;
+}
+.desk button.dg-primary:hover {
+  background: #943708;
+}
+.desk button:focus-visible,
+.desk a:focus-visible,
+.dg-upload:focus-within,
+.desk input:focus-visible,
+.desk select:focus-visible {
+  outline: 3px solid #248ea0;
+  outline-offset: 2px;
+}
+.dg-readings {
+  padding: 20px 22px;
+  border-top: 1px solid var(--edge);
+  align-items: start;
+}
+.dg-readings div {
+  flex: 1;
+}
+.dg-readings strong {
+  display: block;
+  font: 600 clamp(25px, 3vw, 40px) "Barlow Condensed";
+  font-variant-numeric: tabular-nums;
+}
+.dg-chart {
+  margin: 0 22px;
+  display: flex;
+  align-items: end;
+  justify-content: end;
+  background: repeating-linear-gradient(
+    0deg,
+    #edf1ef 0 1px,
+    transparent 1px 20px
+  );
+  height: 80px;
+  position: relative;
+}
+.dg-chart i {
+  background: var(--green);
+  width: 1.48%;
+  margin-left: 0.18%;
+}
+.dg-chart div {
+  position: absolute;
+  width: 100%;
+  border-top: 1px dashed #cc531b;
+}
+.dg-strip b {
+  text-transform: capitalize;
+  color: var(--green);
+}
+.desk aside,
+.dg-audit {
+  padding: 24px;
+}
+.dg-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 15px 0;
+}
+.dg-tabs button {
+  flex-direction: column;
+  padding: 10px 2px;
+  font-size: 12px;
+  gap: 5px;
+}
+.dg-tabs [aria-pressed="true"] {
+  border-color: var(--green);
+  color: var(--green);
+  background: #ecf6f4;
+}
+.desk aside > button,
+.dg-upload,
+.desk input,
+.desk select {
+  width: 100%;
+}
+.dg-upload {
+  position: relative;
+  border: 1px dashed #839592;
+}
+.dg-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.desk p {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.desk p[role="alert"] {
+  color: #a82d11;
+}
+.desk hr {
+  margin: 18px 0;
+  border: 0;
+  border-top: 1px solid var(--edge);
+}
+.desk label:not(.dg-upload) {
+  display: block;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.desk input,
+.desk select {
+  display: block;
+  margin-top: 6px;
+  accent-color: var(--green);
+  min-width: 0;
+  font: inherit;
+}
+.desk input:not([type="range"]),
+.desk select {
+  padding: 10px;
+  border: 1px solid #a7b3b2;
+  background: #fff;
+  color: #182c30;
+  border-radius: 6px;
+}
+.dg-audit {
+  margin: 22px 0;
+}
+.dg-audit .dg-strip {
+  padding: 0;
+  color: #182c30;
+}
+.dg-audit .dg-strip:not(:first-child) {
+  margin-top: 20px;
+  border-top: 1px solid var(--edge);
+  padding-top: 18px;
+}
+.dg-log {
+  max-height: 300px;
+  overflow: auto;
+}
+.dg-log summary {
+  cursor: pointer;
+  padding: 12px 0;
+  border-top: 1px solid var(--edge);
+}
+@media (max-width: 880px) {
+  .dg-grid {
+    grid-template-columns: 1fr;
+  }
+  .dg-grid aside {
+    grid-row: 2;
+  }
+  .dg-readings small {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .dg-strip,
+  .dg-readings,
+  .dg-audit,
+  .desk aside {
+    padding: 14px;
+  }
+  .dg-title {
+    padding: 20px 0;
+  }
+  .dg-cover {
+    gap: 4px;
+  }
+  .dg-chart {
+    height: 42px;
+  }
+  .desk h2 {
+    font-size: 21px;
+  }
+  .dg-tabs button {
+    min-height: 60px;
+  }
+}

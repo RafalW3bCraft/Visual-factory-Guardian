@@ -1,9 +1,17 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import Site from "./Site";
+const Site = React.lazy(() =>
+  location.pathname === "/inspect"
+    ? import("./inspection/Desk")
+    : import("./Site"),
+);
 import "./base.css";
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <Site />
+    <React.Suspense
+      fallback={<div className="demo-loading">Opening Guardian…</div>}
+    >
+      <Site />
+    </React.Suspense>
   </React.StrictMode>,
 );

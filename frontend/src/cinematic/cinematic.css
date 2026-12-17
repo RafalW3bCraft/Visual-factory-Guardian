@@ -930,3 +930,15 @@
     display: initial;
   }
 }
+@media (max-width: 520px) {
+  .cinema-header {
+    gap: 6px;
+    margin: 0 4%;
+  }
+  .cinema-project-link span {
+    display: none;
+  }
+  .cinema-project-link {
+    white-space: nowrap;
+  }
+}
