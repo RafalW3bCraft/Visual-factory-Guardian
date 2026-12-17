@@ -48,7 +48,9 @@ export default function LivePanel({
     setBusy(true);
     setError("");
     try {
-      const api = new GuardianApi(import.meta.env.VITE_API_BASE_URL || "");
+      const api = new GuardianApi(
+        import.meta.env.VITE_API_BASE_URL || window.location.origin,
+      );
       await fn(api, controller.signal);
     } catch (e) {
       if (!controller.signal.aborted)
@@ -139,7 +141,7 @@ export default function LivePanel({
         </div>
         <span className="source-label">
           {run
-            ? "LIVE ANALYSIS · API DATA ONLY"
+            ? "SCENARIO API · CHECK SOURCE LABELS"
             : "LIVE ANALYSIS NOT YET VERIFIED"}
         </span>
         <p>
@@ -150,14 +152,12 @@ export default function LivePanel({
           <AlertTriangle size={18} />
           <div>
             <strong>
-              {ready
-                ? "Readiness check passed"
-                : "No backend has been verified in this repository"}
+              {ready ? "Readiness check passed" : "Connection pending"}
             </strong>
             <p>
               {ready
                 ? "The configured service advertises scenario, event, sensor and analysis capabilities. Individual responses are validated as they arrive."
-                : "A live API is not included. Configure VITE_API_BASE_URL using the integration contract to connect a service."}
+                : "Check the service before loading scenario data. Simulation events use synthetic evidence."}
             </p>
           </div>
         </div>

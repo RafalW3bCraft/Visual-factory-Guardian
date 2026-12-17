@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: visual-factory-guardian
+    runtime: docker
+    plan: free
+    branch: contextcon/guardian
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /readyz
+    autoDeployTrigger: commit
+    envVars:
+      - key: VFG_VISION_BACKEND
+        value: synthetic
+      - key: VFG_OPERATOR_TOKEN
+        generateValue: true

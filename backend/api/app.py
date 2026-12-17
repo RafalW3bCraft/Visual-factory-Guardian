@@ -383,6 +383,8 @@ def create_app() -> FastAPI:
         request: Request,
         scenario_id: str = Query(..., min_length=1),
     ) -> list[Event]:
+        if scenario_id not in request.app.state.scenarios:
+            raise HTTPException(status_code=404, detail="Unknown scenario")
         registry: RuntimeRegistry = request.app.state.registry
         backend: VisionBackend | None = request.app.state.backend
         if backend is None:
@@ -428,6 +430,8 @@ def create_app() -> FastAPI:
         scenario_id: str = Query(..., min_length=1),
         line_id: str = Query(..., min_length=1),
     ) -> list[Sensor]:
+        if scenario_id not in request.app.state.scenarios:
+            raise HTTPException(status_code=404, detail="Unknown scenario")
         registry: RuntimeRegistry = request.app.state.registry
         try:
             runtime = registry.get(scenario_id)

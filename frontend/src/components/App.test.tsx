@@ -1,9 +1,12 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 vi.mock("./Factory", () => ({
   default: () => <div data-testid="factory">3D test boundary</div>,
 }));
 import App from "../App";
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 describe("investigation interface", () => {
   it("navigates the full story and records only a demo review", () => {
     render(<App />);
@@ -49,7 +52,9 @@ describe("investigation interface", () => {
       screen.getByRole("button", { name: "Presentation mode" }),
     ).toBeInTheDocument();
   });
-  it("shows unconfigured backend failure and never enables live start", async () => {
+  it("shows same-origin service failure and never enables live start", async () => {
+    const request = vi.fn(async () => new Response("", { status: 503 }));
+    vi.stubGlobal("fetch", request);
     render(<App />);
     fireEvent.click(
       screen.getByRole("button", { name: /Backend not verified/ }),
@@ -59,8 +64,14 @@ describe("investigation interface", () => {
     ).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Check connection" }));
     await waitFor(() =>
-      expect(screen.getByRole("alert")).toHaveTextContent("not configured"),
+      expect(screen.getByRole("alert")).toHaveTextContent("HTTP 503"),
     );
+    expect(request.mock.calls[0]).toContain(
+      window.location.origin + "/api/v1/health",
+    );
+    expect(
+      screen.getByRole("button", { name: "Start live scenario" }),
+    ).toBeDisabled();
     expect(screen.getByRole("alert")).toHaveTextContent("No simulated results");
     fireEvent.click(
       screen.getByRole("button", { name: "Return to Guided Simulation" }),
