@@ -1,3 +1,4 @@
+import { graphicsProfile } from "../cinematic/graphics";
 import {
   Component,
   useEffect,
@@ -113,17 +114,8 @@ export default function Stage({
   reduced: boolean;
   paused: boolean;
 }) {
-  const [supported] = useState(() => {
-    try {
-      const c = document.createElement("canvas");
-      const gl = c.getContext("webgl2");
-      if (!gl) return false;
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-      return true;
-    } catch {
-      return false;
-    }
-  });
+  const [profile] = useState(graphicsProfile);
+  const light = profile === "light";
   const [lost, setLost] = useState(false),
     [visible, setVisible] = useState(!document.hidden);
   useEffect(() => {
@@ -131,17 +123,17 @@ export default function Stage({
     document.addEventListener("visibilitychange", f);
     return () => document.removeEventListener("visibilitychange", f);
   }, []);
-  if (!supported || lost) return <Simplified />;
+  if (profile === "fallback" || lost) return <Simplified />;
   return (
     <Boundary>
       <Canvas
         aria-label="Scroll-controlled 3D industrial production cell"
         role="img"
-        shadows
-        dpr={[1, window.innerWidth < 900 ? 1.2 : 1.5]}
+        shadows={!light}
+        dpr={light ? 0.65 : [1, window.innerWidth < 900 ? 1.2 : 1.5]}
         frameloop={visible && !reduced && !paused ? "always" : "demand"}
         camera={{ position: [11, 8, 12], fov: 40, near: 0.1, far: 180 }}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
+        gl={{ antialias: !light, powerPreference: "high-performance" }}
         onCreated={({ gl }) => {
           gl.domElement.addEventListener(
             "webglcontextlost",
@@ -153,7 +145,7 @@ export default function Stage({
           );
         }}
       >
-        <Lighting />
+        <Lighting light={light} />
         <Machinery clock={clock} />
         <CameraDirector clock={clock} />
         <AdaptiveDpr pixelated />

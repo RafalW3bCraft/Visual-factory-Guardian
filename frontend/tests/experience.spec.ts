@@ -174,8 +174,6 @@ test("presentation fits projector viewports and exposes fullscreen control", asy
     [1920, 1080],
   ]) {
     await page.setViewportSize({ width, height });
-    // Navigating to the same fragment keeps the existing document and its state.
-    await page.reload();
     await page.goto("/dashboard");
     await page.getByRole("button", { name: "Presentation mode" }).click();
     await page

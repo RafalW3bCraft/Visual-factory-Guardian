@@ -1,3 +1,4 @@
+import { graphicsProfile } from "../cinematic/graphics";
 import {
   useEffect,
   useRef,
@@ -211,17 +212,8 @@ class SceneBoundary extends Component<
   }
 }
 export default function Factory(props: Props) {
-  const [supported] = useState(() => {
-    try {
-      const canvas = document.createElement("canvas");
-      const gl = canvas.getContext("webgl2");
-      if (!gl) return false;
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-      return true;
-    } catch {
-      return false;
-    }
-  });
+  const [profile] = useState(graphicsProfile);
+  const light = profile === "light";
   const [lost, setLost] = useState(false);
   const clock = useRef<StoryClock>({
     progress: 0,
@@ -229,22 +221,22 @@ export default function Factory(props: Props) {
     paused: true,
   });
   const elements = useRef<(HTMLElement | null)[]>([]);
-  if (!supported || lost) return <Fallback />;
+  if (profile === "fallback" || lost) return <Fallback />;
   return (
     <SceneBoundary>
       <div className="webgl-scene">
         <Canvas
           role="img"
           aria-label="Interactive 3D production line"
-          shadows
-          dpr={[1, 1.5]}
+          shadows={!light}
+          dpr={light ? 0.65 : [1, 1.5]}
           frameloop={
             props.visible && !props.reduced && props.state.status === "playing"
               ? "always"
               : "demand"
           }
           camera={{ position: [11, 8, 13], fov: 42, near: 0.1, far: 90 }}
-          gl={{ antialias: true, powerPreference: "high-performance" }}
+          gl={{ antialias: !light, powerPreference: "high-performance" }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener(
               "webglcontextlost",
@@ -255,7 +247,7 @@ export default function Factory(props: Props) {
         >
           <color attach="background" args={["#101820"]} />
           <fog attach="fog" args={["#101820", 28, 65]} />
-          <Lighting />
+          <Lighting light={light} />
           <Machinery
             clock={clock}
             consoleTime={props.state.time}

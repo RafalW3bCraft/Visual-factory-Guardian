@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from backend.api.hosted import app
 
 payload = {
+    "decision_id": "307f391a-b14b-4702-9862-263066ff7cbb",
     "source": "file",
     "light": 23,
     "change": 51,
@@ -20,6 +21,10 @@ headers = {"Authorization": "Bearer " + key}
 
 @pytest.fixture
 def client(monkeypatch):
+    from backend.api import inspection
+
+    monkeypatch.setattr(inspection, "approvals", {})
+    monkeypatch.setattr(inspection, "reviewed", {})
     for name in ("MEKO_API_KEY", "MEKO_DATAPACK_ID", "NVIDIA_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("VFG_OPERATOR_TOKEN", key)
@@ -79,17 +84,34 @@ def test_learning_requires_review_and_recalls_on_second_shift(client, monkeypatc
         "/api/v1/review", json={**payload, "verdict": "camera issue"}, headers=headers
     )
     assert r.status_code == 422 and not calls
+    approval = {**payload, "verdict": "camera issue", "approved": True}
+    assert (
+        client.post("/api/v1/review", json=approval, headers=headers).status_code == 412
+    )
+    assert (
+        client.post("/api/v1/review", json=payload, headers=headers).status_code == 200
+    )
+    assert (
+        client.post(
+            "/api/v1/review", json={**approval, "threshold": 9}, headers=headers
+        ).status_code
+        == 412
+    )
     r = client.post(
         "/api/v1/review",
         json={**payload, "verdict": "camera issue", "approved": True},
         headers=headers,
     )
     assert r.json()["context"]["saved"]
+    assert (
+        client.post("/api/v1/review", json=approval, headers=headers).status_code == 409
+    )
     b = client.post(
         "/api/v1/review", json={**payload, "agent": "shift-b"}, headers=headers
     )
     assert b.json()["context"]["matches"] and b.json()["summary"] is None
     assert calls == [
+        ("shift-a", None, "low light"),
         ("shift-a", "camera issue", "low light"),
         ("shift-b", None, "low light"),
     ]
@@ -102,3 +124,97 @@ def test_render_health_and_restricted_scenario(client):
         == 404
     )
     assert client.get("/api/v1/providers").headers["cache-control"] == "no-store"
+
+
+def test_turn_preserves_identity_and_filters_memory():
+    import asyncio
+
+    from backend.api.inspection import Case, trace_turn
+
+    calls = []
+
+    async def mcp(name, **kw):
+        calls.append((name, kw))
+        if name == "conversation_create":
+            return {"conversation": {"id": "test-cid"}}
+        if name == "context_search":
+            return {
+                "items": [
+                    "unrelated private content",
+                    "VFG1 | within threshold | inspection required",
+                    "VFG1 | low light | camera issue",
+                ]
+            }
+        return {"success": True}
+
+    case = Case(**{**payload, "light": 50, "change": 6})
+    first = asyncio.run(trace_turn(case, "within threshold", mcp))
+    assert first["route"] == "Queue human inspection"
+    assert first["matches"] == ["VFG1 | within threshold | inspection required"]
+    assert "private" not in str(first) and "private" not in str(calls)
+    assert all(name != "memory_add" for name, _ in calls)
+    second = asyncio.run(
+        trace_turn(
+            case.model_copy(
+                update={"approved": True, "verdict": "inspection required"}
+            ),
+            "within threshold",
+            mcp,
+        )
+    )
+    assert second["saved"] and calls[-1][0] == "memory_add"
+    assert calls[0][1]["session_id"] == calls[3][1]["session_id"]
+    assert calls[2][1]["seed"] != calls[5][1]["seed"]
+    assert all(
+        kw["conversation_id"] == "test-cid"
+        for name, kw in calls
+        if name != "conversation_create"
+    )
+
+
+def test_provider_failure_never_claims_memory(client, monkeypatch):
+    from backend.api import inspection
+
+    async def fail(*args):
+        raise RuntimeError("sensitive upstream body")
+
+    for var in ["NVIDIA_API_KEY", "MEKO_API_KEY", "MEKO_DATAPACK_ID"]:
+        monkeypatch.setenv(var, "stub")
+    monkeypatch.setattr(inspection, "context", fail)
+    monkeypatch.setattr(inspection, "summarize", fail)
+    result = client.post("/api/v1/review", json=payload, headers=headers)
+    assert "sensitive" not in result.text
+    assert result.json()["context"] is None and len(result.json()["warnings"]) == 2
+    assert not inspection.reviewed
+
+
+def test_provider_payload_excludes_local_identifiers(monkeypatch):
+    import asyncio
+
+    import httpx
+
+    from backend.api import inspection
+    from backend.api.inspection import Case
+
+    real = httpx.AsyncClient
+    sent = []
+
+    def handler(request):
+        sent.append(request.content)
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "Check the scene."}}],
+                "usage": {"total_tokens": 34},
+            },
+        )
+
+    monkeypatch.setenv("NVIDIA_API_KEY", "stub")
+    monkeypatch.setattr(
+        inspection.httpx,
+        "AsyncClient",
+        lambda **kw: real(transport=httpx.MockTransport(handler), **kw),
+    )
+    result = asyncio.run(inspection.summarize(Case(**payload), "low light", []))
+    assert result["tokens"] == 34 and len(sent) == 1
+    assert b"decision_id" not in sent[0] and b"verdict" not in sent[0]

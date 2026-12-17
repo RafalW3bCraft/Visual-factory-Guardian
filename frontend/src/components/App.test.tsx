@@ -27,6 +27,17 @@ describe("investigation interface", () => {
       "Every defect",
     );
   });
+  it("lets an operator interrupt the guide and keeps the selected evidence", () => {
+    render(<App />);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Launch investigation" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Skip to evidence" }));
+    expect(screen.getByRole("slider")).toHaveValue("44");
+    expect(screen.getByText("Thermal process instability")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("slider"), { target: { value: 8 } });
+    expect(screen.getByText("Thermal process instability")).toBeInTheDocument();
+  });
   it("switches product evidence without mixing temperature windows", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Inspect Camera" }));

@@ -35,11 +35,21 @@ type Trace = Stats & {
   signal: string;
   at: string;
   id: string;
+  session: number;
+  local?: string;
+  attempts?: Review[];
   verdict?: string;
   provider?: Review;
 };
 type Review = {
-  context?: { conversation: string; matches: string[]; saved: boolean } | null;
+  route: string;
+  context?: {
+    conversation: string;
+    query: string;
+    matches: string[];
+    saved: boolean;
+    steps: { tool: string; duration_ms: number }[];
+  } | null;
   summary?: { text: string; tokens: number } | null;
   warnings: string[];
   duration_ms: number;
@@ -55,6 +65,21 @@ const names = {
   camera: "Device camera",
   gateway: "Network CCTV",
 };
+function route(r: Trace) {
+  if (r.provider?.context) return r.provider.route;
+  if (r.signal === "within threshold") return "Log for routine review";
+  if (r.signal === "scene change") return "Queue human inspection";
+  return "Check camera quality";
+}
+function explain(r: Trace) {
+  if (r.signal === "low light")
+    return `Brightness was ${r.light}%, below the 25% minimum. A dark image may hide changes.`;
+  if (r.signal === "overexposure")
+    return `Brightness was ${r.light}%, above the 93% limit. Highlights may obscure detail.`;
+  if (r.signal === "low detail")
+    return `Edge detail was ${r.detail}%, below 0.7%. Check the view for blur or obstruction.`;
+  return `${r.change}% of sampled pixels changed. That ${r.change >= r.threshold ? "met or exceeded" : "fell below"} the ${r.threshold}% threshold.`;
+}
 function report(rows: Trace[]) {
   const lines = rows.map((r) =>
     [
@@ -70,7 +95,32 @@ function report(rows: Trace[]) {
         r.detail +
         "%.",
       "Triage • " + r.signal + " (change threshold " + r.threshold + "%).",
-      r.agent + " • " + (r.verdict || "Awaiting review"),
+      "Why • " + explain(r),
+      "Route • " + route(r),
+      r.agent + " • " + (r.verdict || r.local || "Awaiting review"),
+      ...(r.attempts || []).map(
+        (t) =>
+          "Review • " +
+          t.duration_ms +
+          " ms · " +
+          (t.context?.steps
+            .map((x) => x.tool + " (" + x.duration_ms + " ms)")
+            .join(" → ") || "No Meko confirmation") +
+          " · " +
+          (t.summary?.tokens != null
+            ? t.summary.tokens + " NVIDIA tokens"
+            : "Token count unavailable") +
+          " · " +
+          t.route +
+          (t.context
+            ? " · " +
+              t.context.conversation +
+              " · " +
+              t.context.matches.join(", ")
+            : "") +
+          " " +
+          t.warnings.join(" "),
+      ),
       "Meko • " +
         (r.provider?.context
           ? JSON.stringify(r.provider.context)
@@ -84,7 +134,13 @@ function report(rows: Trace[]) {
       [
         "Visual Factory Guardian | Shift report\n" +
           rows.length +
-          " records · visual screening only · no machinery control\n\n" +
+          " records · visual screening only · no machinery control\n" +
+          rows.filter((r) => r.provider?.context).length +
+          " Meko conversations confirmed · " +
+          rows.filter((r) => r.verdict).length +
+          " memory writes confirmed · " +
+          rows.filter((r) => route(r) !== "Log for routine review").length +
+          " escalated\n\n" +
           lines.join("\n\n"),
       ],
       { type: "text/plain" },
@@ -114,7 +170,7 @@ export default function Desk() {
     [history, setHistory] = useState<number[]>([]);
   const [rows, setRows] = useState<Trace[]>([]),
     [agent, setAgent] = useState("shift-a"),
-    [verdict, setVerdict] = useState("inspection required");
+    [verdict, setVerdict] = useState("");
   const [providers, setProviders] = useState({
       meko: false,
       nvidia: false,
@@ -125,7 +181,11 @@ export default function Desk() {
     [alert, setAlert] = useState("");
   const previous = useRef<Uint8Array | undefined>(undefined),
     count = useRef(0);
-  const active = rows[0],
+  const [selection, select] = useState("");
+  const [auto, setAuto] = useState(false);
+  const nextCapture = useRef(0),
+    remaining = useRef(0);
+  const active = rows.find((r) => r.id === selection) ?? rows[0],
     reason = signal(stats, limit),
     cloud = providers.operator && (providers.meko || providers.nvidia);
   const reset = () => {
@@ -135,6 +195,8 @@ export default function Desk() {
     setHistory([]);
   };
   function stop() {
+    remaining.current = 0;
+    setAuto(false);
     ++sequence.current;
     dispose.current();
     dispose.current = () => {};
@@ -163,16 +225,23 @@ export default function Desk() {
       .then((r) => r.json())
       .then(setProviders)
       .catch(() => {});
-    const leave = () => stop();
+    const leave = () => {
+      stop();
+      setAccess("");
+      setUrl("");
+    };
+    navigator.mediaDevices?.addEventListener?.("devicechange", refresh);
     window.addEventListener("pagehide", leave);
     return () => {
       window.removeEventListener("pagehide", leave);
+      navigator.mediaDevices?.removeEventListener?.("devicechange", refresh);
       sequence.current++;
       dispose.current();
     };
   }, []);
   async function start(source: Kind, file?: File) {
     stop();
+    if (source === "sample") setTab("file");
     const id = sequence.current,
       v = video.current!;
     const fail = (message: string) => {
@@ -206,7 +275,7 @@ export default function Desk() {
       } else if (source === "gateway") {
         const address = streamUrl(url);
         if (
-          address.pathname.endsWith(".m3u8") &&
+          address.pathname.toLowerCase().endsWith(".m3u8") &&
           !v.canPlayType("application/vnd.apple.mpegurl")
         ) {
           const { default: Hls } = await import("hls.js");
@@ -295,8 +364,56 @@ export default function Desk() {
     const timer = setInterval(tick, 250);
     return () => clearInterval(timer);
   }, [playing, zone, kind]);
+  // A stalled live stream must never produce new decisions from an old frame.
+  useEffect(() => {
+    if (kind !== "camera" && kind !== "gateway") return;
+    const generation = sequence.current;
+    const timer = window.setTimeout(
+      () => {
+        if (sequence.current !== generation) return;
+        stop();
+        setProblem(
+          "No fresh frames. Check the device or gateway and reconnect.",
+        );
+      },
+      stats.samples ? 10000 : 25000,
+    );
+    return () => clearTimeout(timer);
+  }, [kind, stats.samples, status]);
+  useEffect(() => {
+    if (
+      !auto ||
+      busy ||
+      !playing ||
+      !kind ||
+      stats.samples < 2 ||
+      !remaining.current ||
+      stats.time < nextCapture.current
+    )
+      return;
+    capture();
+    nextCapture.current = stats.time + 2;
+    if (--remaining.current === 0) setAuto(false);
+  }, [auto, stats, busy, playing, kind]);
+  function toggleRun() {
+    if (auto) {
+      remaining.current = 0;
+      setAuto(false);
+      return;
+    }
+    remaining.current = Math.min(10, 100 - rows.length);
+    nextCapture.current = 0;
+    setAuto(true);
+  }
   function capture() {
-    if (!kind || stats.samples < 2 || busy) return;
+    if (
+      !kind ||
+      stats.samples < 2 ||
+      busy ||
+      status === "Buffering" ||
+      rows.length >= 100
+    )
+      return;
     const row = {
       ...stats,
       source: kind,
@@ -305,9 +422,12 @@ export default function Desk() {
       zone,
       signal: reason,
       at: new Date().toISOString(),
-      id: crypto.randomUUID().slice(0, 8),
+      id: crypto.randomUUID(),
+      session: sequence.current,
     };
-    setRows((old) => [row, ...old].slice(0, 100));
+    setRows((old) => [row, ...old]);
+    select(row.id);
+    setVerdict("");
     setAlert("");
   }
   async function review(save: boolean) {
@@ -317,6 +437,9 @@ export default function Desk() {
     const {
       id,
       at,
+      session,
+      local,
+      attempts,
       signal: label,
       provider,
       verdict: prior,
@@ -331,6 +454,7 @@ export default function Desk() {
         },
         body: JSON.stringify({
           ...metrics,
+          decision_id: id,
           ...(save ? { verdict, approved: true } : {}),
         }),
         signal: AbortSignal.timeout(55000),
@@ -339,18 +463,27 @@ export default function Desk() {
         throw Error(
           r.status === 401
             ? "Check your operator key."
-            : r.status === 429
-              ? "Review limit reached. Try again later."
-              : "Cloud review unavailable. Check service settings.",
+            : r.status === 409
+              ? "Save already attempted. Verify this decision in Meko."
+              : r.status === 412
+                ? "Review expired. Review this decision again before approval."
+                : r.status === 429
+                  ? "Review limit reached. Try again later."
+                  : "Cloud review unavailable. Check service settings.",
         );
       const outcome: Review = await r.json();
-      if (save && provider?.summary) outcome.summary = provider.summary;
+      const display = {
+        ...outcome,
+        summary: save ? provider?.summary : outcome.summary,
+        context: outcome.context ?? provider?.context,
+      };
       setRows((old) =>
         old.map((row) =>
           row.id === id
             ? {
                 ...row,
-                provider: outcome,
+                provider: display,
+                attempts: [...(row.attempts || []), outcome],
                 verdict: save && outcome.context?.saved ? verdict : prior,
               }
             : row,
@@ -400,9 +533,11 @@ export default function Desk() {
                   setPlaying(true);
                   setStatus("Playing");
                 }}
+                onSeeking={reset}
                 onWaiting={() => {
                   setPlaying(false);
                   setStatus("Buffering");
+                  reset();
                 }}
                 onPause={() => {
                   setPlaying(false);
@@ -411,6 +546,8 @@ export default function Desk() {
                 onEnded={() => {
                   setPlaying(false);
                   setStatus("Ended");
+                  setAuto(false);
+                  remaining.current = 0;
                 }}
                 onSeeked={reset}
                 onError={() => {
@@ -607,11 +744,31 @@ export default function Desk() {
             </label>
             <button
               className="dg-primary"
-              disabled={!kind || stats.samples < 2 || busy}
+              disabled={
+                !kind ||
+                stats.samples < 2 ||
+                busy ||
+                auto ||
+                rows.length >= 100 ||
+                status === "Buffering"
+              }
               onClick={capture}
             >
               <ScanLine size={18} /> Capture decision
             </button>
+            <button
+              className="dg-run"
+              disabled={!auto && (!playing || busy || rows.length >= 100)}
+              onClick={toggleRun}
+            >
+              {auto ? "Stop timed capture" : "Capture every 2 seconds"}
+            </button>
+            <p>
+              {auto
+                ? remaining.current + " captures remaining. "
+                : "Up to 10 local decisions per run. "}
+              No automatic cloud requests.
+            </p>
             <p>
               Flags visual changes and image quality. A technician must verify
               defects and equipment condition.
@@ -630,31 +787,150 @@ export default function Desk() {
             samples the image four times per second. A change counts pixels
             whose brightness shifts by at least 24 of 255 levels.
           </p>
+          {rows.length === 100 && (
+            <p role="status">
+              Log full. Export this report before reloading the page to begin a
+              new shift.
+            </p>
+          )}
           {active && (
-            <div className="dg-log">
-              {rows.map((r) => (
-                <details key={r.id}>
-                  <summary>
-                    {r.agent} · {r.time}s · {r.signal} · {r.change}% change
-                  </summary>
-                  <p>
-                    {r.at} · {names[r.source]} · {r.zone} · {r.samples} samples
-                    · Light {r.light}% · Detail {r.detail}% · Threshold{" "}
-                    {r.threshold}%
-                  </p>
-                  <p>
-                    {r.light < 25 || r.light > 93 || r.detail < 0.7
-                      ? "Image quality takes priority. Brightness under 25%, over 93% or detail below 0.7% calls for review."
-                      : "Change " +
-                        (r.change >= r.threshold
-                          ? "met or exceeded"
-                          : "was below") +
-                        " the selected threshold."}{" "}
-                    {r.verdict || "Awaiting operator decision."}
-                  </p>
-                </details>
-              ))}
-            </div>
+            <>
+              <div className="dg-summary">
+                <div>
+                  <small>NEEDS ATTENTION</small>
+                  <strong>
+                    {
+                      rows.filter(
+                        (r) =>
+                          route(r) !== "Log for routine review" &&
+                          !r.local &&
+                          !r.verdict,
+                      ).length
+                    }
+                  </strong>
+                </div>
+                <div>
+                  <small>REVIEWED</small>
+                  <strong>
+                    {rows.filter((r) => r.verdict || r.local).length}
+                  </strong>
+                </div>
+                <div>
+                  <small>MEKO TRACES</small>
+                  <strong>
+                    {rows.filter((r) => r.provider?.context).length}
+                  </strong>
+                </div>
+              </div>
+              <div className="dg-log">
+                {rows.map((r) => (
+                  <details key={r.id}>
+                    <summary>
+                      {r.agent} · {r.time}s · {r.signal} · {r.change}% change{" "}
+                      {r.verdict || r.local ? " · Reviewed" : ""}
+                    </summary>
+                    <p>
+                      {r.at} · {names[r.source]} · {r.zone} · {r.samples}{" "}
+                      samples · Light {r.light}% · Detail {r.detail}% ·
+                      Threshold {r.threshold}%
+                    </p>
+                    <p>
+                      {explain(r)} {route(r)}.{" "}
+                      {r.verdict || r.local || "Awaiting operator decision."}
+                    </p>
+                    {r.provider?.context && (
+                      <p>Meko conversation {r.provider.context.conversation}</p>
+                    )}
+                    <button
+                      disabled={busy || auto || active.id === r.id}
+                      onClick={() => {
+                        select(r.id);
+                        setVerdict("");
+                        setAlert("");
+                      }}
+                    >
+                      {active.id === r.id ? "Selected" : "Select for review"}
+                    </button>
+                    {r.session === sequence.current &&
+                      (kind === "file" || kind === "sample") && (
+                        <button
+                          disabled={auto || busy}
+                          onClick={() => {
+                            const v = video.current!;
+                            v.pause();
+                            v.currentTime = r.time;
+                            select(r.id);
+                            setVerdict("");
+                            setAlert("");
+                            v.scrollIntoView({ block: "center" });
+                          }}
+                        >
+                          Replay frame
+                        </button>
+                      )}
+                  </details>
+                ))}
+              </div>
+              <section className="dg-explain">
+                <small>EXPLAIN THIS DECISION · {active.id.slice(0, 8)}</small>
+                <h2>{route(active)}</h2>
+                <p>
+                  <b>1. Image check</b> · {names[active.source]} at{" "}
+                  {active.time}s · {active.zone} view. {explain(active)}
+                </p>
+                <p>
+                  <b>2. Prior decisions</b> ·{" "}
+                  {active.provider?.context
+                    ? active.provider.context.matches
+                        .map((m) => m.split(" | ").at(-1))
+                        .join(", ") || "Meko found no matching labels."
+                    : "No confirmed lookup. The local rules determine the route."}
+                </p>
+                <p>
+                  <b>3. Operator</b> · {active.agent} ·{" "}
+                  {active.verdict
+                    ? active.verdict + " · Saved in Meko"
+                    : active.local
+                      ? active.local + " · This tab only"
+                      : "Awaiting review."}
+                </p>
+                {!active.verdict && (
+                  <>
+                    <label>
+                      Verified outcome
+                      <select
+                        value={verdict}
+                        onChange={(e) => setVerdict(e.target.value)}
+                        disabled={busy || auto}
+                      >
+                        <option value="">
+                          Choose after checking the footage
+                        </option>
+                        {[
+                          "inspection required",
+                          "camera issue",
+                          "expected activity",
+                        ].map((v) => (
+                          <option key={v}>{v}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <button
+                      disabled={!verdict || busy || auto}
+                      onClick={() =>
+                        setRows((old) =>
+                          old.map((r) =>
+                            r.id === active.id ? { ...r, local: verdict } : r,
+                          ),
+                        )
+                      }
+                    >
+                      Record locally
+                    </button>
+                  </>
+                )}
+              </section>
+            </>
           )}
           <div className="dg-strip">
             <strong>Cloud review</strong>
@@ -666,9 +942,9 @@ export default function Desk() {
           {cloud && active ? (
             <>
               <p>
-                Review sends the latest measurements and shift label to the
-                configured services. Meko can record this interaction. Approval
-                also saves the chosen label to memory.
+                Review sends the selected measurements, decision ID and shift
+                label to the configured services. Meko can record this
+                interaction. Approval also saves the chosen label to memory.
               </p>
               <label>
                 Operator key
@@ -680,10 +956,10 @@ export default function Desk() {
                 />
               </label>
               <button
-                disabled={busy || !access || !!active.verdict}
+                disabled={busy || auto || !access || !!active.verdict}
                 onClick={() => review(false)}
               >
-                {busy ? "Processing…" : "Review latest decision"}
+                {busy ? "Processing…" : "Review selected decision"}
               </button>
               {active.provider && (
                 <div role="status">
@@ -696,6 +972,16 @@ export default function Desk() {
                           "No matching labels returned")}
                   </p>
                   <p>{active.provider.summary?.text}</p>
+                  {active.attempts?.map((t, i) => (
+                    <p key={i}>
+                      {t.duration_ms} ms ·{" "}
+                      {t.context?.steps
+                        .map((x) => x.tool + " " + x.duration_ms + " ms")
+                        .join(" → ") || "No Meko confirmation"}{" "}
+                      {t.summary?.tokens != null &&
+                        " · " + t.summary.tokens + " NVIDIA tokens"}
+                    </p>
+                  ))}
                   <p>{active.provider.warnings.join(" ")}</p>
                   <p>{active.verdict && "Saved · " + active.verdict}</p>
                 </div>
@@ -704,23 +990,8 @@ export default function Desk() {
                 active.provider?.context &&
                 !active.verdict && (
                   <>
-                    <label>
-                      Verified outcome
-                      <select
-                        value={verdict}
-                        onChange={(e) => setVerdict(e.target.value)}
-                      >
-                        {[
-                          "inspection required",
-                          "camera issue",
-                          "expected activity",
-                        ].map((v) => (
-                          <option key={v}>{v}</option>
-                        ))}
-                      </select>
-                    </label>
                     <button
-                      disabled={busy || !access}
+                      disabled={busy || auto || !access || !verdict}
                       onClick={() => review(true)}
                     >
                       Approve and save to Meko

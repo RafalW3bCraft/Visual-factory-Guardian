@@ -363,3 +363,64 @@ body:has(.desk) {
     min-height: 60px;
   }
 }
+.dg-run {
+  margin-top: 8px;
+}
+.dg-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+.dg-summary div,
+.dg-explain {
+  border-radius: 10px;
+  background: #f2f6f5;
+  padding: 16px;
+}
+.dg-summary div:first-child {
+  background: #fff2e8;
+  color: var(--accent);
+}
+.dg-summary strong {
+  display: block;
+  font:
+    600 32px/1.25 "Barlow Condensed",
+    sans-serif;
+}
+.dg-summary small {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.dg-explain {
+  margin-top: 16px;
+  border-left: 4px solid var(--green);
+}
+.dg-explain h2 {
+  margin-top: 6px;
+}
+.dg-explain small {
+  color: var(--green);
+}
+.dg-explain select {
+  max-width: 420px;
+}
+.dg-log button {
+  margin: 0 8px 10px 0;
+}
+.dg-upload:focus-within {
+  outline: 3px solid var(--green);
+}
+@media (max-width: 560px) {
+  .dg-summary div {
+    padding: 10px;
+  }
+  .dg-summary small {
+    font-size: 10px;
+    display: block;
+    min-height: 30px;
+  }
+  .dg-summary {
+    gap: 4px;
+  }
+}

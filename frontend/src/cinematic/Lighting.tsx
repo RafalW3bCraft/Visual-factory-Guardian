@@ -1,15 +1,15 @@
 import { Environment, Lightformer, SoftShadows } from "@react-three/drei";
 /** Shared studio rig: broad reflections describe metal, soft contact shadows anchor it. */
-export default function Lighting() {
+export default function Lighting({ light = false }: { light?: boolean }) {
   return (
     <>
-      <SoftShadows size={12} samples={8} focus={0.4} />
+      {!light && <SoftShadows size={12} samples={8} focus={0.4} />}
       <ambientLight intensity={0.4} />
       <hemisphereLight args={["#eff6ff", "#716c5f", 0.75]} />
       <directionalLight
         position={[-3, 10, 7]}
         intensity={2.6}
-        castShadow
+        castShadow={!light}
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-10}
         shadow-camera-right={10}
@@ -23,7 +23,7 @@ export default function Lighting() {
         intensity={1.3}
         color="#bbd2e0"
       />
-      <Environment resolution={256} frames={1}>
+      <Environment resolution={light ? 64 : 256} frames={1}>
         <Lightformer
           position={[0, 8, 0]}
           rotation={[Math.PI / 2, 0, 0]}

@@ -51,10 +51,10 @@ export default function App() {
     ...initialState,
     status: reduced ? "idle" : "playing",
   });
-  const [scene, setScene] = useState(0),
-    [focus, setFocus] = useState<Equipment>("overview"),
+  const [manualScene, setScene] = useState(0),
+    [manualFocus, setFocus] = useState<Equipment>("overview"),
     [cameraKey, setCameraKey] = useState(0),
-    [selected, setSelected] = useState("P-001"),
+    [manualSelection, setSelected] = useState("P-001"),
     [metric, setMetric] = useState<Metric>("temperature"),
     [presentation, setPresentation] = useState(false),
     [autoguide, setAutoguide] = useState(false),
@@ -62,6 +62,34 @@ export default function App() {
     [team, setTeam] = useState(false),
     [notice, setNotice] = useState(""),
     [visible, setVisible] = useState(!document.hidden);
+  // Derive the guided scene in the same render as the clock. Pending timer
+  // updates can no longer overwrite a user's navigation after a slow frame.
+  const scene = !autoguide
+    ? manualScene
+    : state.time >= 50
+      ? 6
+      : state.time >= 44
+        ? 5
+        : state.time >= 38
+          ? 4
+          : state.time >= 35
+            ? 3
+            : state.time >= 32
+              ? 2
+              : 1;
+  const focus = autoguide ? scenes[scene].focus : manualFocus;
+  const selected = autoguide
+    ? state.time >= 32
+      ? "P-004"
+      : "P-001"
+    : manualSelection;
+  function manualControl() {
+    if (!autoguide) return;
+    setScene(scene);
+    setFocus(focus);
+    setSelected(selected);
+    setAutoguide(false);
+  }
   const event =
     inspections.find((e) => e.productId === selected) ?? inspections[0];
   const story = scenes[scene];
@@ -89,27 +117,9 @@ export default function App() {
     }, 50);
     return () => clearInterval(timer);
   }, [state.status, visible, backend]);
-  useEffect(() => {
-    if (!autoguide || presentation) return;
-    const next =
-      state.time >= 50
-        ? 6
-        : state.time >= 44
-          ? 5
-          : state.time >= 38
-            ? 4
-            : state.time >= 35
-              ? 3
-              : state.time >= 32
-                ? 2
-                : 1;
-    setScene(next);
-    setFocus(scenes[next].focus);
-    if (state.time >= 32) setSelected("P-004");
-  }, [Math.floor(state.time), autoguide, presentation]);
   function go(next: number) {
     const n = Math.max(0, Math.min(8, next));
-    setAutoguide(false);
+    manualControl();
     setScene(n);
     setFocus(scenes[n].focus);
     dispatch({ type: "seek", value: scenes[n].time });
@@ -124,20 +134,20 @@ export default function App() {
     dispatch({ type: "start" });
   }
   function seek(value: number) {
-    setAutoguide(false);
+    manualControl();
     dispatch({ type: "seek", value });
   }
   function product(id: string) {
     const item = inspections.find((e) => e.productId === id);
     if (!item) return;
-    setAutoguide(false);
+    manualControl();
     setSelected(id);
     dispatch({ type: "seek", value: item.time });
     setScene(2);
     setFocus("camera");
   }
   function selectEquipment(id: Equipment) {
-    setAutoguide(false);
+    manualControl();
     setFocus(id);
     setCameraKey((k) => k + 1);
     if (id === "temperature" || id === "vibration" || id === "motor") {
@@ -151,7 +161,7 @@ export default function App() {
     if (id === "conveyor") setScene(1);
   }
   function reset() {
-    setAutoguide(false);
+    manualControl();
     dispatch({ type: "reset" });
     setScene(0);
     setSelected("P-001");
@@ -269,7 +279,7 @@ export default function App() {
             className="presentation-button"
             onClick={() => {
               setPresentation(!presentation);
-              setAutoguide(false);
+              manualControl();
             }}
           >
             {presentation ? <Minimize size={15} /> : <Maximize size={15} />}
@@ -377,6 +387,7 @@ export default function App() {
                 </span>
                 <button
                   onClick={() => {
+                    manualControl();
                     setFocus("overview");
                     setCameraKey((k) => k + 1);
                   }}

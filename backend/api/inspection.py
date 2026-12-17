@@ -16,12 +16,18 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 router = APIRouter(prefix="/api/v1")
 recent = deque()
+# Single-worker pilot. Retain a bounded write guard for ambiguous provider timeouts.
+approvals: dict[str, float] = {}
+reviewed: dict[str, float] = {}
 MEKO_URL = "https://mcp.mekodata.ai/mcp"
 NVIDIA_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
 
 
 class Case(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False, strict=True)
+    decision_id: str = Field(
+        pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    )
     source: Literal["file", "sample", "camera", "gateway"]
     zone: Literal["full", "centre"]
     agent: Literal["shift-a", "shift-b"]
@@ -77,7 +83,7 @@ def decoded(result):
     try:
         return json.loads(parts[0])
     except ValueError:
-        return parts
+        raise ValueError("Provider did not return structured data") from None
 
 
 def conversation_id(data):
@@ -89,6 +95,91 @@ def conversation_id(data):
             if name in data:
                 return conversation_id(data[name])
     raise ValueError("No conversation identifier")
+
+
+def session_key(case: Case) -> str:
+    # Re-open the precise same Meko conversation for review, retry and approval.
+    data = case.model_dump_json(exclude={"approved", "verdict"})
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "guardian:v2:" + data))
+
+
+def route_for(signal, matches):
+    if signal in {"low light", "overexposure", "low detail"}:
+        return "Check camera quality"
+    if signal == "scene change" or any(
+        m.endswith("inspection required") for m in matches
+    ):
+        return "Queue human inspection"
+    if any(m.endswith("camera issue") for m in matches):
+        return "Check camera quality"
+    return "Log for routine review"
+
+
+async def trace_turn(case, signal, tool):
+    sid = session_key(case)
+    cid = conversation_id(
+        await tool(
+            "conversation_create",
+            session_id=sid,
+            title=f"Guardian {case.agent} · {case.decision_id[:8]}",
+        )
+    )
+    if not re.fullmatch(r"[a-zA-Z0-9._:-]{1,150}", cid):
+        raise ValueError("Invalid conversation identifier")
+    query = "VFG1 | " + signal
+    found = await tool(
+        "context_search",
+        conversation_id=cid,
+        query=query,
+        limit=5,
+        force_source="memory",
+    )
+    if not isinstance(found, (dict, list)):
+        raise TypeError("Invalid search")
+    data = json.dumps(found, ensure_ascii=False)
+    if re.search(
+        r'"(?:status|source_status)"\s*:\s*"(?:error|failed|unavailable|skipped)"', data
+    ):
+        raise ValueError("Meko search was unavailable")
+    # Only known classifications can influence the routing decision.
+    pattern = (
+        re.escape(query)
+        + r" \| (?:camera issue|expected activity|inspection required)\b"
+    )
+    matches = list(dict.fromkeys(re.findall(pattern, data)))[:5]
+    route = route_for(signal, matches)
+    stage = "approval" if case.approved else "review"
+    record = query + " | " + case.verdict if case.approved else ""
+    metrics = (
+        f"{case.source}, {case.zone} view at {case.time}s. "
+        f"{case.samples} samples, light {case.light}%, detail {case.detail}%, "
+        f"change {case.change}%, threshold {case.threshold}%."
+    )
+    await tool(
+        "conversation_add_message",
+        conversation_id=cid,
+        seed=str(uuid.uuid5(uuid.UUID(sid), stage)),
+        input=f"Review inspection {case.decision_id}.",
+        output=f"{metrics} Visual signal: {signal}. Prior labels: {matches}. Route: {route}. "
+        + (
+            f"Operator outcome: {case.verdict}." if record else "Awaiting human review."
+        ),
+        metadata={"decision_id": case.decision_id, "stage": stage, "shift": case.agent},
+    )
+    if record:
+        await tool(
+            "memory_add",
+            conversation_id=cid,
+            text=record,
+            metadata={"decision_id": case.decision_id},
+        )
+    return {
+        "conversation": cid,
+        "query": query,
+        "matches": matches,
+        "saved": bool(record),
+        "route": route,
+    }
 
 
 async def context(case, signal):
@@ -115,55 +206,32 @@ async def context(case, signal):
                             name, {"datapack_id": datapack, "agent_id": agent, **kw}
                         )
                     )
-                    if isinstance(result, dict) and (
-                        result.get("error") or result.get("success") is False
+                    if not isinstance(result, (list, dict)) or (
+                        isinstance(result, dict)
+                        and (
+                            result.get("error")
+                            or result.get("success") is False
+                            or result.get("status") in ("failed", "error")
+                        )
                     ):
                         raise ValueError("Meko returned an error")
                     return result
 
-                cid = conversation_id(
-                    await tool(
-                        "conversation_create",
-                        session_id=str(uuid.uuid4()),
-                        title="Guardian " + case.agent,
+                steps = []
+
+                async def timed(name, **kw):
+                    begin = time.monotonic()
+                    result = await tool(name, **kw)
+                    steps.append(
+                        {
+                            "tool": name,
+                            "duration_ms": round((time.monotonic() - begin) * 1000),
+                        }
                     )
-                )
-                query = "VFG1 | " + signal
-                found = await tool(
-                    "context_search",
-                    conversation_id=cid,
-                    query=query,
-                    limit=5,
-                    force_source="memory",
-                )
-                # Never relay free-form datapack content, documents or prompts.
-                data = json.dumps(found, ensure_ascii=False)
-                if re.search(
-                    r'"(?:status|source_status)"\s*:\s*"(?:error|failed|unavailable|skipped)"',
-                    data,
-                ):
-                    raise ValueError("Meko search was unavailable")
-                pattern = (
-                    re.escape(query)
-                    + r" \| (?:camera issue|expected activity|inspection required)\b"
-                )
-                matches = list(dict.fromkeys(re.findall(pattern, data)))[:5]
-                record = query + " | " + case.verdict if case.approved else ""
-                await tool(
-                    "conversation_add_message",
-                    conversation_id=cid,
-                    input="Review " + signal + " from " + case.source,
-                    output=f"{len(matches)} matching outcomes. "
-                    + (record or "Awaiting operator review."),
-                )
-                if record:
-                    await tool("memory_add", conversation_id=cid, text=record)
-                return {
-                    "conversation": cid,
-                    "query": query,
-                    "matches": matches,
-                    "saved": bool(record),
-                }
+                    return result
+
+                turn = await trace_turn(case, signal, timed)
+                return {**turn, "steps": steps}
 
 
 async def summarize(case, signal, matches):
@@ -186,7 +254,7 @@ async def summarize(case, signal, matches):
                             {
                                 "signal": signal,
                                 "measurements": case.model_dump(
-                                    exclude={"verdict", "approved"}
+                                    exclude={"verdict", "approved", "decision_id"}
                                 ),
                                 "prior_labels": matches,
                             }
@@ -220,12 +288,26 @@ async def review(case: Case, authorization: str = Header(default="")):
         recent.popleft()
     if len(recent) >= 15:
         raise HTTPException(429, "Review limit reached. Try later.")
+    for cache in (reviewed, approvals):
+        for old, stamp in list(cache.items()):
+            if start - stamp > 3600:
+                del cache[old]
+    if case.approved:
+        if session_key(case) not in reviewed:
+            raise HTTPException(412, "Review this exact capture before saving.")
+        if case.decision_id in approvals:
+            raise HTTPException(
+                409, "Approval already attempted. Verify the Meko record."
+            )
+        approvals[case.decision_id] = start
     recent.append(start)
     signal = classify(case)
     result = {"signal": signal, "context": None, "summary": None, "warnings": []}
     if flags["meko"]:
         try:
             result["context"] = await asyncio.wait_for(context(case, signal), 25)
+            if not case.approved:
+                reviewed[session_key(case)] = time.monotonic()
         except Exception:  # noqa: BLE001 - redact third-party failures including nested SDK errors
             result["warnings"].append(
                 "Meko could not confirm this operation. Check the datapack before retrying."
@@ -238,5 +320,6 @@ async def review(case: Case, authorization: str = Header(default="")):
             )
         except Exception:  # noqa: BLE001 - redact third-party failures including nested SDK errors
             result["warnings"].append("NVIDIA summary unavailable.")
+    result["route"] = route_for(signal, (result["context"] or {}).get("matches", []))
     result["duration_ms"] = round((time.monotonic() - start) * 1000)
     return result
