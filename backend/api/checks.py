@@ -5,12 +5,13 @@ import base64
 import io
 import json
 import os
+import uuid
 
 import httpx
 from fastapi import HTTPException
 from PIL import Image
 
-from .inspection import MEKO_URL, decoded, nim_key
+from .inspection import MEKO_URL, conversation_id, decoded, nim_key
 from .support import Question, ask_nim, speak
 from .workspace import database
 
@@ -87,9 +88,36 @@ def failure_hint(result):
     return "unconfirmed response"
 
 
-async def check_datapack(session, target):
+async def verify_connection(session, target):
+    # Meko Cloud requires a conversation for tool access. Deduplicate across releases.
+    created = await session.call_tool(
+        "conversation_create",
+        {
+            "datapack_id": target,
+            "agent_id": "venturo-connectivity",
+            "session_id": str(
+                uuid.uuid5(uuid.NAMESPACE_URL, "venturo:connectivity:" + target)
+            ),
+            "title": "Venturo Tech connection check (no inspections)",
+        },
+    )
+    if created.isError:
+        return "connection conversation declined"
+    data = decoded(created)
+    if rejected(data):
+        return "connection conversation " + failure_hint(data)
+    try:
+        cid = conversation_id(data)
+    except ValueError:
+        return "missing connection conversation ID"
+    return await check_datapack(session, target, cid)
+
+
+async def check_datapack(session, target, cid):
     """Verify the configured ID without creating a conversation or memory."""
-    response = await session.call_tool("datapack_describe", {"datapack_id": target})
+    response = await session.call_tool(
+        "datapack_describe", {"datapack_id": target, "conversation_id": cid}
+    )
     if response.isError:
         return "request declined"
     result = decoded(response)
@@ -105,7 +133,7 @@ async def check_datapack(session, target):
     else:
         reason = "no ID"
     listing = await session.call_tool(
-        "datapack_search", {"name": "Venturo Tech", "limit": 5}
+        "datapack_search", {"name": "Venturo Tech", "limit": 5, "conversation_id": cid}
     )
     if listing.isError:
         return reason + " / search declined"
@@ -134,7 +162,7 @@ async def check_meko():
             ClientSession(reader, writer) as session,
         ):
             await session.initialize()
-            return await check_datapack(session, os.environ["MEKO_DATAPACK_ID"])
+            return await verify_connection(session, os.environ["MEKO_DATAPACK_ID"])
     except Exception:  # noqa: BLE001 - contain MCP task groups at this logging boundary
         # Provider errors may contain authorization headers or customer metadata.
         return "unavailable"
@@ -162,7 +190,7 @@ def probe():
             meko_check = (
                 os.getenv("MEKO_API_KEY")
                 and os.getenv("MEKO_DATAPACK_ID")
-                and claim(run + ":meko:v3")
+                and claim(run + ":meko:v4")
             )
     except HTTPException:
         print("Venturo probe: database unavailable", flush=True)
