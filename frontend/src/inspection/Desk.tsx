@@ -292,6 +292,21 @@ export default function Desk() {
         setProblem(message);
       }
     };
+    // Reject invalid inputs before replacing the previous run summary.
+    let address: URL | undefined;
+    if (source === "gateway") {
+      try {
+        address = streamUrl(url);
+      } catch (error) {
+        setUrl("");
+        return fail((error as Error).message);
+      }
+    } else setUrl("");
+    if (
+      source === "file" &&
+      (!file || !/\.(mp4|webm|mov|m4v)$/i.test(file.name))
+    )
+      return fail("Select an MP4, WebM or MOV video.");
     run.current = new Run(source);
     setKind(source);
     setStatus("Opening");
@@ -315,8 +330,7 @@ export default function Desk() {
           fail("Camera disconnected. Reconnect to resume.");
         v.srcObject = stream;
         refresh();
-      } else if (source === "gateway") {
-        const address = streamUrl(url);
+      } else if (source === "gateway" && address) {
         if (
           address.pathname.toLowerCase().endsWith(".m3u8") &&
           !v.canPlayType("application/vnd.apple.mpegurl")
@@ -335,9 +349,7 @@ export default function Desk() {
           player.loadSource(address.href);
           player.attachMedia(v);
         } else v.src = address.href;
-      } else if (source === "file") {
-        if (!file || !/\.(mp4|webm|mov|m4v)$/i.test(file.name))
-          return fail("Select an MP4, WebM or MOV video.");
+      } else if (source === "file" && file) {
         const local = URL.createObjectURL(file);
         dispose.current = () => URL.revokeObjectURL(local);
         v.src = local;
@@ -713,6 +725,7 @@ export default function Desk() {
               video={video}
               stop={stop}
               choose={(mode) => {
+                setProblem("");
                 setTab(mode);
                 setUrl("");
                 document
@@ -799,6 +812,7 @@ export default function Desk() {
                     value={url}
                     onChange={(e) => {
                       if (kind) stop();
+                      setProblem("");
                       setUrl(e.target.value);
                     }}
                   />
@@ -883,6 +897,7 @@ export default function Desk() {
                 current={{ source: tab, zone, threshold: limit }}
                 apply={(p) => {
                   if (kind) return;
+                  setProblem("");
                   setTab(p.source);
                   setUrl("");
                   setDevice("");

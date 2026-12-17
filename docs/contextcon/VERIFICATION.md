@@ -1,11 +1,21 @@
 # Venturo Tech release checks · December 17, 2026
 
-- [400 local sessions](venturo-journeys.csv) passed on the monitoring build with six Chromium workers, fifty runs per journey. Median elapsed time was 1,934.5 ms and nearest-rank p95 was 2,351 ms. The eight routes and their evidence boundaries are listed below. This run included the source preset, session and monitoring summary changes. It used six workers on a local build.
+- [400 local sessions](venturo-journeys.csv) passed on the monitoring build with six Chromium workers, fifty runs per journey. Median elapsed time was 1,821.5 ms and nearest-rank p95 was 2,361 ms. The eight routes and their evidence boundaries are listed below. This run included camera error recovery and built-in voice support. A later text edit clarified voice availability on the account page.
 - [Duration matrix](durations.csv) covers every whole minute from 1 through 60 on the workspace build. FFmpeg looped the licensed 20.7-second sample. The player verified duration, sought to the middle and the last four seconds, and produced a capture-ready reading at each point including startup. All 180 readings were within the default threshold. These are seek and playback checks, not continuous hour-long monitoring or defect tests.
 - An isolated local PostgreSQL instance exercised permissions, origin checks, session revocation, admin actions, redaction, email verification, alert cooldown, user separation and provider contracts. There were 135 passing Python tests, two skipped legacy integration tests and 38 passing frontend tests. Provider calls in automated tests use doubles. The mobile Chromium journey covered registration, promotion, forced re-login, camera setup guidance, calibration, manual and automatic observation saving, private preset reload, assistant confirmation, report downloads, history deletion, password replacement and cross-tab shutdown on logout.
 - Use scripts/verify_duration.py against a local build at 127.0.0.1 port 8127. Use scripts/verify_workspace.py with a disposable local PostgreSQL instance and test-only environment variables for the admin identity. TEST_DATABASE_URL must point to a dedicated test instance for the Python integration suite. Never target production with either account or load tests.
 
-The workspace, assistance and trace audit modules had 89% combined statement coverage on the local PostgreSQL run. All 17 simulation, accessibility and rendering checks passed. The updated NVIDIA models responded to a text question and a synthetic blue-frame probe on Render. This only establishes connectivity. The Chromium journeys, duration checks and simulation tests ran before a final singular/plural wording change.
+The workspace, assistance and trace audit modules had 89% combined statement coverage on the local PostgreSQL run. All 17 simulation, accessibility and rendering checks passed. The updated NVIDIA models responded to a text question and a synthetic blue-frame probe on Render. This only establishes connectivity. The duration and full simulation suites preceded the speech and camera recovery changes.
+
+## Browser alert and source checks
+
+[verify_alerts.py](../../scripts/verify_alerts.py) starts FastAPI on loopback against a disposable PostgreSQL instance. Set TEST_DATABASE_URL to a new database on 127.0.0.1, build the frontend and run `python scripts/verify_alerts.py` with Playwright Chromium installed. The script creates throwaway records. It intercepts provider calls in the test process. No mail is sent and no real provider keys are needed.
+
+- Chromium played a built-in clip with system speech disabled, then automatically played a scene-change alert after a threshold adjustment. All five clips decoded to non-silent PCM. Physical speakers require a separate listening check.
+- The browser rejected direct RTSP and embedded credentials. Editing the feed or using guided camera setup cleared the previous error.
+- A viewer verified the registered mailbox through an in-memory test outbox, enabled email, generated a flag, saw the cooldown and later disabled email. The test confirmed no second dispatch.
+- The operator exercised simulated AssemblyAI success and failure, NVIDIA text and JPEG prompts, automatic frame sharing, separate notification timers and permission reset after changing sources. Suspension ended the account session and blocked sign-in.
+- On the live dashboard, the synthetic thermal-drift scenario returned 171 telemetry records and six events. Selecting evt-004 loaded evidence. Refresh and stop both succeeded. These records are simulated.
 
 ## Playback and export evidence
 

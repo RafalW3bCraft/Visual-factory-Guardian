@@ -536,7 +536,9 @@ export default function Account() {
                         NVIDIA NIM · {user.nim ? "Key configured" : "Offline"}
                         <br />
                         AssemblyAI ·{" "}
-                        {user.voice ? "Key configured" : "Browser fallback"}
+                        {user.voice
+                          ? "Key configured"
+                          : "Built-in speech available"}
                       </p>
                       {user.role === "viewer" && (
                         <p>

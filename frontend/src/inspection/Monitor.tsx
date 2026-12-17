@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { AudioLines, Bell, ScanEye, SlidersHorizontal } from "lucide-react";
 import { type Kind, type Stats, type Zone, signal } from "./signals";
+import clips from "./voice.json";
 import { instruction } from "./session";
 import { request, type Member } from "./work";
 type Params = {
@@ -74,7 +75,9 @@ export default function Monitor({
     [image, attach] = useState(false),
     [saving, saveBusy] = useState(false);
   const utterance = useRef(0),
-    last = useRef(0),
+    lastVoice = useRef(0),
+    lastSave = useRef(0),
+    voiceRequest = useRef<AbortController | null>(null),
     consecutive = useRef(0),
     lastAi = useRef(0),
     audio = useRef<HTMLAudioElement | null>(null),
@@ -95,8 +98,7 @@ export default function Monitor({
 
     return () => {
       live.current = false;
-      audio.current?.pause();
-      window.speechSynthesis?.cancel();
+      silence();
     };
   }, []);
   async function save() {
@@ -117,13 +119,33 @@ export default function Monitor({
       saveBusy(false);
     }
   }
-  async function speak() {
-    const id = ++utterance.current;
+  function silence() {
+    utterance.current++;
+    voiceRequest.current?.abort();
     audio.current?.pause();
     window.speechSynthesis?.cancel();
-    const text = "Venturo Tech. " + label + ". Review the camera view.";
-    if (operator && me?.voice) {
+  }
+  async function speak() {
+    if (!ready || label === "Waiting for frames") return;
+    silence();
+    const id = utterance.current;
+    const currentAlert = () => live.current && id === utterance.current;
+    const player = audio.current ?? (audio.current = new Audio());
+    async function play(blob: Blob, provider: string) {
+      if (!currentAlert()) return;
+      const url = URL.createObjectURL(blob);
+      player.src = url;
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      await player.play();
+      if (currentAlert()) sound(provider + " · " + label);
+    }
+    const cloud = operator && me?.voice;
+    if (cloud) {
+      const controller = new AbortController();
+      voiceRequest.current = controller;
+      const timer = setTimeout(() => controller.abort(), 10000);
       try {
+        sound("Preparing voice alert…");
         const r = await fetch("/api/work/voice", {
           method: "POST",
           headers: {
@@ -131,32 +153,47 @@ export default function Monitor({
             "X-Venturo-User": String(me.id),
           },
           body: JSON.stringify(current()),
-          signal: AbortSignal.timeout(18000),
+          signal: controller.signal,
         });
         if (!r.ok) throw Error();
-        const blob = await r.blob();
-        if (!live.current || id !== utterance.current) return;
-        const url = URL.createObjectURL(blob),
-          player = new Audio(url);
-        audio.current = player;
-        setTimeout(() => URL.revokeObjectURL(url), 30000);
-        await player.play();
-        sound("AssemblyAI voice");
+        await play(await r.blob(), "AssemblyAI voice");
         return;
       } catch {
-        sound("AssemblyAI unavailable. Trying browser speech.");
+        if (!currentAlert()) return;
+      } finally {
+        clearTimeout(timer);
       }
     }
-    if (!live.current || id !== utterance.current) return;
-    if (!window.speechSynthesis) {
-      sound("Speech unavailable. Use visual alerts.");
-      return;
+    // All five fixed clips ship together. Local alerts reveal no signal to a provider.
+    try {
+      const bytes = Uint8Array.from(atob(clips[label]), (c) => c.charCodeAt(0));
+      await play(
+        new Blob([bytes], { type: "audio/mpeg" }),
+        cloud ? "AssemblyAI unavailable. Built-in voice" : "Built-in voice",
+      );
+    } catch {
+      if (!currentAlert()) return;
+      const message =
+        "Audio unavailable. Check sound permissions and select Test voice.";
+      const local = window.speechSynthesis
+        ?.getVoices()
+        .find((v) => v.localService && /^en(-|$)/i.test(v.lang));
+      if (!local) {
+        sound(message);
+        return;
+      }
+      const words = new SpeechSynthesisUtterance(
+        "Venturo Tech. " + label + ". Review the camera view.",
+      );
+      words.voice = local;
+      words.onstart = () => {
+        if (currentAlert()) sound("Device voice · " + label);
+      };
+      words.onerror = () => {
+        if (currentAlert()) sound(message);
+      };
+      window.speechSynthesis.speak(words);
     }
-    const words = new SpeechSynthesisUtterance(text);
-    words.onerror = () => sound("Speech unavailable. Check device audio.");
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(words);
-    sound("Browser speech requested");
   }
   async function consult(prompt: string, include: boolean) {
     if (pending) return;
@@ -297,11 +334,14 @@ export default function Monitor({
     }
     if (++consecutive.current < 3) return;
     const now = Date.now();
-    if (now - last.current < 30000 || !(monitor || voice || analyze)) return;
-    last.current = now;
-    note("Review " + label + " at " + stats.time + " s.");
-    if (voice) void speak();
-    if (monitor) void save();
+    if (voice && now - lastVoice.current >= 30000) {
+      lastVoice.current = now;
+      void speak();
+    }
+    if (monitor && !saving && now - lastSave.current >= 30000) {
+      lastSave.current = now;
+      void save();
+    }
     if (analyze && now - lastAi.current >= 60000 && !pending) {
       lastAi.current = now;
       void consult(
@@ -315,9 +355,9 @@ export default function Monitor({
       <small>LINE ASSISTANT</small>
       <h2>Monitor this source</h2>
       <p>
-        After three flagged samples in a row, notify at most once every 30
-        seconds. Keep this tab open and playing. Switching sources resets
-        permissions.
+        Three flagged samples in a row trigger enabled alerts. Voice and saved
+        readings each have a 30-second cooldown. Test voice first and keep this
+        tab open and playing. Switching sources resets permissions.
       </p>
       <div className="vt-controls">
         <button onClick={calibrate} disabled={!ready}>
@@ -343,16 +383,15 @@ export default function Monitor({
           onChange={(e) => {
             talk(e.target.checked);
             if (!e.target.checked) {
-              utterance.current++;
-              window.speechSynthesis?.cancel();
-              audio.current?.pause();
+              silence();
+              sound("Voice alerts off.");
             }
           }}
         />
         Voice alerts ·{" "}
         {operator && me?.voice
-          ? "AssemblyAI with browser fallback"
-          : "browser speech"}
+          ? "AssemblyAI with built-in fallback"
+          : "built-in speech"}
       </label>
       {me ? (
         <>
