@@ -1,4 +1,4 @@
-# Visual Factory Guardian pilot plan
+# Venturo Tech pilot plan
 
 Track 07, Show Your Work. Baseline c97c6ec8, before ContextCon changes. The existing AMD scenario, industrial artwork, frontend and Python analysis engine remain separately identifiable. Confirm reuse eligibility with the organizers before entering.
 

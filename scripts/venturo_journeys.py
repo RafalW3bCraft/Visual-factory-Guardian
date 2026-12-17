@@ -194,7 +194,7 @@ def main():
     parser.add_argument("--count", type=int, default=400)
     parser.add_argument("--workers", type=int, default=5)
     parser.add_argument("--screens", action="store_true")
-    parser.add_argument("--out", default="/tmp/guardian-results.json")
+    parser.add_argument("--out", default="/tmp/venturo-results.json")
     args = parser.parse_args()
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))

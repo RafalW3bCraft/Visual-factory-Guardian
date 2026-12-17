@@ -16,7 +16,7 @@ import "./global.css";
 import "./cinematic.css";
 const Stage = lazy(() => import("./Stage"));
 gsap.registerPlugin(ScrollTrigger);
-const repo = "https://github.com/RafalW3bCraft/Visual-factory-Guardian";
+const repo = "https://github.com/RafalW3bCraft/venturo-tech";
 const evidence = evidenceFor(inspections[3]);
 const headlines = [
   ["EVERY DEFECT", "HAS A STORY."],
@@ -34,7 +34,7 @@ const intros = [
   "Look beyond the surface. Open the machine and examine what changed around the event.",
   "One inspection. Three sensor histories. A shared timeline for a better question.",
   "Evidence narrows the next step. It does not turn a hypothesis into a proven cause.",
-  "Visual Factory Guardian combines computer vision, machine telemetry, and evidence-grounded AI to support industrial investigation.",
+  "Venturo Tech combines computer vision, machine telemetry, and evidence-grounded AI to support industrial investigation.",
 ];
 function Signal({ metric }: { metric: Metric }) {
   const meta = metrics[metric],
@@ -254,7 +254,7 @@ export default function Landing() {
   useEffect(() => {
     clock.current.reduced = reduced;
     clock.current.paused = paused;
-    window.dispatchEvent(new Event("vfg-progress"));
+    window.dispatchEvent(new Event("venturo-progress"));
   }, [reduced, paused]);
   useEffect(() => {
     if (!track.current || !root.current) return;
@@ -288,7 +288,7 @@ export default function Landing() {
         panel.inert = n !== i;
         panel.setAttribute("aria-hidden", String(n !== i));
       });
-      window.dispatchEvent(new Event("vfg-progress"));
+      window.dispatchEvent(new Event("venturo-progress"));
     };
     const tween = gsap.fromTo(
       clock.current,
@@ -323,7 +323,7 @@ export default function Landing() {
         <a
           className="cinema-brand"
           href="#chapter-1"
-          aria-label="Visual Factory Guardian, beginning"
+          aria-label="Venturo Tech, beginning"
         >
           <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
             <path
@@ -339,9 +339,9 @@ export default function Landing() {
             />
           </svg>
           <span>
-            VISUAL FACTORY
+            VENTURO
             <br />
-            <b>GUARDIAN</b>
+            <b>TECH</b>
           </span>
         </a>
         <span className="cinema-header-note">
@@ -410,7 +410,7 @@ export default function Landing() {
                 )}
                 <p className="cinema-intro">
                   {i === 0
-                    ? "Visual Factory Guardian — evidence-driven industrial AI."
+                    ? "Venturo Tech — evidence-driven industrial AI."
                     : intros[i]}
                 </p>
                 {i === 0 && (

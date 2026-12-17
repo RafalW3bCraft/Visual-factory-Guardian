@@ -18,7 +18,7 @@ export default function Site() {
   useEffect(() => {
     document.body.dataset.view = demo ? "demo" : "story";
     if (demo || !location.hash.startsWith("#chapter-")) window.scrollTo(0, 0);
-    document.title = `${demo ? "Operator investigation" : "See the defect. Understand the signals."} — Visual Factory Guardian`;
+    document.title = `${demo ? "Operator investigation" : "See the defect. Understand the signals."} — Venturo Tech`;
   }, [demo]);
   return demo ? (
     <Suspense

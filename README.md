@@ -1,8 +1,20 @@
-# Visual Factory Guardian
+# Venturo Tech
+
+[Live site](https://venturo.cv) · [Inspect a video](https://venturo.cv/inspect) · [Explore the simulation](https://venturo.cv/dashboard)
+
+## Our mission
+
+Help the next shift answer three questions. What changed on the line? What did the camera actually show? Who checked it?
+
+A supervisor can open a recording, select a camera or connect a plant video gateway, isolate an area and mark a change for review. A timestamp links the observation to the recording. A second operator can read the measurements and the human decision together instead of reconstructing the incident from a screenshot.
+
+**Start in one minute.** Open the inspection desk, play the capping line, capture a decision, replay the frame and export a shift report. No account or cloud key is required for this exercise.
+
+**Scope.** This is a supervised inspection pilot. A lighting change can trigger the same signal as a moved part. Keep the factory's calibrated inspection and safety procedures in place. Venturo Tech never sends commands to machinery.
 
 ## ContextCon inspection pilot
 
-[Open the inspection desk](https://visual-factory-guardian.onrender.com/inspect) · [Connect a camera](docs/contextcon/OPERATIONS.md) · [Review test evidence](docs/contextcon/VERIFICATION.md) · [Release plan](docs/contextcon/PLAN.md) · [Judge walkthrough](docs/contextcon/SUBMISSION.md)
+[Open the inspection desk](https://venturo.cv/inspect) · [Connect a camera](docs/contextcon/OPERATIONS.md) · [Review test evidence](docs/contextcon/VERIFICATION.md) · [Release plan](docs/contextcon/PLAN.md) · [Judge walkthrough](docs/contextcon/SUBMISSION.md)
 
 Start with **Play factory sample**. Watch light, detail and movement, capture a decision and export a shift report. The desk screens visual changes locally. Defect accuracy and operator safety have yet to be validated. Cloud review requires separate configuration.
 
@@ -10,7 +22,7 @@ Start with **Play factory sample**. Watch light, detail and movement, capture a 
 
 **Evidence-driven industrial anomaly detection on AMD infrastructure**
 
-Visual Factory Guardian is an evidence-driven industrial anomaly-detection service that helps production-line operators identify suspicious products, inspect related machine telemetry, and investigate plausible contributing factors with traceable evidence. The system runs as a FastAPI backend plus a React/Three.js operator dashboard, with optional AMD ROCm and AMD-hosted LLM inference.
+Venturo Tech is an evidence-driven industrial anomaly-detection service that helps production-line operators identify suspicious products, inspect related machine telemetry, and investigate plausible contributing factors with traceable evidence. The system runs as a FastAPI backend plus a React/Three.js operator dashboard, with optional AMD ROCm and AMD-hosted LLM inference.
 
 > **Project status:** The ivory cinematic landing and dark investigation workspace have been restored to the approved video reference. Seven scroll chapters share a refined production cell with real flange bores, beveled sheet metal, a vented cover, viewing glass, cabling and studio lighting. Inspection scores, telemetry and explanations are explicitly synthetic.
 
@@ -96,7 +108,7 @@ Instead of showing an isolated model score, the product connects an image inspec
 
 Factories generate images, machine sensor readings, production records, maintenance reports, and technical manuals. The challenge is deciding which signals matter and what to investigate next.
 
-Visual Factory Guardian aims to demonstrate a narrow, testable use case:
+Venturo Tech aims to demonstrate a narrow, testable use case:
 
 1. Flag an image that differs from normal product appearance.
 2. Inspect machine signals before and after the inspection event.
@@ -382,7 +394,7 @@ Estimate potential reduction in investigation time or unnecessary inspection onl
 ## Repository structure
 
 ```text
-visual-factory-guardian/
+venturo-tech/
 ├── README.md
 ├── LICENSE
 ├── .gitignore
@@ -420,8 +432,8 @@ Create only the directories that are actively used; avoid empty scaffolding that
 The commands below are the original backend proposal. The Python package and entry point do not exist yet; use the working frontend setup above for the current demo.
 
 ```bash
-git clone https://github.com/RafalW3bCraft/visual-factory-guardian.git
-cd visual-factory-guardian
+git clone https://github.com/RafalW3bCraft/venturo-tech.git
+cd venturo-tech
 
 python -m venv .venv
 source .venv/bin/activate
@@ -547,8 +559,8 @@ Tested on Python 3.13, Debian, no AMD GPU required.
 
 ```bash
 # 1. Clone and check out the branch
-git clone https://github.com/RafalW3bCraft/Visual-factory-Guardian.git
-cd Visual-factory-Guardian
+git clone https://github.com/RafalW3bCraft/venturo-tech.git
+cd venturo-tech
 git checkout feat/cv-telemetry-rafal
 
 # 2. Create a virtualenv and install the CPU dependencies

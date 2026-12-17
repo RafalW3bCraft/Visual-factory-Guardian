@@ -497,7 +497,7 @@ export function StoryPanel(props: Props) {
         </div>
         <a
           className="text-button"
-          href="https://github.com/RafalW3bCraft/Visual-factory-Guardian"
+          href="https://github.com/RafalW3bCraft/venturo-tech"
           target="_blank"
           rel="noreferrer"
         >

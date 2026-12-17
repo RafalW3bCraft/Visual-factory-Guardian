@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Radio, X } from "lucide-react";
 import {
-  GuardianApi,
+  VenturoApi,
   type ApiEvent,
   type Analysis,
   type sensorSchema,
@@ -40,7 +40,7 @@ export default function LivePanel({
     };
   }, [open]);
   async function operation(
-    fn: (api: GuardianApi, signal: AbortSignal) => Promise<void>,
+    fn: (api: VenturoApi, signal: AbortSignal) => Promise<void>,
   ) {
     abort.current?.abort();
     const controller = new AbortController();
@@ -48,7 +48,7 @@ export default function LivePanel({
     setBusy(true);
     setError("");
     try {
-      const api = new GuardianApi(
+      const api = new VenturoApi(
         import.meta.env.VITE_API_BASE_URL || window.location.origin,
       );
       await fn(api, controller.signal);
@@ -60,7 +60,7 @@ export default function LivePanel({
     }
   }
   async function load(
-    api: GuardianApi,
+    api: VenturoApi,
     signal: AbortSignal,
     session: { scenario_id: string; line_id: string },
   ) {

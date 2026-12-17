@@ -1,12 +1,12 @@
-# Visual Factory Guardian · ContextCon 07
+# Venturo Tech · ContextCon 07
 
 Draft for [Show Your Work](https://www.hackerearth.com/lp/challenges/contextcon). Target deadline January 17, 2027, 11:59 PM Pacific. Submission and project reuse eligibility are pending. The current branch is a pilot.
 
-[Inspection desk](https://visual-factory-guardian.onrender.com/inspect) · [Source](https://github.com/RafalW3bCraft/Visual-factory-Guardian/tree/contextcon/guardian) · [Setup](OPERATIONS.md) · [Evidence](VERIFICATION.md)
+[Inspection desk](https://venturo.cv/inspect) · [Source](https://github.com/RafalW3bCraft/venturo-tech/tree/contextcon/guardian) · [Setup](OPERATIONS.md) · [Evidence](VERIFICATION.md)
 
 ## What problem does it solve?
 
-When a production camera flags a change, the next shift needs to know what moved, which rule fired and whether someone checked the footage. Guardian turns that moment into a reviewable decision. An operator can replay a recording at the capture time, see why the item was routed for review, and record the outcome. An approved label can inform another shift's routing through Meko.
+When a production camera flags a change, the next shift needs to know what moved, which rule fired and whether someone checked the footage. Venturo Tech turns that moment into a reviewable decision. An operator can replay a recording at the capture time, see why the item was routed for review, and record the outcome. An approved label can inform another shift's routing through Meko.
 
 ## What a judge can try now
 
@@ -17,7 +17,7 @@ When a production camera flags a change, the next shift needs to know what moved
 
 ## One decision in plain language
 
-In the [timed test](timed-shift.txt), the sample at 18.5 seconds had adequate light and detail. Of the pixels measured, 5.2% changed substantially since the previous sample. The operator's threshold was 5%, so Guardian queued the moment for a human. A moving cap can trigger the rule. Only the operator can decide what the event means. The export marks the review as pending and the Meko lookup as unconfirmed. Timing and flagged counts can vary between playbacks.
+In the [timed test](timed-shift.txt), the sample at 18.5 seconds had adequate light and detail. Of the pixels measured, 5.2% changed substantially since the previous sample. The operator's threshold was 5%, so Venturo Tech queued the moment for a human. A moving cap can trigger the rule. Only the operator can decide what the event means. The export marks the review as pending and the Meko lookup as unconfirmed. Timing and flagged counts can vary between playbacks.
 
 ## How the components work together
 

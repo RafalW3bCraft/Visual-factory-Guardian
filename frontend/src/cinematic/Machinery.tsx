@@ -580,7 +580,7 @@ export default function Machinery({
         ))}
         <Nameplate
           at={[-3.6, 1.04, 1.16]}
-          title="VFG / LINE 01"
+          title="VT / LINE 01"
           subtitle="PRECISION INSPECTION"
           width={0.85}
         />

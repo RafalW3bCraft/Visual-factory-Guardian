@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end demo runner.
 
-Runs the full visual-factory-guardian pipeline against the in-process
+Runs the full venturo-tech pipeline against the in-process
 FastAPI app and prints every JSON response the frontend will receive.
 
 Usage::

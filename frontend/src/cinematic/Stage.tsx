@@ -38,8 +38,8 @@ function CameraDirector({ clock }: { clock: RefObject<StoryClock> }) {
   }, [camera, size, invalidate]);
   useEffect(() => {
     const refresh = () => invalidate();
-    window.addEventListener("vfg-progress", refresh);
-    return () => window.removeEventListener("vfg-progress", refresh);
+    window.addEventListener("venturo-progress", refresh);
+    return () => window.removeEventListener("venturo-progress", refresh);
   }, [invalidate]);
   useFrame(({ scene }) => {
     const s = storyState(

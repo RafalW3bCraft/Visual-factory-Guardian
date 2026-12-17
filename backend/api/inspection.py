@@ -100,7 +100,7 @@ def conversation_id(data):
 def session_key(case: Case) -> str:
     # Re-open the precise same Meko conversation for review, retry and approval.
     data = case.model_dump_json(exclude={"approved", "verdict"})
-    return str(uuid.uuid5(uuid.NAMESPACE_URL, "guardian:v2:" + data))
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, "venturo:v2:" + data))
 
 
 def route_for(signal, matches):
@@ -121,7 +121,7 @@ async def trace_turn(case, signal, tool):
         await tool(
             "conversation_create",
             session_id=sid,
-            title=f"Guardian {case.agent} · {case.decision_id[:8]}",
+            title=f"Venturo Tech {case.agent} · {case.decision_id[:8]}",
         )
     )
     if not re.fullmatch(r"[a-zA-Z0-9._:-]{1,150}", cid):
@@ -186,7 +186,7 @@ async def context(case, signal):
     from mcp import ClientSession
     from mcp.client.streamable_http import streamable_http_client
 
-    agent = "guardian-" + case.agent
+    agent = "venturo-" + case.agent
     datapack = os.environ["MEKO_DATAPACK_ID"]
     headers = {"Authorization": "Bearer " + os.environ["MEKO_API_KEY"]}
     async with httpx.AsyncClient(  # noqa: SIM117 - scope the transport inside the client lifetime

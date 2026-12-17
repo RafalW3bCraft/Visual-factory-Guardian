@@ -253,7 +253,7 @@ def test_mcp_transport_with_sdk(monkeypatch):
             args = params["arguments"]
             assert (
                 args["datapack_id"] == "test-pack"
-                and args["agent_id"] == "guardian-shift-a"
+                and args["agent_id"] == "venturo-shift-a"
             )
             sent.append(params["name"])
             body = {

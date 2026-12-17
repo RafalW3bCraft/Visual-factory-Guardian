@@ -56,7 +56,7 @@ export const requiredCapabilities = [
   "sensors",
   "analysis",
 ];
-export class GuardianApi {
+export class VenturoApi {
   readonly base: string;
   constructor(
     base: string,

@@ -40,7 +40,7 @@ python -m backend.vision.fixtures
 python -m pytest -q
 python -m playwright install chromium
 (cd frontend && npm ci && npm run build && npm test)
-python scripts/guardian_journeys.py --count 400 --workers 6 --out /tmp/guardian-results.json
+python scripts/venturo_journeys.py --count 400 --workers 6 --out /tmp/venturo-results.json
 # Requires FFmpeg with libx264 and libvpx
 python scripts/verify_inspection.py --report /tmp/timed-shift.txt
 # Separate Playwright suite for the 3D interface

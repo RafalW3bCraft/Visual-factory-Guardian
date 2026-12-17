@@ -132,7 +132,7 @@ function report(rows: Trace[]) {
   const url = URL.createObjectURL(
     new Blob(
       [
-        "Visual Factory Guardian | Shift report\n" +
+        "Venturo Tech | Shift report\n" +
           rows.length +
           " records · visual screening only · no machinery control\n" +
           rows.filter((r) => r.provider?.context).length +
@@ -148,7 +148,7 @@ function report(rows: Trace[]) {
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = "guardian-shift.txt";
+  a.download = "venturo-shift.txt";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
@@ -219,7 +219,7 @@ export default function Desk() {
       .then((ds) => setCameras(ds.filter((d) => d.kind === "videoinput")))
       .catch(() => {});
   useEffect(() => {
-    document.title = "Inspection desk · Visual Factory Guardian";
+    document.title = "Inspection desk · Venturo Tech";
     refresh();
     fetch("/api/v1/providers")
       .then((r) => r.json())
@@ -501,9 +501,9 @@ export default function Desk() {
         <a href="/">
           <Aperture size={30} />{" "}
           <span>
-            VISUAL FACTORY
+            VENTURO
             <br />
-            <b>GUARDIAN</b>
+            <b>TECH</b>
           </span>
         </a>
         <a href="/dashboard">

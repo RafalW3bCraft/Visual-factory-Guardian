@@ -1,6 +1,6 @@
 # Inspection desk pilot
 
-Open [the desk](https://visual-factory-guardian.onrender.com/inspect). Use only media you have permission to inspect. Test with the sample before connecting a line. The [3D dashboard](https://visual-factory-guardian.onrender.com/dashboard) uses simulated events and telemetry.
+Open [the desk](https://venturo.cv/inspect). Use only media you have permission to inspect. Test with the sample before connecting a line. The [3D dashboard](https://venturo.cv/dashboard) uses simulated events and telemetry.
 
 ## Source setup
 

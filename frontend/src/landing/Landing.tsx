@@ -15,15 +15,15 @@ function Navigation() {
       <a
         className="film-brand"
         href="#factory"
-        aria-label="Visual Factory Guardian home"
+        aria-label="Venturo Tech home"
       >
         <span className="film-brand-mark" aria-hidden="true">
           V<span>G</span>
         </span>
         <span>
-          VISUAL FACTORY
+          VENTURO
           <br />
-          GUARDIAN<span className="film-brand-period">.</span>
+          TECH<span className="film-brand-period">.</span>
         </span>
       </a>
       <nav className="film-main-nav" aria-label="Main navigation">
@@ -235,7 +235,7 @@ export default function Landing() {
       </aside>
       <footer className="film-footer">
         <a href="#factory" className="film-footer-brand">
-          VISUAL FACTORY GUARDIAN<span>Engineered for a closer look.</span>
+          VENTURO TECH<span>Engineered for a closer look.</span>
         </a>
         <p>
           Hackathon prototype / 2026
@@ -244,7 +244,7 @@ export default function Landing() {
         </p>
         <a
           className="film-text-link"
-          href="https://github.com/RafalW3bCraft/Visual-factory-Guardian"
+          href="https://github.com/RafalW3bCraft/venturo-tech"
           target="_blank"
           rel="noreferrer"
         >

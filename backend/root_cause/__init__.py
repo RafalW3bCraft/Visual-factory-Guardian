@@ -1,4 +1,4 @@
-"""Root-cause reasoning layer for Visual Factory Guardian (Arshad's module)."""
+"""Root-cause reasoning layer for Venturo Tech (Arshad's module)."""
 from .schema import (  # noqa: F401
     AnalysisResult,
     CandidateCause,

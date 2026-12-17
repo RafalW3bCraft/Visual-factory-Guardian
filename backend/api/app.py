@@ -260,7 +260,7 @@ def require_bearer_if_configured(
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Visual Factory Guardian", version="0.1.0", lifespan=_lifespan)
+    app = FastAPI(title="Venturo Tech", version="0.1.0", lifespan=_lifespan)
 
     # Request-ID middleware: attach a stable correlation id to every request
     # so logs from the handler, the LLM client, and any downstream service

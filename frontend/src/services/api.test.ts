@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { GuardianApi, eventSchema } from "./api";
+import { VenturoApi, eventSchema } from "./api";
 const event = {
   schema_version: "1.0",
   event_id: "evt-live",
@@ -14,16 +14,16 @@ function client(payload: unknown, status = 200) {
   const fetcher = vi
     .fn()
     .mockResolvedValue(new Response(JSON.stringify(payload), { status }));
-  return { api: new GuardianApi("https://example.test", fetcher), fetcher };
+  return { api: new VenturoApi("https://example.test", fetcher), fetcher };
 }
 describe("API boundary", () => {
   it("rejects absent origins and non-http origins", () => {
-    expect(() => new GuardianApi("")).toThrow("not configured");
-    expect(() => new GuardianApi("javascript:alert(1)")).toThrow("HTTP");
+    expect(() => new VenturoApi("")).toThrow("not configured");
+    expect(() => new VenturoApi("javascript:alert(1)")).toThrow("HTTP");
   });
-  it("calls the browser fetch function without a GuardianApi receiver", async () => {
+  it("calls the browser fetch function without a VenturoApi receiver", async () => {
     vi.stubGlobal("fetch", function (this: unknown) {
-      if (this instanceof GuardianApi)
+      if (this instanceof VenturoApi)
         throw new TypeError("Illegal invocation");
       return Promise.resolve(
         Response.json({
@@ -34,7 +34,7 @@ describe("API boundary", () => {
     });
     try {
       await expect(
-        new GuardianApi("https://example.test").health(),
+        new VenturoApi("https://example.test").health(),
       ).resolves.toMatchObject({ status: "ok" });
     } finally {
       vi.unstubAllGlobals();
@@ -114,7 +114,7 @@ describe("API boundary", () => {
           ),
         ),
     );
-    const promise = new GuardianApi("https://example.test", fetcher).health();
+    const promise = new VenturoApi("https://example.test", fetcher).health();
     const assertion = expect(promise).rejects.toThrow("timed out");
     await vi.advanceTimersByTimeAsync(8000);
     await assertion;

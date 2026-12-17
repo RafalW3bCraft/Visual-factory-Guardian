@@ -29,7 +29,7 @@ def main() -> None:
     result = service.analyse(event, readings)
 
     print("=" * 72)
-    print("VISUAL FACTORY GUARDIAN — reasoning layer demo (SIMULATED data)")
+    print("VENTURO TECH — reasoning layer demo (SIMULATED data)")
     print("=" * 72)
     print(f"Event      : {result['event_id']}  image={result['image_id']}")
     print(f"Detection  : {result['detection']}")

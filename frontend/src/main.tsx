@@ -9,7 +9,7 @@ import "./base.css";
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <React.Suspense
-      fallback={<div className="demo-loading">Opening Guardian…</div>}
+      fallback={<div className="demo-loading">Opening Venturo Tech…</div>}
     >
       <Site />
     </React.Suspense>

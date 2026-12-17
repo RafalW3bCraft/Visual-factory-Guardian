@@ -225,15 +225,15 @@ export default function App() {
         <button
           className="brand"
           onClick={reset}
-          aria-label="Visual Factory Guardian home"
+          aria-label="Venturo Tech home"
         >
           <span className="brand-mark">
             <Shield size={23} />
           </span>
           <span>
-            VISUAL FACTORY
+            VENTURO
             <span className="brand-sub">
-              GUARDIAN<span className="brand-period">.</span>
+              TECH<span className="brand-period">.</span>
             </span>
           </span>
         </button>
@@ -289,7 +289,7 @@ export default function App() {
           </button>
           <a
             className="github-button"
-            href="https://github.com/RafalW3bCraft/Visual-factory-Guardian"
+            href="https://github.com/RafalW3bCraft/venturo-tech"
             target="_blank"
             rel="noreferrer"
             aria-label="GitHub repository"
@@ -574,12 +574,12 @@ export default function App() {
       </main>
       <footer className="site-footer">
         <span>
-          VISUAL FACTORY GUARDIAN <span className="footer-slash">/</span>{" "}
+          VENTURO TECH <span className="footer-slash">/</span>{" "}
           Evidence-driven industrial AI
         </span>
         <span>Prototype · Synthetic data · Human verification required</span>
         <a
-          href="https://github.com/RafalW3bCraft/Visual-factory-Guardian"
+          href="https://github.com/RafalW3bCraft/venturo-tech"
           target="_blank"
           rel="noreferrer"
         >
@@ -616,7 +616,7 @@ export default function App() {
               </button>
             </div>
             <p>
-              Visual Factory Guardian explores how visual anomalies, telemetry,
+              Venturo Tech explores how visual anomalies, telemetry,
               and evidence can support operator investigation.
             </p>
             <dl className="facts">
