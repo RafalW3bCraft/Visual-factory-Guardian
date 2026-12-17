@@ -92,7 +92,7 @@ def preferences(data: Preferences, u: Annotated[dict, Depends(session)]):
 def events(u: Annotated[dict, Depends(session)]):
     with database() as db:
         return db.execute(
-            "select id,source,signal,seconds,detail,delivery,created from vt_events where uid=%s order by id desc limit 100",
+            "select id,source,signal,seconds,detail,delivery,created from vt_events where uid=%s and source in ('file','gateway','camera') order by id desc limit 100",
             (u["id"],),
         ).fetchall()
 

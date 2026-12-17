@@ -4,7 +4,7 @@ Track 07, Show Your Work. Baseline c97c6ec8, before ContextCon changes. The exis
 
 ## Release sequence
 
-1. Restore the broken TypeScript merge, restrict scenario lookup and deploy a single Render service with a readiness check. Preserve the existing scenario as synthetic.
+1. Restore the broken TypeScript merge, restrict scenario lookup and deploy a single Render service with a readiness check. Keep the historical scenario outside the hosted app and production assets. Track the [release gates](RELEASE.md) each cycle.
 2. Add an inspection desk for recorded video, browser cameras and HTTPS CCTV gateways. Analyze a small region locally. Never upload camera URLs, footage or audio automatically. Qualify signal quality and visual change only.
 3. Connect inspection, retrieval and review. Use a dedicated Meko datapack, explicit approval of bounded outcomes, and optional NVIDIA text summaries. Keep a trace export and separate actual provider outcomes from offline tests.
 4. Exercise isolated Chromium journeys across source types, viewport sizes, failures, exports and transitions. Measure the system separately on labeled factory footage before relying on results.

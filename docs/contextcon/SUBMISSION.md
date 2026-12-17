@@ -10,7 +10,7 @@ When a production camera flags a change, the next shift needs to know what moved
 
 ## What a judge can try now
 
-1. Open the desk and set the change threshold to 5% to make normal line motion visible in the exercise. Press **Play factory sample** and then **Capture every 2 seconds** promptly. Let the recording finish.
+1. Open the desk and set the change threshold to 5% to make normal line motion visible in the exercise. Select **Recording** and **Browse files** to open the [licensed test clip](../../frontend/public/capping.webm) from a local checkout. Press **Capture every 2 seconds** promptly. Let the recording finish.
 2. In the log, expand a scene change. **Replay frame** seeks to that moment in the current recording. Compare it with the prior frames using the playback controls. The operator decides whether to investigate.
 3. Scroll to **Explain this decision**. Follow the measured change, matching context if any, route, and operator label. Choose an outcome after examining the clip. **Record locally** keeps the review in this browser tab.
 4. Export the report. Check the counts for local decisions, confirmed cloud conversations, and approved memory writes. The public exercise makes no claim of live provider evidence.

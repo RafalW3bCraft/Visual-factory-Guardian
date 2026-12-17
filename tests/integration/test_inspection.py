@@ -286,3 +286,25 @@ def test_mcp_transport_with_sdk(monkeypatch):
         == sent
         == ["conversation_create", "context_search", "conversation_add_message"]
     )
+
+
+def test_production_excludes_simulation_and_sample_sources(client):
+    for path in [
+        "/api/v1/events",
+        "/api/v1/sensors",
+        "/api/v1/scenarios",
+        "/api/v1/analysis/health",
+        "/capping.webm",
+        "/demo",
+        "/docs",
+        "/openapi.json",
+    ]:
+        assert client.get(path).status_code == 404
+    assert client.post("/api/v1/scenarios/start", json={}).status_code == 404
+    assert (
+        client.post(
+            "/api/v1/review", headers=headers, json=dict(payload, source="sample")
+        ).status_code
+        == 422
+    )
+    assert client.get("/api/work/session").headers["cache-control"] == "no-store"

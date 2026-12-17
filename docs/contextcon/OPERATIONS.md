@@ -1,10 +1,10 @@
 # Inspection desk pilot
 
-Open [the desk](https://venturo.cv/inspect). Use only media you have permission to inspect. Test with the sample before connecting a line. The [3D dashboard](https://venturo.cv/dashboard) uses simulated events and telemetry.
+Open [the desk](https://venturo.cv/inspect). Use only media you have permission to inspect. Check a known recording before connecting a line. The [overview](https://venturo.cv/dashboard) shows your saved observations after sign-in. If history is unavailable, retry after reconnecting.
 
 ## Source setup
 
-1. Under **Recording**, play the included sample or choose a browser-supported video file such as WebM. A YouTube watch page cannot provide frames to this player.
+1. Under **Recording**, use **Browse files** to choose a browser-supported video file such as WebM. A YouTube watch page cannot provide frames to this player.
 2. Under **Camera**, connect and allow video access. Choose the intended built-in, USB or virtual camera, reconnect as needed and verify that the correct station is visible. Disconnect when finished.
 3. Under **Network CCTV**, enter the credential-free HTTPS address of a trusted gateway, for example `https://gateway.example.invalid/line.m3u8`. A direct browser-compatible media stream also works. For RTSP, run an HLS bridge inside the site network or select a virtual camera. Keep RTSP credentials at the site. Avoid exposing a camera to the public internet. The operator browser needs network access to the gateway, a trusted certificate and CORS for the desk origin on every playlist and segment. Browser local network permission may be required. URLs with passwords, query strings or fragments are rejected.
 

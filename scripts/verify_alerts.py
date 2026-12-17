@@ -83,7 +83,10 @@ def exercise(browser, base):
     expect(feed).to_have_value("")
     feed.fill("https://plant.example.invalid/stream.m3u8")
     expect(page.get_by_role("alert")).to_have_count(0)
-    click("Play factory sample")
+    click("Recording")
+    page.get_by_label("Choose video").set_input_files(
+        ROOT / "frontend/public/capping.webm"
+    )
     page.locator("input[type=range]").fill("100")
     click("Test voice")
     shows("Built-in voice · within threshold")
@@ -112,14 +115,27 @@ def exercise(browser, base):
     click("Enable email")
     shows("Alerts enabled")
     page.goto(base + "/inspect")
-    click("Play factory sample")
+    click("Recording")
+    page.get_by_label("Choose video").set_input_files(
+        ROOT / "frontend/public/capping.webm"
+    )
     expect(page.get_by_role("button", name="Save observation")).to_be_enabled()
     expect(page.get_by_role("button", name="Ask NVIDIA")).to_have_count(0)
     page.locator("input[type=range]").fill("1")
     page.get_by_label("Save flagged measurements", exact=False).check()
     shows("Notification: accepted")
     assert len(outbox) == 2 and "Scene change" in outbox[1]["text"]
-    click("Save observation")
+    # The next frame may already be clear. Only a flagged save tests cooldown.
+    page.wait_for_function(
+        """() => {
+          const signal = document.querySelector('[data-testid="signal"]')
+          const save = [...document.querySelectorAll('button')].find(
+            b => b.textContent.trim() === 'Save observation')
+          if (!save || save.disabled || signal?.textContent !== 'scene change') return false
+          save.click()
+          return true
+        }"""
+    )
     shows("Notification: cooldown")
     assert len(outbox) == 2
     print(
@@ -134,7 +150,10 @@ def exercise(browser, base):
     )
     admin.get_by_role("button", name="Sign in", exact=True).click()
     admin.get_by_label("Role for " + recipient).select_option("operator")
-    apply = admin.get_by_role("button", name="Apply access")
+    row = admin.locator(".vt-row").filter(
+        has=admin.get_by_label("Role for " + recipient)
+    )
+    apply = row.get_by_role("button", name="Apply access")
     apply.click()
     expect(admin.get_by_text("Updated access for " + recipient)).to_be_visible()
     page.goto(base + "/account")
@@ -144,7 +163,10 @@ def exercise(browser, base):
     click("Disable email")
     shows("Alerts off")
     page.goto(base + "/inspect")
-    click("Play factory sample")
+    click("Recording")
+    page.get_by_label("Choose video").set_input_files(
+        ROOT / "frontend/public/capping.webm"
+    )
     click("Test voice")
     shows("AssemblyAI voice")
     offline = True
@@ -174,7 +196,10 @@ def exercise(browser, base):
     page.wait_for_function("() => document.body.innerText.includes('One frame')")
     assert len(questions) == 3 and len(outbox) == 2
     click("Disconnect")
-    click("Play factory sample")
+    click("Recording")
+    page.get_by_label("Choose video").set_input_files(
+        ROOT / "frontend/public/capping.webm"
+    )
     expect(page.get_by_label("Send a JPEG", exact=False)).not_to_be_checked()
     expect(page.get_by_label("Include one JPEG", exact=False)).not_to_be_checked()
     print(
@@ -183,7 +208,7 @@ def exercise(browser, base):
     )
     admin.get_by_label("Status for " + recipient).select_option("no")
     apply.click()
-    expect(admin.get_by_text("Verified · Suspended", exact=False)).to_be_visible()
+    expect(row.get_by_text("Verified · Suspended", exact=False)).to_be_visible()
     page.reload()
     shows("Sign in or register")
     page.goto(base + "/account")
@@ -209,7 +234,6 @@ def main():
         "RESEND_API_KEY": "fixture",
         "VENTURO_MAIL_FROM": "alerts@example.invalid",
         "ASSEMBLYAI_API_KEY": "fixture",
-        "VFG_VISION_BACKEND": "synthetic",
         "VENTURO_PROVIDER_CHECK": "",
         "MEKO_API_KEY": "",
     }

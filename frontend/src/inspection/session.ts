@@ -122,7 +122,6 @@ export class Run {
           file: "Recording",
           gateway: "Network CCTV",
           camera: "Device camera",
-          sample: "Capping line sample",
         }[this.source],
       "Opened · " + this.started + "   Exported · " + new Date().toISOString(),
       "First and last sampled media positions · " +

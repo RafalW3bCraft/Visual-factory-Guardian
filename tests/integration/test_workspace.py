@@ -266,7 +266,12 @@ def test_private_presets_and_clear_history(clients):
     u.post("/api/work/register", json=creds)
     login_admin(a)
     url = "/api/work/presets"
-    data = {"name": "Conveyor 4", "source": "gateway", "zone": "centre", "threshold": 14}
+    data = {
+        "name": "Conveyor 4",
+        "source": "gateway",
+        "zone": "centre",
+        "threshold": 14,
+    }
     assert (
         u.post(url, json={**data, "url": "https://internal.test/stream"}).status_code
         == 422
@@ -314,3 +319,21 @@ def test_password_rotation_and_identity_guard(clients):
     assert u.get("/api/work/me").is_success
     login_admin(other)
     assert other.post(path, json=data).status_code == 403
+
+
+def test_hosted_session_and_history_exclude_old_samples(clients):
+    user, other = clients
+    assert user.get("/api/work/session").json() is None
+    identity = user.post("/api/work/register", json=creds).json()
+    assert user.get("/api/work/session").json()["id"] == identity["id"]
+    assert other.get("/api/work/session").json() is None
+    with ws.database() as db:
+        db.execute(
+            """insert into vt_events(uid,source,signal,detail,delivery)
+            select id, 'sample', 'scene change','legacy','dashboard' from vt_users"""
+        )
+    assert user.get("/api/work/events").json() == []
+    with ws.database() as db:
+        db.execute("update vt_sessions set expires=now()-interval '1 minute'")
+    assert user.get("/api/work/session").json() is None
+    assert user.get("/api/work/events").status_code == 401

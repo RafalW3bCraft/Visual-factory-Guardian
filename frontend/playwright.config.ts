@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
-  testDir: "./tests",
+  testDir: "./tests/product",
   timeout: 180000,
   expect: { timeout: 18000 },
   workers: 1,
@@ -14,7 +14,8 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: "npm run preview -- --port 4173",
+    command:
+      "python -m uvicorn backend.api.hosted:app --app-dir .. --host 127.0.0.1 --port 4173 --no-access-log",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: !process.env.CI,
   },

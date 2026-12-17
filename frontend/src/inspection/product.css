@@ -1,0 +1,313 @@
+* {
+  box-sizing: border-box;
+}
+body,
+body:has(.desk) {
+  margin: 0;
+  background: #fff;
+  color: #122419;
+  font-family: "DM Sans", sans-serif;
+}
+.desk {
+  --green: #126332;
+  --accent: #16632e;
+  --lime: #99ff38;
+  --edge: #d8e2d9;
+  color: #101e15;
+}
+.desk .product-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  background: white;
+  color: #101e15;
+  border-bottom: 1px solid var(--edge);
+  padding: 16px max(4vw, (100vw - 1250px)/2);
+  justify-content: flex-start;
+}
+.desk .product-nav > a:first-child {
+  font: 700 23px "DM Sans";
+  letter-spacing: -1.2px;
+  gap: 0;
+}
+.product-nav > a span {
+  font-weight: 400;
+}
+.desk .product-nav svg {
+  color: currentColor;
+}
+.product-nav > a svg {
+  padding: 5px;
+  background: var(--lime);
+  border-radius: 9px;
+  margin-right: 9px;
+}
+.desk .product-nav nav {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 6px;
+}
+.desk .product-nav nav a {
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 11px 16px;
+}
+.product-nav nav a:hover {
+  background: #eff6ed;
+}
+.product-nav nav [aria-current="page"] {
+  background: var(--lime);
+  box-shadow: inset 0 -2px #58b800;
+}
+.role-badge {
+  color: var(--green);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 5px 10px;
+}
+.desk button.nav-trigger {
+  display: none;
+}
+.desk button.dg-primary,
+.desk .dg-upload {
+  background: var(--lime);
+  color: #0e2510;
+  font-weight: 600;
+  border: 1px solid #6bce13;
+}
+.desk button.dg-primary:hover,
+.desk .dg-upload:hover {
+  background: #80ed1d;
+}
+.desk .dg-tabs [aria-pressed="true"],
+.desk .dg-summary div:first-child,
+.desk .vt-run,
+.desk .vt-reading {
+  background: #efffe4;
+  color: #154821;
+}
+.desk .dg-tabs [aria-pressed="true"] {
+  box-shadow: inset 0 -3px #64d520;
+}
+.desk .dg-zone {
+  border-color: var(--lime);
+}
+.desk .dg-chart div {
+  border-color: #934114;
+}
+.desk .dg-cover {
+  background-color: #0a2317;
+  background-image: radial-gradient(#98fc3526 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.desk .dg-cover small,
+.vt-photo small,
+.vt-sources svg:first-child {
+  color: var(--lime);
+}
+.desk .dg-cover h2 {
+  font-size: clamp(23px, 4vw, 52px);
+  line-height: 1.03;
+  margin: 0 0 5px;
+}
+.desk .dg-strip .dg-on {
+  background: #55ca10;
+  box-shadow: 0 0 0 3px #c4ff99;
+}
+.workspace .vt-sources a {
+  background: #102819;
+}
+.workspace .vt-sources a:hover {
+  background: #204b2d;
+}
+.desk :is(a, button, input, select, textarea, summary):focus-visible,
+.desk .dg-upload:focus-within {
+  outline: 3px solid #126032;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px white;
+}
+.overview-banner {
+  background:
+    linear-gradient(90deg, #061c12fa 2%, #061c12e8 32%, #061c1222 100%),
+    url(/images/factory-1600.webp) center 52% / cover;
+  color: white;
+  border-radius: 20px;
+  padding: clamp(24px, 4vw, 56px);
+  margin: 32px 0 18px;
+}
+.overview-banner small {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--lime);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+.overview-banner small:before {
+  content: "";
+  width: 26px;
+  height: 3px;
+  background: currentColor;
+}
+.overview-banner h1 {
+  font: 600 clamp(42px, 6vw, 80px)/1.05 "Barlow Condensed";
+  margin: 14px 0 10px;
+}
+.overview-banner p {
+  color: white;
+  max-width: 420px;
+  font-size: 17px;
+}
+.overview-banner span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-top: 30px;
+}
+.overview-banner svg {
+  color: var(--lime);
+  flex-shrink: 0;
+}
+.sources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.sources a,
+.overview-history {
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  padding: 24px;
+  text-decoration: none;
+}
+.sources a:hover {
+  background: #f4ffea;
+  border-color: var(--green);
+}
+.sources svg:first-child {
+  background: var(--lime);
+  padding: 10px;
+  border-radius: 12px;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 16px;
+}
+.sources svg:nth-child(2) {
+  float: right;
+}
+.sources p {
+  font-size: 15px;
+  margin: 3px 0;
+}
+.overview-history {
+  margin: 18px 0;
+}
+.overview-history h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  margin-bottom: 10px;
+}
+.overview-history > div {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.overview-history p {
+  font-size: 15px;
+}
+.overview-history a {
+  color: var(--green);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+.overview-history article {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.5fr 1fr;
+  gap: 8px;
+  padding: 14px 0;
+  border-top: 1px solid var(--edge);
+  text-transform: capitalize;
+}
+@media (max-width: 800px) {
+  .desk .product-nav {
+    gap: 8px;
+    padding: 12px 4vw;
+  }
+  .desk .product-nav > a:first-child {
+    font-size: 19px;
+  }
+  .desk button.nav-trigger {
+    display: flex;
+    margin-left: auto;
+  }
+  .desk .product-nav button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .desk .product-nav nav {
+    width: 100%;
+    order: 5;
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .desk .product-nav nav[data-open="false"] {
+    display: none;
+  }
+  .desk .product-nav nav a {
+    margin: 0;
+  }
+  .overview-banner {
+    margin-top: 16px;
+    background-image:
+      linear-gradient(90deg, #061c12fa, #061c129e),
+      url(/images/factory-960.webp);
+  }
+  .overview-banner span {
+    margin-top: 18px;
+  }
+  .sources {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .sources a,
+  .overview-history {
+    padding: 16px;
+  }
+  .sources svg:first-child {
+    float: left;
+    margin: 2px 14px 12px 0;
+  }
+  .sources h2 {
+    font-size: 19px;
+  }
+  .sources p {
+    font-size: 13px;
+    margin-left: 60px;
+  }
+  .overview-history article {
+    grid-template-columns: 1fr 1fr;
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .product-nav button svg {
+    display: none;
+  }
+  .desk .product-nav > a:first-child {
+    font-size: 17px;
+  }
+  .desk .dg-cover {
+    padding: 4%;
+  }
+  .desk .dg-cover h2 {
+    font-size: 21px;
+  }
+}

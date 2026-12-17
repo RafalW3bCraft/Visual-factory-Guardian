@@ -1,6 +1,19 @@
 # Venturo Tech release checks · December 17, 2026
 
-## Screening release 12a374f
+## December 17 · 18:06–18:15 UTC · Product build
+
+Use the [fixed 25 release gates and next-run handoff](RELEASE.md). Before the change, GitHub and Render were on b70fe78. The live home and inspection desk still offered a simulation and a sample. Historical results below describe those earlier builds only.
+
+- The release entry now serves inspection, overview, account and administration. Tests read the licensed clip directly from the local checkout. Old cinematic scenarios and their tests stay out of the deployed bundle and product browser suite.
+- TypeScript, Vite, Prettier, Ruff and 41 frontend tests passed. The five hosted Python modules reached 85% statement coverage (638 of 750). 156 Python tests passed, two optional legacy .env tests skipped. The lazy HLS chunk still triggers the size warning.
+- Chromium completed 400/400 isolated journeys with six workers. Median 1,713.5 ms, nearest-rank p95 2,321 ms. Five additional Playwright tests covered responsive navigation, keyboard focus, accessibility, rejected session lookup, retry, file selection and disconnect.
+- Disposable PostgreSQL and local Chromium covered registration, password changes, sign-in, access changes, suspension, a private preset, personal readings, deletion, reports and cross-tab logout. The alert suite uses in-memory provider doubles. Wait for an actual flagged frame before testing cooldown and target only the intended account row.
+- Controlled media checks covered replay, HLS, camera loss, guided recovery, four visibility variants and report exports. No physical camera or field accuracy result follows from these checks.
+- Render logs on December 17 showed NIM text and blue-image probes, AssemblyAI speech and verified Meko datapack access after earlier unconfirmed responses. These are prior connectivity checks. Resend verification was not started at review time.
+
+## Historical evidence
+
+### Screening release 12a374f
 
 The [400 Chromium journeys](screening-journeys.csv) passed on the local screening build using six workers. Median duration was 1,975.5 ms and nearest-rank p95 was 2,412 ms. These are isolated browser sessions. They do not measure 400 simultaneous connections to Render. All 17 browser checks for the simulation, presentation and accessibility passed. Repeated recordings covering each whole minute from 1 to 60 produced 180 capture-ready readings across startup, midpoint and end checks.
 
@@ -75,7 +88,7 @@ No participant study or 400-concurrent-user capacity test was performed. The scr
 From the repository root in a clean Python 3.12 environment with Node 24, run the following. The script serves its own loopback instance and removes provider and operator variables from its child process.
 
 ```sh
-python -m pip install -r requirements-render.txt playwright pytest pytest-asyncio rich
+python -m pip install -r requirements-render.txt ".[dev]" playwright pytest-cov ruff
 python -m backend.vision.fixtures
 python -m pytest -q
 python -m playwright install chromium
@@ -83,7 +96,7 @@ python -m playwright install chromium
 python scripts/venturo_journeys.py --count 400 --workers 6 --out /tmp/venturo-results.json
 # Requires FFmpeg with libx264 and libvpx
 python scripts/verify_inspection.py --report /tmp/timed-shift.txt
-# Separate Playwright suite for the 3D interface
+# Product navigation and accessibility against the hosted FastAPI app
 (cd frontend && npx playwright install chromium && npx playwright test)
 ```
 

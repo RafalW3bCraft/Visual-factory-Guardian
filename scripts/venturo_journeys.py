@@ -73,7 +73,13 @@ async def execute(base, n, workers, screens):
                     def button(name, page=page):
                         return page.get_by_role("button", name=name, exact=True)
 
-                    await page.goto(base + "/inspect")
+                    if mode == "factory":
+                        await page.goto(base + "/")
+                        await page.get_by_role(
+                            "link", name="Recording", exact=True
+                        ).click()
+                    else:
+                        await page.goto(base + "/inspect")
                     await expect(
                         page.get_by_role("heading", name="Inspection desk")
                     ).to_be_visible()
@@ -129,7 +135,7 @@ async def execute(base, n, workers, screens):
                         await button("Camera").click()
                         await button("Connect camera").click()
                     else:
-                        await button("Play factory sample").click()
+                        await page.get_by_label("Choose video").set_input_files(MOVIE)
                     if mode.startswith("invalid"):
                         await button("Recording").click()
                         await expect(page.get_by_role("alert")).to_have_count(0)
@@ -160,7 +166,8 @@ async def execute(base, n, workers, screens):
                             report = path.read_text()
                             assert (
                                 "Vision" in report
-                                and "Capping line" in report
+                                and "Local recording" in report
+                                and "capping.webm" not in report
                                 and "Operator key" not in report
                             )
                         if screens and i == 6:

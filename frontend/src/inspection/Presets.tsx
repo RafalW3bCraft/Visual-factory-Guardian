@@ -3,7 +3,7 @@ import { request } from "./work";
 import type { Zone, Kind } from "./signals";
 
 export type Settings = {
-  source: Exclude<Kind, "sample">;
+  source: Kind;
   zone: Zone;
   threshold: number;
 };

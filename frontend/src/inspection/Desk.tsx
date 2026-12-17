@@ -1,13 +1,11 @@
+import Nav from "./Nav";
 import FieldCheck from "./FieldCheck";
 import { useEffect, useRef, useState } from "react";
 import {
-  Aperture,
-  ArrowLeft,
   Camera,
   Cctv,
   Clapperboard,
   Download,
-  Play,
   ScanLine,
   Square,
   Upload,
@@ -23,10 +21,6 @@ import {
   type Stats,
   type Zone,
 } from "./signals";
-import "@fontsource/dm-sans/latin-400.css";
-import "@fontsource/dm-sans/latin-500.css";
-import "@fontsource/barlow-condensed/latin-600.css";
-import "./desk.css";
 import Monitor from "./Monitor";
 import Presets from "./Presets";
 import { Run, counted } from "./session";
@@ -65,7 +59,6 @@ const choices = [
   ["gateway", "Network CCTV", Cctv],
 ] as const;
 const names = {
-  sample: "Capping line · Belgium",
   file: "Local recording",
   camera: "Device camera",
   gateway: "Network CCTV",
@@ -176,6 +169,7 @@ function report(rows: Trace[]) {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 export default function Desk() {
+  const picker = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLVideoElement>(null),
     dispose = useRef<() => void>(() => {}),
     sequence = useRef(0);
@@ -260,18 +254,31 @@ export default function Desk() {
     refresh();
     identity()
       .then(setMember)
-      .catch(() => setMember(null));
+      .catch(() =>
+        setProblem(
+          "Workspace unavailable. Local inspection remains available.",
+        ),
+      );
     fetch("/api/v1/providers")
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
       .then((data) => {
         setProviders(data);
         setWorkspaceMode(Boolean(data.workspace));
       })
-      .catch(() => {});
+      .catch(() =>
+        setProblem(
+          "Provider status unavailable. You can still inspect locally.",
+        ),
+      );
     const leave = () => {
       stop();
       setAccess("");
       setUrl("");
+      setRows([]);
+      run.current = null;
     };
     navigator.mediaDevices?.addEventListener?.("devicechange", refresh);
     window.addEventListener("pagehide", leave);
@@ -284,7 +291,7 @@ export default function Desk() {
   }, []);
   async function start(source: Kind, file?: File) {
     stop();
-    if (source === "sample") setTab("file");
+
     const id = sequence.current,
       v = video.current!;
     const fail = (message: string) => {
@@ -354,7 +361,7 @@ export default function Desk() {
         const local = URL.createObjectURL(file);
         dispose.current = () => URL.revokeObjectURL(local);
         v.src = local;
-      } else v.src = "/capping.webm";
+      } else return fail("Select a video source.");
       await v.play();
     } catch (e) {
       fail(
@@ -559,20 +566,7 @@ export default function Desk() {
   }
   return (
     <div className="desk">
-      <header>
-        <a href="/">
-          <Aperture size={30} />{" "}
-          <span>
-            VENTURO
-            <br />
-            <b>TECH</b>
-          </span>
-        </a>
-        <a href="/account">Workspace</a>
-        <a href="/dashboard">
-          <ArrowLeft size={15} /> Simulation
-        </a>
-      </header>
+      <Nav member={member} />
       <main>
         <div className="dg-title">
           <div>
@@ -631,13 +625,28 @@ export default function Desk() {
               />
               {!kind && (
                 <div className="dg-cover">
-                  <small>REFERENCE FOOTAGE / 00:21</small>
-                  <h2>Capping line</h2>
+                  <small>NO SOURCE CONNECTED</small>
+                  <h2>
+                    {tab === "file"
+                      ? "Inspect a recording"
+                      : tab === "camera"
+                        ? "Set up a camera"
+                        : "Set up network CCTV"}
+                  </h2>
                   <button
                     className="dg-primary"
-                    onClick={() => start("sample")}
+                    onClick={() => {
+                      if (tab === "file") picker.current?.click();
+                      else
+                        document
+                          .querySelector<HTMLElement>(
+                            "#source-controls select, #source-controls input[type=url]",
+                          )
+                          ?.focus();
+                    }}
                   >
-                    <Play size={16} fill="currentColor" /> Play factory sample
+                    <ScanLine size={18} />
+                    {tab === "file" ? "Browse files" : "Go to source settings"}
                   </button>
                 </div>
               )}
@@ -654,13 +663,7 @@ export default function Desk() {
                   Disconnect
                 </button>
               ) : (
-                <a
-                  href="https://commons.wikimedia.org/wiki/File:Capping_machine_in_action.webm"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Footage credits ↗
-                </a>
+                <a href="#source-controls">Source settings</a>
               )}
             </div>
             <div className="dg-readings">
@@ -765,6 +768,7 @@ export default function Desk() {
                   <Upload size={18} />
                   Choose video
                   <input
+                    ref={picker}
                     type="file"
                     aria-label="Choose video"
                     accept="video/mp4,video/webm,video/quicktime"
@@ -993,24 +997,23 @@ export default function Desk() {
                     >
                       {active.id === r.id ? "Selected" : "Select for review"}
                     </button>
-                    {r.session === sequence.current &&
-                      (kind === "file" || kind === "sample") && (
-                        <button
-                          disabled={auto || busy}
-                          onClick={() => {
-                            const v = video.current!;
-                            v.pause();
-                            setZone(r.zone);
-                            v.currentTime = r.time;
-                            select(r.id);
-                            setVerdict("");
-                            setAlert("");
-                            v.scrollIntoView({ block: "center" });
-                          }}
-                        >
-                          Replay frame
-                        </button>
-                      )}
+                    {r.session === sequence.current && kind === "file" && (
+                      <button
+                        disabled={auto || busy}
+                        onClick={() => {
+                          const v = video.current!;
+                          v.pause();
+                          setZone(r.zone);
+                          v.currentTime = r.time;
+                          select(r.id);
+                          setVerdict("");
+                          setAlert("");
+                          v.scrollIntoView({ block: "center" });
+                        }}
+                      >
+                        Replay frame
+                      </button>
+                    )}
                   </details>
                 ))}
               </div>
@@ -1157,15 +1160,6 @@ export default function Desk() {
             </p>
           )}
         </section>
-        <footer>
-          “Capping machine in action” by Work With Sounds / La Fonderie ·{" "}
-          <a href="https://www.youtube.com/watch?v=Tlp_iqiAa7g">YouTube</a> via{" "}
-          <a href="https://commons.wikimedia.org/wiki/File:Capping_machine_in_action.webm">
-            Wikimedia
-          </a>{" "}
-          · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>{" "}
-          · resized, muted and re-encoded.
-        </footer>
       </main>
     </div>
   );

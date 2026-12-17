@@ -28,7 +28,7 @@ class Case(BaseModel):
     decision_id: str = Field(
         pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     )
-    source: Literal["file", "sample", "camera", "gateway"]
+    source: Literal["file", "camera", "gateway"]
     zone: Literal["full", "centre"]
     agent: Literal["shift-a", "shift-b"]
     light: float = Field(ge=0, le=100)

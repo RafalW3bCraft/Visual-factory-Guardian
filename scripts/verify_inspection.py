@@ -179,7 +179,7 @@ def verify(report, media):
                     return d.value.path().read_text()
 
                 page.goto(url + "/inspect")
-                button("Play factory sample").click()
+                page.get_by_label("Choose video").set_input_files(SAMPLE)
                 page.locator("input[type=range]").fill("5")
                 button("Capture every 2 seconds").click()
                 expect(

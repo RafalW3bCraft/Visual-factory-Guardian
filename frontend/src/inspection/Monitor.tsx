@@ -16,7 +16,7 @@ type Params = {
   history: number[];
   setLimit: (v: number) => void;
   video: RefObject<HTMLVideoElement | null>;
-  choose: (kind: Exclude<Kind, "sample">) => void;
+  choose: (kind: Kind) => void;
   stop: () => void;
 };
 const hints = {
