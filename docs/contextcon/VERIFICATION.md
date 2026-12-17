@@ -82,3 +82,9 @@ python scripts/verify_inspection.py --report /tmp/timed-shift.txt
 ## Before a real trial
 
 Use labeled normal and fault intervals from a site-approved camera. Agree on acceptance criteria with the operator before tuning. Reserve separate shifts for evaluation. Measure missed intervals, false alerts per hour, time to first alert and time without usable frames. Include lighting transitions, network loss and restarts. Validate cloud traces and a human correction across shifts before claiming persistent memory. See [release plan](PLAN.md).
+
+## Screening validation exercise
+
+The local Chromium inspection test now compares manually specified windows on four variants of the bundled capping clip. The threshold is 100% to isolate image quality. At 1–3 seconds, the original lighting was clear and each controlled change (darkening, washout and loss of detail) triggered sustained review. In each run a second interval beyond the four-second clip was excluded. The browser rejected overlapping rows and exported a validation report for each variant. No provider requests were needed for scoring.
+
+These four short checks exercise the screening logic and report. They do not estimate fault prevalence, equipment reliability or product-defect accuracy. Repeat using the [field procedure](OPERATIONS.md#compare-screening-with-reviewed-footage) on held-out footage before making site-specific claims.

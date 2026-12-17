@@ -1,0 +1,72 @@
+import asyncio
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import pytest
+
+from backend.api import checks
+
+
+@pytest.mark.parametrize(
+    "payload,failed,expected",
+    [
+        ({"datapack_id": "target"}, False, "datapack verified"),
+        ({"data": {"datapack": {"id": "target"}}}, False, "datapack verified"),
+        ({"id": "other"}, False, "datapack mismatch"),
+        ({"error": "rejected", "id": "target"}, False, "unconfirmed response"),
+        ({"id": "target"}, True, "request declined"),
+        ({"success": False, "id": "target"}, False, "unconfirmed response"),
+    ],
+)
+def test_datapack_probe(payload, failed, expected):
+    session = AsyncMock()
+    session.call_tool.return_value = SimpleNamespace(
+        isError=failed, structuredContent=payload
+    )
+    assert asyncio.run(checks.check_datapack(session, "target")) == expected
+    session.call_tool.assert_awaited_once_with(
+        "datapack_describe", {"datapack_id": "target"}
+    )
+
+
+def test_meko_transport_does_not_leak_errors(monkeypatch, capsys):
+    monkeypatch.setenv("MEKO_API_KEY", "test-value")
+
+    def unavailable(**kwargs):
+        raise RuntimeError(str(kwargs))
+
+    monkeypatch.setattr(checks, "httpx", SimpleNamespace(AsyncClient=unavailable))
+    assert asyncio.run(checks.check_meko()) == "unavailable"
+    assert "test-value" not in str(capsys.readouterr())
+
+
+def test_meko_uses_separate_once_only_marker(monkeypatch, capsys):
+    from contextlib import contextmanager
+    from unittest.mock import MagicMock
+
+    seen = {"prior"}
+
+    def execute(query, args=None):
+        if not args:
+            return
+        fresh = args[0] not in seen
+        seen.add(args[0])
+        return SimpleNamespace(rowcount=int(fresh))
+
+    @contextmanager
+    def database():
+        yield SimpleNamespace(execute=execute)
+
+    monkeypatch.setattr(checks, "database", database)
+    monkeypatch.setenv("VENTURO_PROVIDER_CHECK", "prior")
+    monkeypatch.setenv("MEKO_API_KEY", "test")
+    monkeypatch.setenv("MEKO_DATAPACK_ID", "target")
+    verify = AsyncMock(return_value="datapack verified")
+    model = MagicMock()
+    monkeypatch.setattr(checks, "check_meko", verify)
+    monkeypatch.setattr(checks, "nim_key", model)
+    checks.probe()
+    checks.probe()
+    verify.assert_awaited_once()
+    model.assert_not_called()
+    assert capsys.readouterr().out == "Venturo probe: Meko datapack verified\n"

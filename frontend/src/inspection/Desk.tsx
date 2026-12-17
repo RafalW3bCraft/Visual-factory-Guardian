@@ -1,3 +1,4 @@
+import FieldCheck from "./FieldCheck";
 import { useEffect, useRef, useState } from "react";
 import {
   Aperture,
@@ -602,6 +603,7 @@ export default function Desk() {
                   reset();
                 }}
                 onPause={() => {
+                  run.current?.interrupt();
                   setPlaying(false);
                   if (kind) setStatus("Paused");
                 }}
@@ -712,6 +714,7 @@ export default function Desk() {
               </div>
             )}
             <Monitor
+              sustained={run.current?.sustained ?? false}
               key={sequence.current}
               me={member}
               stats={stats}
@@ -733,6 +736,9 @@ export default function Desk() {
                   ?.scrollIntoView({ block: "start" });
               }}
             />
+            {run.current && run.current.total > 0 && (
+              <FieldCheck key={run.current.started} run={run.current} />
+            )}
           </section>
           <aside id="source-controls">
             <small>01 / CONNECT</small>

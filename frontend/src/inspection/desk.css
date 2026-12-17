@@ -497,3 +497,39 @@ body:has(.desk) {
   font-weight: 600;
   letter-spacing: 0.05em;
 }
+.vt-check > button,
+.vt-check > p {
+  margin-top: 10px;
+}
+.vt-check textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #849391;
+  border-radius: 6px;
+  padding: 12px;
+  font: 14px/1.5 monospace;
+  background: white;
+  color: #172527;
+  resize: vertical;
+}
+.vt-check dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 12px;
+}
+.vt-check dt {
+  font-size: 13px;
+  color: #536365;
+}
+.vt-check dd {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+}
+.vt-check ul {
+  padding-left: 18px;
+  font-size: 13px;
+}
+.vt-check [role="alert"] {
+  color: #942a05;
+}

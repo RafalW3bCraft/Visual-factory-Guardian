@@ -64,6 +64,26 @@ def validate_visibility(page, media):
             )
             result = page.get_by_test_id("signal").inner_text().lower()
             assert result == expected, (condition, t, result)
+        page.get_by_role("button", name="Compare labeled intervals").click()
+        labels = page.get_by_label("Interval labels (CSV)")
+        labels.fill("start_s,end_s,label\n1,2,event\n1,3,normal")
+        score = page.get_by_role("button", name="Score intervals")
+        score.click()
+        expect(page.locator(".vt-check")).to_contain_text("overlaps")
+        target = "normal" if effect == "null" else "event"
+        labels.fill(f"start_s,end_s,label\n1,3,{target}\n5,8,event")
+        score.click()
+        result = (
+            "0 hits · 0 misses · 0 false alarms · 1 clear"
+            if target == "normal"
+            else "1 hit · 0 misses · 0 false alarms · 0 clear"
+        )
+        expect(page.locator(".vt-check")).to_contain_text(result + " · 1 unscored")
+        with page.expect_download() as report:
+            page.get_by_role("button", name="Download full validation").click()
+        text = report.value.path().read_text()
+        assert result in text and "Scored · 1 / 2" in text
+        assert KEY not in text and "factory.invalid" not in text
         page.get_by_role("button", name="Disconnect").click()
         print("PASS", condition, flush=True)
 

@@ -23,8 +23,7 @@ describe("API boundary", () => {
   });
   it("calls the browser fetch function without a VenturoApi receiver", async () => {
     vi.stubGlobal("fetch", function (this: unknown) {
-      if (this instanceof VenturoApi)
-        throw new TypeError("Illegal invocation");
+      if (this instanceof VenturoApi) throw new TypeError("Illegal invocation");
       return Promise.resolve(
         Response.json({
           status: "ok",

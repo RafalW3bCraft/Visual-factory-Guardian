@@ -60,3 +60,20 @@ See [architecture and release gates](ARCHITECTURE.md) for remaining constraints.
 ## Local recording test
 
 On an authorized workstation, use the inspection desk to open a recording directly. Confirm the correct camera angle, set the inspection area, calibrate on normal activity and play a known event. Check the timestamps in the summary against the original video. Test poor light and loss of video separately. Record missed events, false alerts and time to notification. Never introduce a real hazard for testing. Keep proprietary recordings and reports out of the repository.
+
+## Compare screening with reviewed footage
+
+1. Have an independent reviewer mark non-overlapping intervals before seeing the desk output. Use the media clock in seconds. Label a period needing inspection as `event` and reviewed routine footage as `normal`. Leave uncertain footage unlabeled. Keep calibration clips separate from evaluation clips.
+2. Set the threshold and inspection area, open a fresh recording and play once at normal speed. Keep the tab active. Before replaying, select **Compare labeled intervals** under the line assistant. Paste up to 1,000 rows with the header below, then **Score intervals** and **Download full validation**. This format example supplies no ground truth for the bundled recording.
+
+```csv
+start_s,end_s,label
+1,4,normal
+5,8,event
+```
+
+3. Each interval includes its start and excludes its end. A positive means that a sustained signal was active at any sampled point, before notification cooldowns. A single ongoing signal may span several rows. Use consistent window lengths for comparisons. Precision measures the share of positive windows labeled event. Recall measures the share of labeled events flagged. The false alarm rate is the share of normal windows flagged. A missing denominator displays N/A.
+4. Inspect exclusions alongside misses. A window needs three comparisons, readings within 0.4 seconds of both edges, gaps no greater than 0.5 seconds, and continuous settings and playback. A backwards jump invalidates the run. Scoring stops after 20,000 comparisons. Re-score after more playback. Opening another source clears the comparison history.
+5. This check measures movement and visibility alerts. Establish product-specific acceptance criteria with the responsible site team, compare to independent quality records and examine misses by fault type, shift and camera. Verify notification delivery, speakers and operator response separately.
+
+With VENTURO_PROVIDER_CHECK enabled, the service also runs a one-time read-only Meko datapack check when its two settings are available. The log entry “Venturo probe: Meko datapack verified” requires a matching ID from datapack_describe. This check creates no conversation or memory and cannot prove a cross-shift match.

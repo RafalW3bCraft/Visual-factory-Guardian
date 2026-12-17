@@ -12,6 +12,7 @@ type Params = {
   agent: string;
   kind: Kind | null;
   playing: boolean;
+  sustained: boolean;
   history: number[];
   setLimit: (v: number) => void;
   video: RefObject<HTMLVideoElement | null>;
@@ -54,6 +55,7 @@ export default function Monitor({
   stats,
   kind,
   playing,
+  sustained,
   history,
   zone,
   threshold,
@@ -78,7 +80,6 @@ export default function Monitor({
     lastVoice = useRef(0),
     lastSave = useRef(0),
     voiceRequest = useRef<AbortController | null>(null),
-    consecutive = useRef(0),
     lastAi = useRef(0),
     audio = useRef<HTMLAudioElement | null>(null),
     live = useRef(true);
@@ -325,14 +326,8 @@ export default function Monitor({
     );
   }
   useEffect(() => {
-    consecutive.current = 0;
-  }, [threshold, zone]);
-  useEffect(() => {
-    if (!ready || !playing || label === "within threshold") {
-      consecutive.current = 0;
+    if (!ready || !playing || !sustained || label === "within threshold")
       return;
-    }
-    if (++consecutive.current < 3) return;
     const now = Date.now();
     if (voice && now - lastVoice.current >= 30000) {
       lastVoice.current = now;

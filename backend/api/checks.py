@@ -1,15 +1,58 @@
 """Optional one-shot provider checks. Only generated test inputs leave the service."""
 
+import asyncio
 import base64
 import io
 import os
 
+import httpx
 from fastapi import HTTPException
 from PIL import Image
 
-from .inspection import nim_key
+from .inspection import MEKO_URL, decoded, nim_key
 from .support import Question, ask_nim, speak
 from .workspace import database
+
+
+async def check_datapack(session, target):
+    """Read only the configured datapack. Never create a conversation to test a key."""
+    response = await session.call_tool("datapack_describe", {"datapack_id": target})
+    if response.isError:
+        return "request declined"
+    result = decoded(response)
+    for _ in range(5):
+        if (
+            not isinstance(result, dict)
+            or result.get("error")
+            or result.get("success") is False
+        ):
+            break
+        identity = result.get("datapack_id") or result.get("id")
+        if identity:
+            return "datapack verified" if identity == target else "datapack mismatch"
+        result = result.get("datapack") or result.get("data") or result.get("result")
+    return "unconfirmed response"
+
+
+async def check_meko():
+    from mcp import ClientSession
+    from mcp.client.streamable_http import streamable_http_client
+
+    headers = {"Authorization": "Bearer " + os.environ["MEKO_API_KEY"]}
+    try:
+        async with (
+            asyncio.timeout(24),
+            httpx.AsyncClient(
+                headers=headers, timeout=12, follow_redirects=False
+            ) as client,
+            streamable_http_client(MEKO_URL, http_client=client) as (reader, writer, _),
+            ClientSession(reader, writer) as session,
+        ):
+            await session.initialize()
+            return await check_datapack(session, os.environ["MEKO_DATAPACK_ID"])
+    except Exception:  # noqa: BLE001 - contain MCP task groups at this logging boundary
+        # Provider errors may contain authorization headers or customer metadata.
+        return "unavailable"
 
 
 def probe():
@@ -21,12 +64,27 @@ def probe():
             db.execute(
                 "create table if not exists vt_checks (run text primary key, checked timestamptz default now())"
             )
-            if not db.execute(
-                "insert into vt_checks(run) values (%s) on conflict do nothing", (run,)
-            ).rowcount:
-                return
+
+            def claim(name):
+                return bool(
+                    db.execute(
+                        "insert into vt_checks(run) values (%s) on conflict do nothing",
+                        (name,),
+                    ).rowcount
+                )
+
+            model_check = claim(run)
+            meko_check = (
+                os.getenv("MEKO_API_KEY")
+                and os.getenv("MEKO_DATAPACK_ID")
+                and claim(run + ":meko")
+            )
     except HTTPException:
         print("Venturo probe: database unavailable", flush=True)
+        return
+    if meko_check:
+        print("Venturo probe: Meko " + asyncio.run(check_meko()), flush=True)
+    if not model_check:
         return
     print("Venturo probe: storage ready", flush=True)
     buf = io.BytesIO()

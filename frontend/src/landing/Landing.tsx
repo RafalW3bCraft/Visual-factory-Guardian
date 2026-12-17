@@ -12,11 +12,7 @@ function Arrow() {
 function Navigation() {
   return (
     <header className="film-header">
-      <a
-        className="film-brand"
-        href="#factory"
-        aria-label="Venturo Tech home"
-      >
+      <a className="film-brand" href="#factory" aria-label="Venturo Tech home">
         <span className="film-brand-mark" aria-hidden="true">
           V<span>G</span>
         </span>

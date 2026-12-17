@@ -1,3 +1,4 @@
+import type { Point } from "./validation";
 import { signal, type Kind, type Stats, type Zone } from "./signals";
 export function counted(n: number, word: string, plural = word + "s") {
   return n + " " + (n === 1 ? word : plural);
@@ -35,6 +36,18 @@ export class Run {
   windows = 0;
   breaks = 0;
   recent: Interval[] = [];
+  readonly points: Point[] = [];
+  invalid = "";
+  sustained = false;
+  private streak = 0;
+  private segment = 0;
+  private settings = "";
+  interrupt() {
+    this.streak = 0;
+    this.sustained = false;
+    this.segment++;
+    this.active = undefined;
+  }
   private counts = new Map<string, number>();
   private end?: number;
   private first?: number;
@@ -44,17 +57,36 @@ export class Run {
   }
   add(s: Stats, zone: Zone, threshold: number) {
     const reason = signal(s, threshold);
+    const settings = zone + "/" + threshold;
+    if (this.end !== undefined && s.time < this.end)
+      this.invalid =
+        "Playback moved backwards. Reopen the source and play it once in order.";
+    if (this.settings !== settings) this.interrupt();
+    this.settings = settings;
     if (
       this.end !== undefined &&
       (s.samples < 2 || s.time < this.end || s.time - this.end > 1)
     ) {
       this.breaks++;
-      this.active = undefined;
+      this.interrupt();
     }
     this.first ??= s.time;
     this.end = s.time;
     if (s.samples < 2) return;
     this.total++;
+    this.streak = reason === "within threshold" ? 0 : this.streak + 1;
+    this.sustained = this.streak >= 3;
+    if (this.points.length >= 20000)
+      this.invalid =
+        "Sample limit reached. Open a shorter recording to compare labels.";
+    if (!this.invalid)
+      this.points.push({
+        time: s.time,
+        active: this.sustained,
+        segment: this.segment,
+        zone,
+        threshold,
+      });
     this.counts.set(reason, (this.counts.get(reason) ?? 0) + 1);
     if (reason === "within threshold") {
       this.active = undefined;
