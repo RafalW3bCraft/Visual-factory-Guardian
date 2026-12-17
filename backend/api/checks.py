@@ -35,12 +35,41 @@ def probe():
 
     def check(name, fn):
         try:
-            fn()
+            response = fn()
             result = "responded"
+            if name == "vision":
+                result = (
+                    "blue detected"
+                    if "blue" in response["answer"].lower()
+                    else "unexpected color"
+                )
         except HTTPException as ex:
             result = "unavailable"
             if ex.__context__ and getattr(ex.__context__, "response", None) is not None:
-                result = "HTTP " + str(ex.__context__.response.status_code)
+                upstream = ex.__context__.response
+                result = "HTTP " + str(upstream.status_code)
+                if upstream.status_code == 410:
+                    message = upstream.text.lower()
+                    if any(
+                        s in message
+                        for s in (
+                            "retired",
+                            "deprecated",
+                            "decommissioned",
+                            "end of life",
+                        )
+                    ):
+                        result += " model retired"
+                    elif any(
+                        s in message
+                        for s in (
+                            "permission",
+                            "eligib",
+                            "account access",
+                            "verification",
+                        )
+                    ):
+                        result += " access issue"
         except (ValueError, TypeError, RuntimeError, OSError):
             result = "invalid response"
         print("Venturo probe: " + name + " " + result, flush=True)

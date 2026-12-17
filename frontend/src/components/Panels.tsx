@@ -430,11 +430,11 @@ export function StoryPanel(props: Props) {
           <h3>Compute architecture</h3>
         </div>
         <div className="amd-title">
-          AMD{" "}
+          VT{" "}
           <span>
-            DEVELOPER
+            INSPECTION
             <br />
-            HACKATHON · ACT III
+            WORKSPACE
           </span>
         </div>
         <div className="architecture">
@@ -450,9 +450,14 @@ export function StoryPanel(props: Props) {
               "03",
               "Analysis",
               "Vision → telemetry → evidence → explanation",
-              "Backend planned",
+              "Simulation available",
             ],
-            ["04", "Compute", "AMD GPU · ROCm · PyTorch", "Evaluation pending"],
+            [
+              "04",
+              "Cloud review",
+              "NVIDIA NIM · AssemblyAI · Meko",
+              "Optional for operators",
+            ],
           ].map(([n, title, description, status]) => (
             <div key={n}>
               <span>{n}</span>
@@ -465,8 +470,8 @@ export function StoryPanel(props: Props) {
           ))}
         </div>
         <p className="fineprint">
-          Browser WebGL is separate from ROCm inference. No AMD workload, model
-          accuracy, latency or throughput has been measured.
+          The simulation runs in your browser. Real video review starts in the
+          inspection desk. Defect accuracy has yet to be evaluated.
         </p>
       </>
     );

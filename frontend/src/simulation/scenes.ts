@@ -71,11 +71,11 @@ export const scenes: {
     focus: "control",
   },
   {
-    name: "AMD architecture",
+    name: "System architecture",
     eyebrow: "08 / UNDER THE HOOD",
     title: "Built for the next investigation.",
     description:
-      "Browser visualization and AI inference are separate workloads. Explore where AMD compute belongs in the proposed pipeline.",
+      "Explore how local measurements, stored observations and optional cloud assistance support an inspection.",
     time: 48,
     focus: "overview",
   },

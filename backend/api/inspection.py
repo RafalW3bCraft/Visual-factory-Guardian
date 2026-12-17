@@ -240,12 +240,18 @@ async def context(case, signal):
 
 
 async def summarize(case, signal, matches):
+    model = os.getenv("NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b")
     async with httpx.AsyncClient(timeout=20) as client:
         response = await client.post(
             NVIDIA_URL,
             headers={"Authorization": "Bearer " + nim_key()},
             json={
-                "model": os.getenv("NVIDIA_MODEL", "meta/llama-3.3-70b-instruct"),
+                "model": model,
+                **(
+                    {"chat_template_kwargs": {"enable_thinking": False}}
+                    if model.startswith("nvidia/nemotron-3")
+                    else {}
+                ),
                 "messages": [
                     {
                         "role": "system",

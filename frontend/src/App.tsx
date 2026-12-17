@@ -260,7 +260,7 @@ export default function App() {
             onClick={() => go(7)}
             className={scene === 7 ? "nav-active" : ""}
           >
-            AMD
+            System
           </button>
           <a href="/inspect" className="back-to-film">
             Inspect video
@@ -310,7 +310,7 @@ export default function App() {
           <div className="intro-description">
             <p>{story.description}</p>
             <span className="hackathon-label">
-              AMD DEVELOPER HACKATHON <span>ACT III / 2026</span>
+              CONTEXTCON <span>07 / SHOW YOUR WORK</span>
             </span>
           </div>
         </section>
@@ -574,8 +574,8 @@ export default function App() {
       </main>
       <footer className="site-footer">
         <span>
-          VENTURO TECH <span className="footer-slash">/</span>{" "}
-          Evidence-driven industrial AI
+          VENTURO TECH <span className="footer-slash">/</span> Evidence-driven
+          industrial AI
         </span>
         <span>Prototype · Synthetic data · Human verification required</span>
         <a
@@ -616,8 +616,8 @@ export default function App() {
               </button>
             </div>
             <p>
-              Venturo Tech explores how visual anomalies, telemetry,
-              and evidence can support operator investigation.
+              Venturo Tech explores how visual anomalies, telemetry, and
+              evidence can support operator investigation.
             </p>
             <dl className="facts">
               <div>
@@ -633,15 +633,14 @@ export default function App() {
                 <dd>Computer vision</dd>
               </div>
               <div>
-                <dt>Member 4</dt>
+                <dt>Simulation</dt>
                 <dd>Sensor simulation / data</dd>
               </div>
             </dl>
             <p className="fineprint">
-              Proposed team responsibilities from the repository README. This
-              browser demonstration uses original procedural geometry and
-              synthetic fixtures. Dataset, backend, manual retrieval, and AMD
-              inference remain team integration work.
+              Original project roles are documented in the simulation notes.
+              This dashboard uses synthetic fixtures. Open the inspection desk
+              to review your own video.
             </p>
           </div>
         </div>

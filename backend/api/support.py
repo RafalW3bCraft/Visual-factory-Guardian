@@ -178,9 +178,11 @@ def ask_nim(data):
             exclude={"decision_id", "verdict", "approved"}
         )
     content = prompt
-    model = os.getenv("NVIDIA_MODEL", "meta/llama-3.3-70b-instruct")
+    model = os.getenv("NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b")
     if data.jpeg:
-        model = os.getenv("NVIDIA_VISION_MODEL", "nvidia/nemotron-nano-12b-v2-vl")
+        model = os.getenv(
+            "NVIDIA_VISION_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b"
+        )
         content = [
             {"type": "text", "text": prompt},
             {"type": "image_url", "image_url": {"url": sanitize_image(data.jpeg)}},
@@ -192,6 +194,11 @@ def ask_nim(data):
             timeout=28,
             json={
                 "model": model,
+                **(
+                    {"chat_template_kwargs": {"enable_thinking": False}}
+                    if model.startswith("nvidia/nemotron-3")
+                    else {}
+                ),
                 "messages": [
                     {
                         "role": "system",

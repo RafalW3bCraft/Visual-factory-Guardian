@@ -5,6 +5,8 @@
 - An isolated local PostgreSQL instance exercised permissions, origin checks, session revocation, admin actions, redaction, email verification, alert cooldown, user separation and provider contracts. There were 131 passing Python tests, two skipped legacy integration tests and 35 passing frontend tests. Provider calls in automated tests use doubles. The mobile Chromium journey covered registration, promotion, forced re-login, camera setup guidance, calibration, manual and automatic observation saving, report download and logout.
 - Use scripts/verify_duration.py against a local build at 127.0.0.1 port 8127. Use scripts/verify_workspace.py with a disposable local PostgreSQL instance and test-only environment variables for the admin identity. TEST_DATABASE_URL must point to a dedicated test instance for the Python integration suite. Never target production with either account or load tests.
 
+The new workspace and assistance modules had 89% combined statement coverage on the local PostgreSQL run. The 17 simulation, accessibility and rendering checks passed before the final copy update. The later NVIDIA model update uses a synthetic blue-frame smoke test. Check the live deployment logs for provider results.
+
 ## Earlier inspection pilot
 
 The inspection desk on commit 966f6ba was tested in isolated Chromium sessions against a local production build served by FastAPI. [Raw results](journeys.csv) include width, outcome and elapsed time. Six workers completed 400 journeys, with 400 passes. Median duration was 1,919 ms and the nearest-rank 95th percentile was 2,456 ms. Each duration covers page creation and scripted interactions, excluding context setup and teardown. Widths ranged from 360 to 1536 CSS pixels.

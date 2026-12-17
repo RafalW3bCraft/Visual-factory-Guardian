@@ -85,13 +85,11 @@ function Annotation({ chapter }: { chapter: number }) {
           THE INDUSTRIAL INVESTIGATION PROJECT
         </span>
         <p>
-          We don’t just detect anomalies.
+          What changed on the line?
           <br />
-          We help investigate them.
+          Follow the evidence.
         </p>
-        <span className="cinema-micro">
-          LABLAB · AMD DEVELOPER HACKATHON ACT III
-        </span>
+        <span className="cinema-micro">CONTEXTCON · 07 / SHOW YOUR WORK</span>
       </>
     );
   if (chapter === 1)
@@ -218,8 +216,8 @@ function Annotation({ chapter }: { chapter: number }) {
     <>
       <span className="cinema-overline">BUILT FOR INVESTIGATION</span>
       <p className="cinema-small">
-        AMD / ROCm adapter code is present in the project. Inference on AMD
-        hardware has not yet been verified in the published evaluation.
+        Try an actual recording in the inspection desk or explore simulated
+        machine signals in the dashboard.
       </p>
       <div className="cinema-actions">
         <a href={`${repo}#readme`} target="_blank" rel="noreferrer">
