@@ -9,3 +9,4 @@ pillow==13.0.0
 pydantic==2.13.4
 python-multipart==0.0.32
 mcp==1.29.0
+psycopg[binary]==3.2.9

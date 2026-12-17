@@ -3,7 +3,9 @@ import { createRoot } from "react-dom/client";
 const Site = React.lazy(() =>
   location.pathname === "/inspect"
     ? import("./inspection/Desk")
-    : import("./Site"),
+    : ["/account", "/admin"].includes(location.pathname)
+      ? import("./inspection/Account")
+      : import("./Site"),
 );
 import "./base.css";
 createRoot(document.getElementById("root")!).render(

@@ -63,11 +63,15 @@ def classify(case):
     return "within threshold"
 
 
+def nim_key():
+    return (os.getenv("NVIDIA_API_KEY") or os.getenv("NVIDA_API_KEY") or "").strip()
+
+
 @router.get("/providers")
 def providers():
     return {
         "meko": bool(os.getenv("MEKO_API_KEY") and os.getenv("MEKO_DATAPACK_ID")),
-        "nvidia": bool(os.getenv("NVIDIA_API_KEY")),
+        "nvidia": bool(nim_key()),
         "operator": len(os.getenv("VFG_OPERATOR_TOKEN", "").strip()) >= 24,
     }
 
@@ -238,11 +242,9 @@ async def summarize(case, signal, matches):
     async with httpx.AsyncClient(timeout=20) as client:
         response = await client.post(
             NVIDIA_URL,
-            headers={"Authorization": "Bearer " + os.environ["NVIDIA_API_KEY"]},
+            headers={"Authorization": "Bearer " + nim_key()},
             json={
-                "model": os.getenv(
-                    "NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b"
-                ),
+                "model": os.getenv("NVIDIA_MODEL", "meta/llama-3.3-70b-instruct"),
                 "messages": [
                     {
                         "role": "system",

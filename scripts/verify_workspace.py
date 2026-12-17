@@ -1,0 +1,56 @@
+"""Exercise localhost only with an isolated Postgres database and throwaway identities."""
+
+import os
+import secrets
+
+from playwright.sync_api import expect, sync_playwright
+
+base = "http://127.0.0.1:8127"
+email = secrets.token_hex(5) + "@example.invalid"
+password = secrets.token_hex(20)
+
+
+def sign_in(page, user, secret, register=False):
+    page.goto(base + ("/account" if user == email else "/admin"))
+    if register:
+        page.get_by_role("button", name="Create account").click()
+    page.get_by_label("Email address").fill(user)
+    page.get_by_label("Password", exact=True).fill(secret)
+    page.get_by_role(
+        "button", name="Register" if register else "Sign in", exact=True
+    ).click()
+    expect(page.get_by_role("button", name="Sign out", exact=True)).to_be_visible()
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(
+        executable_path=os.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE", "/usr/bin/chromium")
+    )
+    user = browser.new_page(viewport={"width": 375, "height": 812})
+    admin = browser.new_page(viewport={"width": 1280, "height": 850})
+    user.set_default_timeout(6500)
+    admin.set_default_timeout(6500)
+    user.goto(base + "/account")
+    expect(user.get_by_role("button", name="Create account")).to_be_visible()
+    user.screenshot(path="/tmp/vt-login.png", full_page=True)
+    sign_in(user, email, password, True)
+    expect(user.get_by_text("My workspace")).to_be_visible()
+    user.screenshot(path="/tmp/vt-mobile.png", full_page=True)
+    assert user.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    sign_in(
+        admin, os.environ["VENTURO_ADMIN_EMAIL"], os.environ["VENTURO_ADMIN_PASSWORD"]
+    )
+    admin.get_by_label("Role for " + email).select_option("operator")
+    admin.get_by_role("button", name="Apply access").click()
+    expect(admin.get_by_text("Updated access for " + email)).to_be_visible()
+    user.reload()
+    expect(user.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
+    sign_in(user, email, password)
+    expect(user.get_by_text("OPERATOR / " + email)).to_be_visible()
+    print(
+        "PASS register, sessions, admin promotion, revocation, login, mobile layout",
+        flush=True,
+    )
+    user.get_by_role("button", name="Sign out", exact=True).click()
+    expect(user.get_by_role("button", name="Sign in", exact=True)).to_be_visible()
+    browser.close()

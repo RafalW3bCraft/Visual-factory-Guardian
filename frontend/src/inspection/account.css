@@ -1,0 +1,160 @@
+.workspace nav,
+.workspace .vt-row,
+.vt-row form {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.workspace nav button {
+  background: transparent;
+  color: white;
+  border-color: #688482;
+  font-size: 13px;
+}
+.workspace nav button:hover {
+  background: #23464a;
+}
+.workspace small,
+.vt-row strong {
+  overflow-wrap: anywhere;
+}
+.workspace .vt-auth,
+.vt-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 20px;
+}
+.workspace .vt-auth {
+  background: white;
+  margin: 6vh auto 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #d3d8d3;
+  max-width: 1100px;
+}
+.vt-photo {
+  background:
+    linear-gradient(180deg, #051a21aa, #051a2120 32%, #03181bfa),
+    url("/images/factory-960.webp") center/cover;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 8%;
+  min-height: 555px;
+  color: #fff;
+}
+.vt-photo small {
+  margin-bottom: auto;
+}
+.vt-photo p,
+.vt-photo small {
+  color: #e7f0ed;
+  max-width: 395px;
+}
+.vt-auth form {
+  align-self: center;
+  padding: clamp(20px, 4vw, 52px) clamp(24px, 3vw, 40px);
+}
+.vt-auth form h2 {
+  font-size: 34px;
+  margin: 12px 0 22px;
+}
+.vt-auth form button {
+  width: 100%;
+  margin: 6px 0;
+}
+.vt-auth form a {
+  display: block;
+  text-align: center;
+  margin: 14px 0;
+  font-size: 13px;
+  color: #00665e;
+}
+.vt-sources {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.workspace .vt-sources a {
+  background: #132e32;
+  color: #fff;
+  border-radius: 14px;
+  padding: 22px;
+  text-decoration: none;
+}
+.workspace .vt-sources a:hover {
+  background: #155654;
+}
+.vt-sources svg:first-child {
+  color: #ff9558;
+  margin-bottom: 20px;
+}
+.vt-sources svg:nth-child(2) {
+  float: right;
+}
+.vt-sources a p {
+  color: #c4dcd8;
+  margin: 3px 0;
+}
+.vt-layout > section {
+  align-self: start;
+}
+.vt-layout article,
+.vt-row {
+  border-top: 1px solid #d3d8d3;
+  padding: 20px 0;
+  margin-top: 16px;
+}
+.vt-layout article strong {
+  font-size: 12px;
+  color: #00665e;
+}
+.vt-row {
+  justify-content: space-between;
+}
+.vt-row form select {
+  width: auto;
+  margin: 0;
+}
+.workspace .vt-msg {
+  padding: 16px;
+  border: 1px solid #bccdc6;
+  border-radius: 8px;
+  background: white;
+  position: sticky;
+  top: 8px;
+  z-index: 1;
+}
+@media (max-width: 800px) {
+  .workspace .vt-auth,
+  .vt-sources,
+  .vt-layout {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .workspace .vt-auth {
+    margin-top: 18px;
+  }
+  .vt-photo {
+    min-height: 245px;
+    padding: 24px;
+  }
+  .vt-photo small {
+    padding-bottom: 30px;
+  }
+  .vt-sources svg:first-child {
+    margin-bottom: 4px;
+  }
+  .workspace nav {
+    font-size: 12px;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  .workspace header {
+    flex-wrap: wrap;
+  }
+  .vt-row form {
+    gap: 6px;
+  }
+}

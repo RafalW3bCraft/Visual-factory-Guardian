@@ -942,3 +942,16 @@
     white-space: nowrap;
   }
 }
+@media (max-width: 420px) {
+  .cinema-header .cinema-project-link {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+  }
+  .cinema-header .cinema-brand {
+    gap: 4px;
+    font-size: 9px;
+  }
+  .cinema-header .cinema-brand b {
+    font-size: 12px;
+  }
+}

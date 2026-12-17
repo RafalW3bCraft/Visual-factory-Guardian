@@ -256,7 +256,7 @@ def build_analysis_payload(
     service output in alphabetical order of ``sensor_id``.
     """
     if prefer_llm is None:
-        prefer_llm = os.environ.get("VFG_LLM_ENDPOINT", "").strip() != ""
+        prefer_llm = not os.getenv("VENTURO_ORIGIN") and bool(os.getenv("VFG_LLM_ENDPOINT", "").strip())
     service_obj = service or ReasoningService(prefer_llm=prefer_llm)
 
     # Filter the live stream before it reaches the statistical engine to

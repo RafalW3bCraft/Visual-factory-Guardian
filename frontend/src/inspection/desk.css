@@ -424,3 +424,9 @@ body:has(.desk) {
     gap: 4px;
   }
 }
+.desk header {
+  flex-wrap: wrap;
+}
+.desk header a[href="/account"] {
+  margin-left: auto;
+}

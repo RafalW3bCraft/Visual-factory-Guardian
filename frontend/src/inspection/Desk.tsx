@@ -156,7 +156,10 @@ export default function Desk() {
   const video = useRef<HTMLVideoElement>(null),
     dispose = useRef<() => void>(() => {}),
     sequence = useRef(0);
-  const [tab, setTab] = useState<"file" | "camera" | "gateway">("file"),
+  const initial = new URLSearchParams(location.search).get("source");
+  const [tab, setTab] = useState<"file" | "camera" | "gateway">(
+      initial === "camera" || initial === "gateway" ? initial : "file",
+    ),
     [kind, setKind] = useState<Kind | null>(null);
   const [playing, setPlaying] = useState(false),
     [status, setStatus] = useState("Idle"),
@@ -506,6 +509,7 @@ export default function Desk() {
             <b>TECH</b>
           </span>
         </a>
+        <a href="/account">Workspace</a>
         <a href="/dashboard">
           <ArrowLeft size={15} /> Simulation
         </a>
