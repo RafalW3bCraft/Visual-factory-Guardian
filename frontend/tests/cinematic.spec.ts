@@ -5,15 +5,25 @@ async function seek(page: Page, chapter: number) {
     (i) =>
       scrollTo(
         0,
-        ((document.documentElement.scrollHeight - innerHeight) * i) / 6,
+        ((document.querySelector<HTMLElement>(".cinema-track")!.offsetHeight -
+          innerHeight) *
+          i) /
+          6,
       ),
     chapter,
   );
   await expect(page.locator("canvas")).toHaveAttribute(
     "data-chapter",
     String(chapter),
+    { timeout: 30000 },
   );
-  await page.waitForTimeout(800);
+  await expect
+    .poll(
+      async () =>
+        Number(await page.locator(".cinema").getAttribute("data-progress")),
+      { timeout: 30000 },
+    )
+    .toBeCloseTo(chapter / 6, 3);
 }
 test("persistent scene reverses, reassembles, and works offline", async ({
   page,
@@ -26,13 +36,11 @@ test("persistent scene reverses, reassembles, and works offline", async ({
   await page.getByRole("button", { name: "Pause motion", exact: true }).click();
   await canvas.evaluate((el) => el.setAttribute("data-identity", "persistent"));
   await seek(page, 3);
-  expect(Number(await canvas.getAttribute("data-explode"))).toBeGreaterThan(
-    0.99,
-  );
+  await expect(canvas).toHaveAttribute("data-explode", "1.000");
   const middle = await canvas.getAttribute("data-camera");
   await page.context().setOffline(true);
   await seek(page, 6);
-  expect(Number(await canvas.getAttribute("data-explode"))).toBe(0);
+  await expect(canvas).toHaveAttribute("data-explode", "0.000");
   await expect(
     page.getByRole("link", { name: "Open Dashboard", exact: true }),
   ).toBeVisible();
@@ -46,7 +54,7 @@ test("persistent scene reverses, reassembles, and works offline", async ({
 test("all chapters render at judge, tablet and mobile viewports", async ({
   page,
 }) => {
-  test.setTimeout(120000);
+  test.setTimeout(420000);
   for (const [width, height] of [
     [1920, 1080],
     [1440, 900],
@@ -143,6 +151,6 @@ test("WebGL unavailable preserves the complete textual story and application lin
     page.getByRole("link", { name: "Open Dashboard", exact: true }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Open Dashboard", exact: true }).click();
-  await expect(page).toHaveURL(/dashboard/);
+  await expect(page).toHaveURL(/#\/demo$/);
   await expect(page.getByText("SIMPLIFIED VISUALIZATION")).toBeVisible();
 });

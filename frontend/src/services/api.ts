@@ -60,7 +60,7 @@ export class GuardianApi {
   readonly base: string;
   constructor(
     base: string,
-    private fetcher: typeof fetch = fetch,
+    private fetcher: typeof fetch = (...args) => fetch(...args),
     /**
      * Per-request HTTP timeout in milliseconds. Most endpoints are fast
      * (sub-second) and use the default 8 s ceiling. The analysis endpoint
@@ -170,7 +170,7 @@ export class GuardianApi {
   }
   analysis(event: ApiEvent, signal?: AbortSignal) {
     return this.request(
-      `/analysis/${encodeURIComponent(event.event_id)}`,
+      `/analysis/${encodeURIComponent(event.event_id)}?scenario_id=${encodeURIComponent(event.scenario_id)}`,
       analysisSchema,
       "GET",
       undefined,

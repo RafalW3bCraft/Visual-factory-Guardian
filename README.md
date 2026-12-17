@@ -1,5 +1,13 @@
 # Visual Factory Guardian
 
+## ContextCon inspection pilot
+
+[Open the inspection desk](https://visual-factory-guardian.onrender.com/inspect) · [Connect a camera](docs/contextcon/OPERATIONS.md) · [Review test evidence](docs/contextcon/VERIFICATION.md) · [Release plan](docs/contextcon/PLAN.md)
+
+Start with **Play factory sample**. Watch light, detail and movement, capture a decision and export a shift report. The desk screens visual changes locally. Defect accuracy and operator safety have yet to be validated. Cloud review requires separate configuration.
+
+## Existing simulation and research backend
+
 **Evidence-driven industrial anomaly detection on AMD infrastructure**
 
 Visual Factory Guardian is an evidence-driven industrial anomaly-detection service that helps production-line operators identify suspicious products, inspect related machine telemetry, and investigate plausible contributing factors with traceable evidence. The system runs as a FastAPI backend plus a React/Three.js operator dashboard, with optional AMD ROCm and AMD-hosted LLM inference.

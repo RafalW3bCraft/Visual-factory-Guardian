@@ -46,4 +46,4 @@ def dashboard():
     return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})
 
 
-app.mount("/", StaticFiles(directory=DIST, html=True), name="ui")
+app.mount("/", StaticFiles(directory=DIST, html=True, check_dir=False), name="ui")

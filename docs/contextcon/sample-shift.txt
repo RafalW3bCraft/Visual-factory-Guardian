@@ -1,0 +1,82 @@
+Visual Factory Guardian | Shift report
+10 records · visual screening only · no machinery control
+
+2026-12-17T08:31:09.691Z  /  dc725684
+Capping line · Belgium at 19 s, full view.
+Vision • 76 samples. Change 2.6%, light 51.8%, detail 7.6%.
+Triage • within threshold (change threshold 18%).
+shift-b • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:31:07.696Z  /  d9aa15a1
+Capping line · Belgium at 17 s, full view.
+Vision • 68 samples. Change 3.9%, light 51.2%, detail 7.6%.
+Triage • within threshold (change threshold 18%).
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:31:05.692Z  /  95e24d37
+Capping line · Belgium at 15 s, full view.
+Vision • 60 samples. Change 6.9%, light 51.5%, detail 7.6%.
+Triage • within threshold (change threshold 18%).
+shift-b • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:31:03.675Z  /  d73f9f29
+Capping line · Belgium at 13 s, full view.
+Vision • 52 samples. Change 6.1%, light 51%, detail 7.6%.
+Triage • within threshold (change threshold 18%).
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:31:01.695Z  /  c3115369
+Capping line · Belgium at 11 s, full view.
+Vision • 44 samples. Change 5.3%, light 50.7%, detail 7.8%.
+Triage • within threshold (change threshold 18%).
+shift-b • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:30:59.693Z  /  531d96b4
+Capping line · Belgium at 9 s, full view.
+Vision • 36 samples. Change 3.2%, light 51.1%, detail 8%.
+Triage • within threshold (change threshold 18%).
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:30:57.699Z  /  ae11c924
+Capping line · Belgium at 7 s, full view.
+Vision • 28 samples. Change 2.4%, light 53.1%, detail 8.2%.
+Triage • within threshold (change threshold 18%).
+shift-b • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:30:55.708Z  /  e9cbdad6
+Capping line · Belgium at 5 s, full view.
+Vision • 20 samples. Change 4.8%, light 53.8%, detail 8.3%.
+Triage • within threshold (change threshold 18%).
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:30:53.713Z  /  46a60f0b
+Capping line · Belgium at 3 s, full view.
+Vision • 12 samples. Change 11.3%, light 51.6%, detail 8%.
+Triage • within threshold (change threshold 18%).
+shift-b • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:30:51.713Z  /  292faf0d
+Capping line · Belgium at 1 s, full view.
+Vision • 4 samples. Change 0.9%, light 51.4%, detail 8.2%.
+Triage • within threshold (change threshold 18%).
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary

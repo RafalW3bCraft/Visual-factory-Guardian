@@ -21,6 +21,25 @@ describe("API boundary", () => {
     expect(() => new GuardianApi("")).toThrow("not configured");
     expect(() => new GuardianApi("javascript:alert(1)")).toThrow("HTTP");
   });
+  it("calls the browser fetch function without a GuardianApi receiver", async () => {
+    vi.stubGlobal("fetch", function (this: unknown) {
+      if (this instanceof GuardianApi)
+        throw new TypeError("Illegal invocation");
+      return Promise.resolve(
+        Response.json({
+          status: "ok",
+          capabilities: ["scenarios", "events", "analysis", "sensors"],
+        }),
+      );
+    });
+    try {
+      await expect(
+        new GuardianApi("https://example.test").health(),
+      ).resolves.toMatchObject({ status: "ok" });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("gates readiness on every required capability", async () => {
     await expect(
       client({ status: "ok", capabilities: ["events"] }).api.health(),
@@ -61,9 +80,13 @@ describe("API boundary", () => {
       manual_citations: [],
       recommended_action: null,
     };
+    const { api, fetcher } = client(data);
     await expect(
-      client(data).api.analysis(eventSchema.parse(event)),
+      api.analysis(eventSchema.parse({ ...event, scenario_id: "line a" })),
     ).rejects.toThrow("identity");
+    expect(fetcher.mock.calls[0][0]).toBe(
+      "https://example.test/api/v1/analysis/evt-live?scenario_id=line%20a",
+    );
   });
   it("starts/stops scenarios and scopes retrieval queries", async () => {
     const { api, fetcher } = client({ scenario_id: "s", line_id: "line" });
