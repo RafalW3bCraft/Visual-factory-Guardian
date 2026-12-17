@@ -3,6 +3,7 @@
 import asyncio
 import base64
 import io
+import json
 import os
 
 import httpx
@@ -14,24 +15,70 @@ from .support import Question, ask_nim, speak
 from .workspace import database
 
 
+def rejected(result):
+    return isinstance(result, dict) and (
+        result.get("error")
+        or result.get("success") is False
+        or result.get("ok") is False
+        or result.get("status") in ("error", "failed", "unavailable")
+    )
+
+
+def datapack_ids(result, depth=0):
+    """Inspect identity fields only. Ignore IDs in instructions, echoes and metadata."""
+    if depth > 6:
+        return
+    if isinstance(result, str) and len(result) <= 65536:
+        try:
+            yield from datapack_ids(json.loads(result), depth + 1)
+        except (ValueError, RecursionError):
+            return
+    if isinstance(result, list):
+        for entry in result[:20]:
+            yield from datapack_ids(entry, depth + 1)
+    if not isinstance(result, dict):
+        return
+    if rejected(result):
+        return
+    identity = result.get("datapack_id") or result.get("datapackId") or result.get("id")
+    if isinstance(identity, str) and identity:
+        yield identity
+        return
+    for key in (
+        "datapack",
+        "datapacks",
+        "data",
+        "result",
+        "results",
+        "items",
+        "rows",
+        "output",
+    ):
+        if key in result:
+            yield from datapack_ids(result[key], depth + 1)
+
+
 async def check_datapack(session, target):
-    """Read only the configured datapack. Never create a conversation to test a key."""
+    """Verify the configured ID without creating a conversation or memory."""
     response = await session.call_tool("datapack_describe", {"datapack_id": target})
     if response.isError:
         return "request declined"
     result = decoded(response)
-    for _ in range(5):
-        if (
-            not isinstance(result, dict)
-            or result.get("error")
-            or result.get("success") is False
-        ):
-            break
-        identity = result.get("datapack_id") or result.get("id")
-        if identity:
-            return "datapack verified" if identity == target else "datapack mismatch"
-        result = result.get("datapack") or result.get("data") or result.get("result")
-    return "unconfirmed response"
+    ids = set(datapack_ids(result))
+    if ids:
+        return "datapack verified" if ids == {target} else "datapack mismatch"
+    # Some Cloud responses contain descriptive metadata without the primary key.
+    # Search for the exact project only, then require the configured UUID in a result.
+    if rejected(result):
+        return "unconfirmed response"
+    listing = await session.call_tool(
+        "datapack_search", {"name": "Venturo Tech", "limit": 5}
+    )
+    if listing.isError:
+        return "search declined"
+    if target in datapack_ids(decoded(listing)):
+        return "datapack verified by name and ID"
+    return "unconfirmed search"
 
 
 async def check_meko():
@@ -77,7 +124,7 @@ def probe():
             meko_check = (
                 os.getenv("MEKO_API_KEY")
                 and os.getenv("MEKO_DATAPACK_ID")
-                and claim(run + ":meko")
+                and claim(run + ":meko:v2")
             )
     except HTTPException:
         print("Venturo probe: database unavailable", flush=True)

@@ -12,6 +12,10 @@ from backend.api import checks
     [
         ({"datapack_id": "target"}, False, "datapack verified"),
         ({"data": {"datapack": {"id": "target"}}}, False, "datapack verified"),
+        ({"result": [{"datapackId": "target"}]}, False, "datapack verified"),
+        ({"result": '{"id":"target"}'}, False, "datapack verified"),
+        ({"ok": False, "id": "target"}, False, "unconfirmed response"),
+        ({"status": "failed", "id": "target"}, False, "unconfirmed response"),
         ({"id": "other"}, False, "datapack mismatch"),
         ({"error": "rejected", "id": "target"}, False, "unconfirmed response"),
         ({"id": "target"}, True, "request declined"),
@@ -70,3 +74,24 @@ def test_meko_uses_separate_once_only_marker(monkeypatch, capsys):
     verify.assert_awaited_once()
     model.assert_not_called()
     assert capsys.readouterr().out == "Venturo probe: Meko datapack verified\n"
+
+
+@pytest.mark.parametrize(
+    "row,expected",
+    [
+        ({"id": "target"}, "datapack verified by name and ID"),
+        ({"id": "wrong"}, "unconfirmed search"),
+        ({"metadata": {"datapack_id": "target"}}, "unconfirmed search"),
+        ({"error": "forbidden", "datapack_id": "target"}, "unconfirmed search"),
+    ],
+)
+def test_scoped_search_requires_identity(row, expected):
+    session = AsyncMock()
+    session.call_tool.side_effect = [
+        SimpleNamespace(isError=False, structuredContent={"name": "Venturo Tech"}),
+        SimpleNamespace(isError=False, structuredContent={"datapacks": [row]}),
+    ]
+    assert asyncio.run(checks.check_datapack(session, "target")) == expected
+    session.call_tool.assert_awaited_with(
+        "datapack_search", {"name": "Venturo Tech", "limit": 5}
+    )

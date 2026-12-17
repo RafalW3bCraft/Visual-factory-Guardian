@@ -1,5 +1,13 @@
 # Venturo Tech release checks · December 17, 2026
 
+## Screening release 12a374f
+
+The [400 Chromium journeys](screening-journeys.csv) passed on the local screening build using six workers. Median duration was 1,975.5 ms and nearest-rank p95 was 2,412 ms. These are isolated browser sessions. They do not measure 400 simultaneous connections to Render. All 17 browser checks for the simulation, presentation and accessibility passed. Repeated recordings covering each whole minute from 1 to 60 produced 180 capture-ready readings across startup, midpoint and end checks.
+
+On the deployed inspection desk the original clip at 1–3 seconds produced eight samples and a clear interval at 18%. A row at 30–35 seconds was correctly excluded beyond the end of the clip. The browser started a full report download. One-time server checks returned an AssemblyAI WAV response, an NVIDIA text response and the expected color for a generated blue frame. The voice check did not exercise a physical speaker. The Meko settings were present but the first read-only check could not confirm the datapack identity. Conversation and memory retrieval require separate evidence.
+
+## Previous monitoring build
+
 - [400 local sessions](venturo-journeys.csv) passed on the monitoring build with six Chromium workers, fifty runs per journey. Median elapsed time was 1,821.5 ms and nearest-rank p95 was 2,361 ms. The eight routes and their evidence boundaries are listed below. This run included camera error recovery and built-in voice support. A later text edit clarified voice availability on the account page.
 - [Duration matrix](durations.csv) covers every whole minute from 1 through 60 on the workspace build. FFmpeg looped the licensed 20.7-second sample. The player verified duration, sought to the middle and the last four seconds, and produced a capture-ready reading at each point including startup. All 180 readings were within the default threshold. These are seek and playback checks, not continuous hour-long monitoring or defect tests.
 - An isolated local PostgreSQL instance exercised permissions, origin checks, session revocation, admin actions, redaction, email verification, alert cooldown, user separation and provider contracts. There were 135 passing Python tests, two skipped legacy integration tests and 38 passing frontend tests. Provider calls in automated tests use doubles. The mobile Chromium journey covered registration, promotion, forced re-login, camera setup guidance, calibration, manual and automatic observation saving, private preset reload, assistant confirmation, report downloads, history deletion, password replacement and cross-tab shutdown on logout.
