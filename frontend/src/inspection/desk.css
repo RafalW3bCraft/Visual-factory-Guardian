@@ -471,3 +471,29 @@ body:has(.desk) {
     flex-grow: 1;
   }
 }
+.vt-presets {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--edge);
+}
+.vt-run {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 16px 22px;
+  background: #ecf6f4;
+  color: #124c47;
+}
+.vt-run p {
+  margin: 4px 0;
+}
+.vt-run > small {
+  width: 100%;
+}
+.vt-run div small,
+.vt-presets small {
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}

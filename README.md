@@ -8,7 +8,7 @@ Help the next shift answer three questions. What changed on the line? What did t
 
 A supervisor can open a recording, select a camera or connect a plant video gateway, isolate an area and mark a change for review. A timestamp links the observation to the recording. A second operator can read the measurements and the human decision together instead of reconstructing the incident from a screenshot.
 
-**Start in one minute.** Open the inspection desk, play the capping line, capture a decision, replay the frame and export a shift report. No account or cloud key is required for this exercise.
+**Start in one minute.** Open the inspection desk, play the capping line, download a monitoring summary, capture a decision, replay the frame and export a shift report. No account or cloud key is required for this exercise.
 
 **Scope.** This is a supervised inspection pilot. A lighting change can trigger the same signal as a moved part. Keep the factory's calibrated inspection and safety procedures in place. Venturo Tech never sends commands to machinery.
 
@@ -23,8 +23,8 @@ Start with **Play factory sample**. Watch light, detail and movement, capture a 
 | Area | Who can use it | What to try |
 | --- | --- | --- |
 | [Inspection desk](https://venturo.cv/inspect) | Anyone | Run the factory sample, select a video or camera, calibrate a region and export the decision log. |
-| [Personal workspace](https://venturo.cv/account) | Registered viewers | Save readings, monitor flagged changes, download history, review active sessions and sign out other devices. |
-| [Line assistant](https://venturo.cv/inspect) | Local guidance for everyone, cloud features for operators | Type “set up CCTV” or “calibrate”. Operators can choose whether to share a single frame or request automatic review of sustained flags. |
+| [Personal workspace](https://venturo.cv/account) | Registered viewers | Save source presets and readings, monitor changes, manage history, rotate a password and sign out other devices. |
+| [Line assistant](https://venturo.cv/inspect) | Local guidance for everyone, cloud features for operators | Type “set up CCTV” or “set threshold to 25%”. Confirm proposed threshold changes before applying them. Operators can choose whether to share a single frame or request automatic review of sustained flags. |
 | [Access management](https://venturo.cv/admin) | Administrator | Grant operator access, suspend users and check the access history. |
 | [3D investigation](https://venturo.cv/dashboard) | Anyone | Explore a simulated cell, event timeline and sensor evidence separately from the camera. |
 

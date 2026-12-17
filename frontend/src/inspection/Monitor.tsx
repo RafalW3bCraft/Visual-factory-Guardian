@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { AudioLines, Bell, ScanEye, SlidersHorizontal } from "lucide-react";
 import { type Kind, type Stats, type Zone, signal } from "./signals";
-import { identity, request, type Member } from "./work";
+import { instruction } from "./session";
+import { request, type Member } from "./work";
 type Params = {
+  me: Member | null;
   stats: Stats;
   zone: Zone;
   threshold: number;
@@ -47,6 +49,7 @@ function preview(v: HTMLVideoElement, zone: Zone) {
   return canvas.toDataURL("image/jpeg", 0.72).split(",")[1];
 }
 export default function Monitor({
+  me,
   stats,
   kind,
   playing,
@@ -59,7 +62,7 @@ export default function Monitor({
   choose,
   stop,
 }: Params) {
-  const [me, setMe] = useState<Member | null>(null),
+  const [proposal, propose] = useState<ReturnType<typeof instruction>>(null),
     [question, ask] = useState(""),
     [reply, answer] = useState(""),
     [log, note] = useState(""),
@@ -70,7 +73,8 @@ export default function Monitor({
     [analyze, scan] = useState(false),
     [image, attach] = useState(false),
     [saving, saveBusy] = useState(false);
-  const last = useRef(0),
+  const utterance = useRef(0),
+    last = useRef(0),
     consecutive = useRef(0),
     lastAi = useRef(0),
     audio = useRef<HTMLAudioElement | null>(null),
@@ -88,9 +92,7 @@ export default function Monitor({
   });
   useEffect(() => {
     live.current = true;
-    identity()
-      .then(setMe)
-      .catch(() => setMe(null));
+
     return () => {
       live.current = false;
       audio.current?.pause();
@@ -116,6 +118,9 @@ export default function Monitor({
     }
   }
   async function speak() {
+    const id = ++utterance.current;
+    audio.current?.pause();
+    window.speechSynthesis?.cancel();
     const text = "Venturo Tech. " + label + ". Review the camera view.";
     if (operator && me?.voice) {
       try {
@@ -130,7 +135,7 @@ export default function Monitor({
         });
         if (!r.ok) throw Error();
         const blob = await r.blob();
-        if (!live.current) return;
+        if (!live.current || id !== utterance.current) return;
         const url = URL.createObjectURL(blob),
           player = new Audio(url);
         audio.current = player;
@@ -142,7 +147,7 @@ export default function Monitor({
         sound("AssemblyAI unavailable. Trying browser speech.");
       }
     }
-    if (!live.current) return;
+    if (!live.current || id !== utterance.current) return;
     if (!window.speechSynthesis) {
       sound("Speech unavailable. Use visual alerts.");
       return;
@@ -155,6 +160,7 @@ export default function Monitor({
   }
   async function consult(prompt: string, include: boolean) {
     if (pending) return;
+    propose(null);
     wait(true);
     answer("");
     try {
@@ -180,6 +186,7 @@ export default function Monitor({
     }
   }
   function calibrate() {
+    propose(null);
     const b = history.slice(1).sort((a, b) => a - b);
     if (b.length < 12) {
       answer(
@@ -200,23 +207,66 @@ export default function Monitor({
   }
   function guide() {
     const q = question.trim().toLowerCase();
-    if (/disconnect|stop monitoring/.test(q)) {
-      stop();
+    const action = instruction(q);
+    propose(null);
+    if (action) {
+      if (!ready && !action.stop) {
+        answer("Play a source first, then request this change.");
+        return;
+      }
+      if (!kind && action.stop) {
+        answer("No source is connected.");
+        return;
+      }
+      propose(action);
+      answer(
+        action.stop
+          ? "Disconnect this source and turn off monitoring?"
+          : action.calibrate
+            ? "Calibrate from recent readings? Confirm only if the line is running normally."
+            : "Set the scene change threshold to " + action.limit + "%?",
+      );
       return;
     }
-    if (/calibrat|set threshold/.test(q)) {
-      calibrate();
+    if (/disconnect|stop monitoring/.test(q)) {
+      answer(
+        "Choose Disconnect below the player to stop this feed. You can also type “disconnect” and confirm.",
+      );
+      return;
+    }
+    if (/calibrat|threshold/.test(q)) {
+      answer(
+        "Play a normal section for four seconds. Use Auto-calibrate, move the change slider or type “set threshold to 20%” and confirm.",
+      );
+      return;
+    }
+    if (/voice|notif|alert|email/.test(q)) {
+      answer(
+        "Start playback, test voice and enable voice alerts. Sign in to save flagged measurements. To receive email, verify your address and enable alerts in your workspace when a sender is configured.",
+      );
+      return;
+    }
+    if (/report|summary|export/.test(q)) {
+      answer(
+        "Download summary covers sampled playback. Capture decisions and choose Export report for human labels. Download history in your workspace covers saved observations.",
+      );
       return;
     }
     const mode = /cctv|gateway|rtsp|hls/.test(q)
       ? "gateway"
       : /webcam|camera|usb/.test(q)
         ? "camera"
-        : /recording|open video|upload/.test(q)
+        : /recording|open video|upload|file/.test(q)
           ? "file"
           : null;
     if (mode) {
-      if (!kind) choose(mode);
+      if (
+        !kind &&
+        /^(set up|connect|select|open|switch to) (a |my |the )?(usb camera|device camera|camera|webcam|cctv|network cctv|gateway|file|recording|video)$/.test(
+          q,
+        )
+      )
+        choose(mode);
       answer(
         hints[mode] +
           (kind ? " Disconnect the current input before switching." : ""),
@@ -237,6 +287,9 @@ export default function Monitor({
         : "Try “set up CCTV”, “connect camera”, “open recording” or “calibrate”.",
     );
   }
+  useEffect(() => {
+    consecutive.current = 0;
+  }, [threshold, zone]);
   useEffect(() => {
     if (!ready || !playing || label === "within threshold") {
       consecutive.current = 0;
@@ -290,6 +343,7 @@ export default function Monitor({
           onChange={(e) => {
             talk(e.target.checked);
             if (!e.target.checked) {
+              utterance.current++;
               window.speechSynthesis?.cancel();
               audio.current?.pause();
             }
@@ -336,7 +390,10 @@ export default function Monitor({
           maxLength={600}
           value={question}
           placeholder="How do I connect CCTV?"
-          onChange={(e) => ask(e.target.value)}
+          onChange={(e) => {
+            propose(null);
+            ask(e.target.value);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") guide();
           }}
@@ -392,6 +449,32 @@ export default function Monitor({
           Local help can select a source or calibrate the threshold. Cloud image
           review requires operator access and a configured NVIDIA key.
         </p>
+      )}
+      {proposal && (
+        <div className="vt-controls">
+          <button
+            className="dg-primary"
+            onClick={() => {
+              propose(null);
+              if (proposal.stop) stop();
+              else if (proposal.calibrate) calibrate();
+              else if (proposal.limit) {
+                setLimit(proposal.limit);
+                answer("Set change threshold to " + proposal.limit + "%.");
+              }
+            }}
+          >
+            Confirm change
+          </button>
+          <button
+            onClick={() => {
+              propose(null);
+              answer("Settings unchanged.");
+            }}
+          >
+            Cancel
+          </button>
+        </div>
       )}
       {reply && (
         <p className="vt-reading" role="status">

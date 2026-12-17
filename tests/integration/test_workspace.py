@@ -259,3 +259,58 @@ def test_operator_review_boundaries(clients, monkeypatch):
         a.post("/api/work/review", json=data).json()["summary"]["text"]
         == "Inspection review"
     )
+
+
+def test_private_presets_and_clear_history(clients):
+    u, a = clients
+    u.post("/api/work/register", json=creds)
+    login_admin(a)
+    url = "/api/work/presets"
+    data = {"name": "Conveyor 4", "source": "gateway", "zone": "centre", "threshold": 14}
+    assert (
+        u.post(url, json={**data, "url": "https://internal.test/stream"}).status_code
+        == 422
+    )
+    assert u.post(url, json={**data, "name": "rtsp://private"}).status_code == 422
+    assert u.post(url, json={**data, "threshold": 0}).status_code == 422
+    assert u.post(url, json=data).is_success
+    assert u.post(url, json={**data, "threshold": 20}).is_success
+    rows = u.get(url).json()
+    assert len(rows) == 1 and rows[0]["threshold"] == 20
+    assert a.get(url).json() == []
+    remove = f"{url}/{rows[0]['id']}/remove"
+    assert a.post(remove, json={}).status_code == 404
+    assert u.post(remove, json={}).is_success and not u.get(url).json()
+    for i in range(12):
+        assert u.post(url, json={**data, "name": f"Line {i}"}).is_success
+    assert u.post(url, json=data).status_code == 409
+    assert u.post(url, json={**data, "name": "Line 1"}).is_success
+    with ws.database() as db:
+        db.execute(
+            "insert into vt_events(uid,source,signal,detail,delivery) select id,'file','scene change','test','dashboard' from vt_users"
+        )
+    assert u.post("/api/work/events/clear", json={}).is_success
+    assert not u.get("/api/work/events").json()
+    assert len(a.get("/api/work/events").json()) == 1
+
+
+def test_password_rotation_and_identity_guard(clients):
+    u, other = clients
+    u.post("/api/work/register", json=creds)
+    other.post("/api/work/login", json=creds)
+    path = "/api/work/password"
+    data = {"current": creds["password"], "replacement": secrets.token_urlsafe(22)}
+    assert (
+        u.post(path, json={**data, "current": "not the correct password"}).status_code
+        == 403
+    )
+    assert u.post(path, json=data, headers={"X-Venturo-User": "999"}).status_code == 409
+    assert u.post(path, json=data).is_success
+    assert other.get("/api/work/me").status_code == 401
+    assert other.post("/api/work/login", json=creds).status_code == 401
+    assert other.post(
+        "/api/work/login", json={**creds, "password": data["replacement"]}
+    ).is_success
+    assert u.get("/api/work/me").is_success
+    login_admin(other)
+    assert other.post(path, json=data).status_code == 403

@@ -9,7 +9,14 @@ import {
   LogOut,
   ShieldCheck,
 } from "lucide-react";
-import { download, identity, request, type Member } from "./work";
+import {
+  announceSession,
+  guardSession,
+  download,
+  identity,
+  request,
+  type Member,
+} from "./work";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/barlow-condensed/latin-600.css";
@@ -45,11 +52,11 @@ export default function Account() {
     setUser(me);
     if (!me) return;
     if (isAdmin && me.role === "admin") {
-      setUsers(await request<User[]>("users"));
-      setAudit(await request<Audit[]>("audit"));
+      setUsers(await request<User[]>("users", undefined, me.id));
+      setAudit(await request<Audit[]>("audit", undefined, me.id));
     } else {
-      setSessions(await request<Session[]>("sessions"));
-      setEvents(await request<Observation[]>("events"));
+      setSessions(await request<Session[]>("sessions", undefined, me.id));
+      setEvents(await request<Observation[]>("events", undefined, me.id));
     }
   }
   useEffect(() => {
@@ -64,12 +71,18 @@ export default function Account() {
     window.addEventListener("pageshow", check);
     return () => window.removeEventListener("pageshow", check);
   }, []);
+  useEffect(() => {
+    if (user === undefined) return;
+    return guardSession(user, () => setUser(null));
+  }, [user]);
   async function act(path: string, body: unknown = {}, message = "") {
     setBusy(true);
     fail("");
     say("");
     try {
-      await request(path, body);
+      await request(path, body, user?.id);
+      if (["login", "register", "logout", "password"].includes(path))
+        announceSession();
       if (path === "logout") {
         location.replace("/account");
         return;
@@ -340,6 +353,23 @@ export default function Account() {
                           <Download size={16} />
                           Download history
                         </button>
+                        <button
+                          disabled={busy}
+                          onClick={() => {
+                            if (
+                              window.confirm(
+                                "Permanently delete your saved observations? Download your history first if you need a copy.",
+                              )
+                            )
+                              act(
+                                "events/clear",
+                                {},
+                                "Saved observations deleted.",
+                              );
+                          }}
+                        >
+                          Clear history
+                        </button>
                         {events.map((e) => (
                           <article key={e.id}>
                             <small>
@@ -435,6 +465,71 @@ export default function Account() {
                         Sign out other sessions
                       </button>
                     </section>
+                    {user.role !== "admin" && (
+                      <section className="dg-audit">
+                        <h2>Change password</h2>
+                        <p>
+                          Use 15 to 128 characters. All other sessions will end.
+                        </p>
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const form = e.currentTarget;
+                            const data = new FormData(form);
+                            if (
+                              data.get("replacement") !== data.get("confirm")
+                            ) {
+                              fail("The new passwords must match.");
+                              return;
+                            }
+                            act(
+                              "password",
+                              {
+                                current: data.get("current"),
+                                replacement: data.get("replacement"),
+                              },
+                              "Password changed. Other sessions ended.",
+                            );
+                            form.reset();
+                          }}
+                        >
+                          <label>
+                            Current password
+                            <input
+                              type="password"
+                              autoComplete="current-password"
+                              name="current"
+                              required
+                              minLength={15}
+                              maxLength={128}
+                            />
+                          </label>
+                          <label>
+                            New password
+                            <input
+                              type="password"
+                              autoComplete="new-password"
+                              name="replacement"
+                              required
+                              minLength={15}
+                              maxLength={128}
+                            />
+                          </label>
+                          <label>
+                            Repeat password
+                            <input
+                              type="password"
+                              autoComplete="new-password"
+                              name="confirm"
+                              required
+                              minLength={15}
+                              maxLength={128}
+                            />
+                          </label>
+                          <button disabled={busy}>Update password</button>
+                        </form>
+                      </section>
+                    )}
                     <section className="dg-audit">
                       <h2>Connected services</h2>
                       <p>

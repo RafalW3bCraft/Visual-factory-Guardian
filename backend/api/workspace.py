@@ -35,6 +35,10 @@ CREATE TABLE IF NOT EXISTS vt_sessions (
 CREATE INDEX IF NOT EXISTS vt_session_owner ON vt_sessions(uid);
 CREATE TABLE IF NOT EXISTS vt_audit (
  actor bigint not null, target bigint not null, action text not null, created timestamptz default now());
+CREATE TABLE IF NOT EXISTS vt_presets (
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, uid bigint not null references vt_users(id) on delete cascade,
+ name text not null, source text not null, zone text not null, threshold integer not null,
+ unique(uid, name));
 CREATE TABLE IF NOT EXISTS vt_events (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, uid bigint references vt_users(id) on delete cascade,
  source text not null, signal text not null, seconds real, detail text not null, delivery text not null, created timestamptz default now());
@@ -226,7 +230,7 @@ def login(data: Login, response: Response):
             ):
                 u = db.execute(
                     """insert into vt_users(email,role) values (%s,'admin')
-                  on conflict (email) do update set role='admin',verifier=NULL,enabled=true,verified=false,alerts=false
+                  on conflict (email) do update set role='admin',verifier=NULL,enabled=true
                   where vt_users.role='admin' returning *""",
                     (owner(),),
                 ).fetchone()
@@ -319,3 +323,103 @@ def audit(u: Annotated[dict, Depends(admin)]):
         return db.execute(
             "select actor,target,action,created from vt_audit order by created desc limit 30"
         ).fetchall()
+
+
+class Preset(Form):
+    name: str = Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9 _-]{0,31}$")
+    source: Literal["gateway", "camera", "file"]
+    zone: Literal["centre", "full"]
+    threshold: int = Field(ge=1, le=100)
+
+
+@router.get("/presets")
+def presets(u: Annotated[dict, Depends(session)]):
+    with database() as db:
+        return db.execute(
+            "select id,name,source,zone,threshold from vt_presets where uid=%s order by name",
+            (u["id"],),
+        ).fetchall()
+
+
+@router.post("/presets")
+def save_preset(data: Preset, u: Annotated[dict, Depends(session)]):
+    throttle(("presets", u["id"]), 30)
+    uid, name = u["id"], data.name.strip()
+    with database() as db:
+        db.execute("select id from vt_users where id=%s for update", (uid,))
+        count = db.execute(
+            "select count(*) as total from vt_presets where uid=%s and name<>%s",
+            (uid, name),
+        ).fetchone()
+        if count["total"] >= 12:
+            raise HTTPException(
+                409, "Remove one of your 12 presets before adding another."
+            )
+        db.execute(
+            """insert into vt_presets (uid,name,source,zone,threshold) values (%s,%s,%s,%s,%s)
+            on conflict(uid,name) do update set source=excluded.source,zone=excluded.zone,threshold=excluded.threshold""",
+            (uid, name, data.source, data.zone, data.threshold),
+        )
+    return {"ok": True}
+
+
+@router.post("/presets/{pid}/remove")
+def remove_preset(pid: int, u: Annotated[dict, Depends(session)]):
+    with database() as db:
+        if not db.execute(
+            "delete from vt_presets where id=%s and uid=%s", (pid, u["id"])
+        ).rowcount:
+            raise HTTPException(404, "Preset unavailable.")
+    return {"ok": True}
+
+
+@router.post("/events/clear")
+def clear_events(u: Annotated[dict, Depends(session)]):
+    with database() as db:
+        db.execute("delete from vt_events where uid=%s", (u["id"],))
+    return {"ok": True}
+
+
+class NewPassword(Form):
+    current: SecretStr = Field(min_length=15, max_length=128)
+    replacement: SecretStr = Field(min_length=15, max_length=128)
+
+
+@router.post("/password")
+def change_password(
+    data: NewPassword,
+    request: Request,
+    response: Response,
+    u: Annotated[dict, Depends(session)],
+):
+    if u["role"] == "admin":
+        raise HTTPException(
+            403, "Rotate the administrator password in hosting settings."
+        )
+    throttle(("password", u["id"]), 5, 600)
+    old, new = data.current.get_secret_value(), data.replacement.get_secret_value()
+    with database() as db:
+        user = db.execute(
+            """select * from vt_users where id=%s and enabled and role!='admin' for update""",
+            (u["id"],),
+        ).fetchone()
+        if (
+            not user
+            or not db.execute(
+                "select 1 from vt_sessions where uid=%s and token=%s and expires>now()",
+                (u["id"], digest(request.cookies[COOKIE])),
+            ).fetchone()
+        ):
+            raise HTTPException(401, "Sign in again.")
+        salt, expected = user["verifier"].split(":")
+        if not secrets.compare_digest(derive(old, salt), expected):
+            raise HTTPException(403, "Check your current password.")
+        if old == new:
+            raise HTTPException(422, "Choose a different password.")
+        salt = secrets.token_hex(16)
+        db.execute(
+            "update vt_users set verifier=%s where id=%s",
+            (salt + ":" + derive(new, salt), u["id"]),
+        )
+        db.execute("delete from vt_sessions where uid=%s", (u["id"],))
+        return issue(db, user, response)

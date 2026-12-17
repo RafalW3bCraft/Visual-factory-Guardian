@@ -3,7 +3,7 @@ services:
     name: venturo-tech
     runtime: docker
     plan: free
-    branch: contextcon/guardian
+    branch: contextcon/venturo-tech
     dockerfilePath: ./Dockerfile
     healthCheckPath: /readyz
     autoDeployTrigger: commit

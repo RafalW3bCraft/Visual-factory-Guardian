@@ -14,13 +14,13 @@ export async function request<T = unknown>(
   subject?: number,
 ): Promise<T> {
   const r = await fetch("/api/work/" + path, {
+    headers: {
+      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(subject ? { "X-Venturo-User": String(subject) } : {}),
+    },
     ...(body !== undefined
       ? {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(subject ? { "X-Venturo-User": String(subject) } : {}),
-          },
           body: JSON.stringify(body),
         }
       : {}),
@@ -34,7 +34,10 @@ export async function request<T = unknown>(
   return r.json();
 }
 export async function identity(): Promise<Member | null> {
-  const r = await fetch("/api/work/me", { cache: "no-store" });
+  const r = await fetch("/api/work/me", {
+    cache: "no-store",
+    signal: AbortSignal.timeout(10000),
+  });
   if (r.status === 401) return null;
   if (!r.ok)
     throw Error("Workspace unavailable. Local inspection is available.");
@@ -49,4 +52,43 @@ export function download(text: string, name: string) {
   a.href = url;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// No identity or session token is broadcast. A change invalidates the old view.
+// One channel instance per document prevents this tab from responding to its own change.
+const channel = window.BroadcastChannel
+  ? new BroadcastChannel("venturo-session")
+  : null;
+export function announceSession() {
+  channel?.postMessage("changed");
+}
+export function guardSession(member: Member | null, close: () => void) {
+  let active = true;
+  function expire() {
+    if (!active) return;
+    active = false;
+    close();
+    location.replace(location.pathname + location.search);
+  }
+  async function check() {
+    if (!member) return;
+    try {
+      const me = await identity();
+      if (me?.id !== member.id || me.role !== member.role) expire();
+    } catch {
+      // A network interruption cannot authorize continued monitoring.
+      expire();
+    }
+  }
+  channel?.addEventListener("message", expire);
+  const timer = member ? window.setInterval(check, 30000) : undefined;
+  window.addEventListener("focus", check);
+  window.addEventListener("pageshow", check);
+  return () => {
+    active = false;
+    channel?.removeEventListener("message", expire);
+    window.clearInterval(timer);
+    window.removeEventListener("focus", check);
+    window.removeEventListener("pageshow", check);
+  };
 }

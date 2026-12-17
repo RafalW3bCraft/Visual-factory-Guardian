@@ -34,7 +34,13 @@ The camera remains under browser control. Video playback, local measurement, cal
 
 Render supplies the internal database URL. PostgreSQL is restricted to private traffic. Password verifiers use scrypt with random salts. Only digests of random session identifiers are stored. Cookies are secure, HTTP-only and same-site restricted. Sessions expire after twelve hours and each account keeps up to five. A role change invalidates existing sessions. Changing the configured admin password invalidates previous admin sessions. Registration cannot create administrators.
 
-Browser write operations require JSON and a matching origin. Hosted cloud review uses the authenticated operator endpoint. The original operator-token endpoint is restricted to standalone mode. A few original VFG environment aliases and the VFG1 retrieval format remain for backwards compatibility. Render tracks the existing deployment branch. Its original generated hostname remains a compatibility address. Use https://venturo.cv for workspaces.
+Browser write operations require JSON and a matching origin. Hosted cloud review uses the authenticated operator endpoint. The original operator-token endpoint is restricted to standalone mode. A few original VFG environment aliases and the VFG1 retrieval format remain for backwards compatibility. The Render web service targets the contextcon/venturo-tech branch. Its original generated hostname remains a compatibility address. Use https://venturo.cv for workspaces.
+
+## Source and session lifecycle
+
+Source presets are scoped to the authenticated account. The schema accepts only a short name, input type, area and threshold. The browser never restores device access or image consent from a preset. The monitoring summary aggregates every comparison in memory for the current input and retains up to 100 recent flagged intervals. It is independent of the 100-row manual decision log and the 100 saved observations per user.
+
+Changing a member password checks the existing password and active session under a database lock, creates a fresh verifier and replaces all sessions. Same-origin browser tabs signal account changes without broadcasting account identifiers. The desk checks signed-in sessions on focus, page restoration and every 30 seconds while timers run. Each protected server request separately validates the session. Browser background throttling may delay local shutdown.
 
 ## Before production
 

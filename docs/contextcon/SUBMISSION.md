@@ -2,7 +2,7 @@
 
 Draft for [Show Your Work](https://www.hackerearth.com/lp/challenges/contextcon). Target deadline January 17, 2027, 11:59 PM Pacific. Submission and project reuse eligibility are pending. The current branch is a pilot.
 
-[Inspection desk](https://venturo.cv/inspect) · [Source](https://github.com/RafalW3bCraft/venturo-tech/tree/contextcon/guardian) · [Setup](OPERATIONS.md) · [Evidence](VERIFICATION.md)
+[Inspection desk](https://venturo.cv/inspect) · [Source](https://github.com/RafalW3bCraft/venturo-tech/tree/contextcon/venturo-tech) · [Setup](OPERATIONS.md) · [Evidence](VERIFICATION.md)
 
 ## What problem does it solve?
 
@@ -39,3 +39,13 @@ Use an isolated Meko datapack and an authorized operator. Keep tokens and portal
 ## Provenance and scope
 
 The original repository at c97c6ec8 contains the simulated production line, AMD-oriented demonstration and analysis stack. The ContextCon work adds the inspection desk, local video and camera processing, review workflow, optional Meko and NVIDIA clients, timed captures, reports, hosting and verification. Keep this distinction in the entry. Confirm with the organizers that reuse of this baseline is allowed. The existing simulation remains separate from the real footage. Source credits and changes to the capping-line clip are in the verification notes.
+
+## Check the report before recording the demo
+
+From the repository root, run the following on local shift exports. Keep this index and the original reports private until reviewed.
+
+```sh
+python scripts/trace_audit.py shift-a.txt shift-b.txt > decision-index.md
+```
+
+The check counts unique decision and conversation pairs with recorded conversation creation, search and message operations. Repeated IDs, missing steps, local-only captures and the test harness's offline IDs do not count. Fewer than ten returns exit status 1. Review any discrepancies in the provider portal. The check cannot authenticate exported text, verify a memory match or certify eligibility. The included timed-shift example should return zero.

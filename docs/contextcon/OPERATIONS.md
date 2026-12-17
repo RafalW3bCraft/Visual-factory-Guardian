@@ -47,3 +47,16 @@ Expand a log entry and choose **Select for review**. The latest entry starts sel
 8. To check a release, inspect Render logs for “Venturo probe”. A unique VENTURO_PROVIDER_CHECK identifier schedules one storage check and one small test per configured model at startup. The probe uses a generated blue frame and fixed prompts, never customer data. Reusing the same ID skips repeat calls. A reply tests connectivity only.
 
 See [architecture and release gates](ARCHITECTURE.md) for remaining constraints.
+
+## Save a setup and review longer recordings
+
+1. Sign in and open the inspection desk. Choose the source type, area and change threshold. In **My source presets**, enter a short non-sensitive name such as Line 2. Choose **Save preset**. The server stores up to twelve presets per account. Reusing an exact name updates it.
+2. Disconnect before switching. Choose a saved preset and select **Apply preset**. Connect the device or paste the trusted HTTPS feed again. Presets cannot open a camera, restore image sharing, store a credential or save a video link.
+3. In **Ask for setup help**, try “set threshold to 25%”, “calibrate” or “disconnect”. Review the proposed action and select **Confirm change** or **Cancel**. The direct buttons and slider act immediately.
+4. Use **Download summary** to review all sampled playback since opening this input. The file counts flagged comparisons and gives timestamps for the most recent 100 review intervals. A new type of flag, changed settings or interrupted sampling can start another interval. Skips, seeks and repeated playback affect the counts. An interval is a review cue. It does not measure the number of defective items.
+5. Use **Export report** for captured decisions, operator labels and cloud activity. Use **Download history** in your workspace for saved observations and email status. Download before selecting **Clear history**. Clearing saved observations cannot recall emails or delete external provider records.
+6. Change your password from your workspace to replace your session and end other sessions. Sign out before leaving a shared workstation. Account changes can close other desk tabs and discard unsaved reports. If the desk cannot confirm a signed-in session during a check, it stops monitoring and reloads.
+
+## Local recording test
+
+On an authorized workstation, use the inspection desk to open a recording directly. Confirm the correct camera angle, set the inspection area, calibrate on normal activity and play a known event. Check the timestamps in the summary against the original video. Test poor light and loss of video separately. Record missed events, false alerts and time to notification. Never introduce a real hazard for testing. Keep proprietary recordings and reports out of the repository.

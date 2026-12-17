@@ -27,7 +27,9 @@ import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/barlow-condensed/latin-600.css";
 import "./desk.css";
 import Monitor from "./Monitor";
-import { identity, type Member } from "./work";
+import Presets from "./Presets";
+import { Run } from "./session";
+import { download, guardSession, identity, type Member } from "./work";
 
 type Trace = Stats & {
   source: Kind;
@@ -188,6 +190,12 @@ export default function Desk() {
     [agent, setAgent] = useState("shift-a"),
     [verdict, setVerdict] = useState("");
   const [member, setMember] = useState<Member | null>(null);
+  const run = useRef<Run | null>(null);
+  const limitRef = useRef(limit);
+  useEffect(() => {
+    limitRef.current = limit;
+  }, [limit]);
+  useEffect(() => guardSession(member, stop), [member]);
   const authorized = member?.role === "operator" || member?.role === "admin";
   const [providers, setProviders] = useState({
       meko: false,
@@ -277,6 +285,7 @@ export default function Desk() {
         setProblem(message);
       }
     };
+    run.current = new Run(source);
     setKind(source);
     setStatus("Opening");
     try {
@@ -377,6 +386,7 @@ export default function Desk() {
           count.current,
           time,
         );
+        run.current?.add(s, zone, limitRef.current);
         previous.current = grey;
         count.current = s.samples;
         setStats(s);
@@ -657,8 +667,31 @@ export default function Desk() {
               </span>
               <span data-testid="count">{stats.samples} samples</span>
             </div>
+            {run.current && run.current.total > 0 && (
+              <div className="vt-run">
+                <div>
+                  <small>MONITORING SUMMARY</small>
+                  <p>
+                    {run.current.flags} of {run.current.total} comparisons
+                    flagged · {run.current.windows} review intervals
+                  </p>
+                </div>
+                <button
+                  onClick={() =>
+                    download(run.current!.text(), "venturo-monitoring.txt")
+                  }
+                >
+                  <Download size={16} /> Download summary
+                </button>
+                <small>
+                  Includes sampled playback since opening this source. Export
+                  before opening another.
+                </small>
+              </div>
+            )}
             <Monitor
               key={sequence.current}
+              me={member}
               stats={stats}
               history={history}
               kind={kind}
@@ -669,10 +702,16 @@ export default function Desk() {
               agent={agent}
               video={video}
               stop={stop}
-              choose={setTab}
+              choose={(mode) => {
+                setTab(mode);
+                setUrl("");
+                document
+                  .getElementById("source-controls")
+                  ?.scrollIntoView({ block: "start" });
+              }}
             />
           </section>
-          <aside>
+          <aside id="source-controls">
             <small>01 / CONNECT</small>
             <h2>Video source</h2>
             <div className="dg-tabs">
@@ -826,6 +865,25 @@ export default function Desk() {
               Flags visual changes and image quality. A technician must verify
               defects and equipment condition.
             </p>
+            {member && (
+              <Presets
+                key={member.id}
+                uid={member.id}
+                running={!!kind}
+                current={{ source: tab, zone, threshold: limit }}
+                apply={(p) => {
+                  if (kind) return;
+                  setTab(p.source);
+                  setUrl("");
+                  setDevice("");
+                  setLimit(p.threshold);
+                  setZone(p.zone);
+                  document
+                    .getElementById("source-controls")
+                    ?.scrollIntoView({ block: "start" });
+                }}
+              />
+            )}
           </aside>
         </div>
         <section className="dg-audit">
