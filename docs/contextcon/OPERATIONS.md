@@ -26,3 +26,15 @@ Use the Render service's Environment settings to set secrets. Keep values out of
 Capture a case and choose **Review latest decision** to send bounded measurements and categories. No image, filename or camera URL is included in the review payload. Meko can store the interaction. Select an outcome and choose **Approve and save to Meko** only after verifying it. If a write times out check the datapack before retrying. Confirm recall from the second shift and record the conversation identifiers. A returned label alone cannot establish that two events have the same cause.
 
 For a new release run the checks in [Verification](VERIFICATION.md), review the Git diff, and verify the deployed commit on Render. If a release fails, use Render's prior working deploy and confirm readiness and playback before resuming. Do not put a real production line behind the shared pilot token. See [release gates](PLAN.md).
+
+## Timed capture and replay
+
+Start a recording, select the reviewer and click **Capture every 2 seconds**. Each run takes up to ten entries, stopping when the recording ends or the 100-entry log is full. The run uses media time. Playback speed and seeking affect the interval. Stop timed capture before reviewing. Changing input ends the run.
+
+Expand a log entry and choose **Select for review**. The latest entry starts selected. **Replay frame** pauses a recording at the selected media time. It is available only while that specific recording remains attached. For live feeds the report retains measurements only. A stopped or disconnected device requires reconnection. A stalled stream times out after 10 seconds without fresh samples after startup, with a longer grace period to start or rebuffer.
+
+**Record locally** records a human label without calling a provider. **Review selected decision** is a separate operator action that sends the selected decision ID, shift, measurements and signal category for configured cloud processing. Meko may automatically extract facts from conversations. An explicit memory write requires **Approve and save to Meko**. The pilot limits review traffic to 15 calls per minute per process. A review expires after an hour or a restart. Review again before approval if needed. Verify uncertain writes in Meko before any retry.
+
+## Production constraints
+
+The single Render instance serves a public exercise. Camera data stays in the operator's browser. A process restart clears the short-lived review and duplicate-write guards. Closing the tab clears the local log. Per-site accounts, role checks, tenant storage, retention and deletion controls, provider cost limits, immutable audit retention and a monitored deployment must be in place before handling customer data. The shift selector simulates separate shifts within one trust boundary.

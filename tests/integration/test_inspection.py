@@ -218,3 +218,71 @@ def test_provider_payload_excludes_local_identifiers(monkeypatch):
     result = asyncio.run(inspection.summarize(Case(**payload), "low light", []))
     assert result["tokens"] == 34 and len(sent) == 1
     assert b"decision_id" not in sent[0] and b"verdict" not in sent[0]
+
+
+def test_mcp_transport_with_sdk(monkeypatch):
+    """Exercise the pinned SDK over local HTTP doubles without touching an account."""
+    import asyncio
+    import json
+
+    import httpx
+
+    from backend.api import inspection
+
+    pytest.importorskip("mcp")
+    sent = []
+    real = httpx.AsyncClient
+
+    def rpc(request):
+        assert str(request.url) == inspection.MEKO_URL
+        assert request.headers["Authorization"] == "Bearer test-mcp-only"
+        message = json.loads(request.content)
+        if "id" not in message:
+            return httpx.Response(202)
+        if message["method"] == "initialize":
+            result = {
+                "protocolVersion": message["params"]["protocolVersion"],
+                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "offline-fixture", "version": "1.0"},
+            }
+        elif message["method"] == "tools/list":
+            result = {"tools": []}
+        else:
+            assert message["method"] == "tools/call"
+            params = message["params"]
+            args = params["arguments"]
+            assert (
+                args["datapack_id"] == "test-pack"
+                and args["agent_id"] == "guardian-shift-a"
+            )
+            sent.append(params["name"])
+            body = {
+                "conversation_create": {"id": "offline-cid"},
+                "context_search": {
+                    "memories": [{"text": "VFG1 | low light | camera issue"}]
+                },
+                "conversation_add_message": {"success": True},
+            }[params["name"]]
+            result = {
+                "content": [{"type": "text", "text": json.dumps(body)}],
+                "isError": False,
+            }
+        return httpx.Response(
+            200, json={"jsonrpc": "2.0", "id": message["id"], "result": result}
+        )
+
+    monkeypatch.setenv("MEKO_API_KEY", "test-mcp-only")
+    monkeypatch.setenv("MEKO_DATAPACK_ID", "test-pack")
+    monkeypatch.setattr(
+        inspection.httpx,
+        "AsyncClient",
+        lambda **kw: real(transport=httpx.MockTransport(rpc), **kw),
+    )
+    answer = asyncio.run(inspection.context(inspection.Case(**payload), "low light"))
+    assert answer["conversation"] == "offline-cid"
+    assert answer["matches"] == ["VFG1 | low light | camera issue"]
+    assert (
+        [s["tool"] for s in answer["steps"]]
+        == sent
+        == ["conversation_create", "context_search", "conversation_add_message"]
+    )

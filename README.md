@@ -2,7 +2,7 @@
 
 ## ContextCon inspection pilot
 
-[Open the inspection desk](https://visual-factory-guardian.onrender.com/inspect) · [Connect a camera](docs/contextcon/OPERATIONS.md) · [Review test evidence](docs/contextcon/VERIFICATION.md) · [Release plan](docs/contextcon/PLAN.md)
+[Open the inspection desk](https://visual-factory-guardian.onrender.com/inspect) · [Connect a camera](docs/contextcon/OPERATIONS.md) · [Review test evidence](docs/contextcon/VERIFICATION.md) · [Release plan](docs/contextcon/PLAN.md) · [Judge walkthrough](docs/contextcon/SUBMISSION.md)
 
 Start with **Play factory sample**. Watch light, detail and movement, capture a decision and export a shift report. The desk screens visual changes locally. Defect accuracy and operator safety have yet to be validated. Cloud review requires separate configuration.
 

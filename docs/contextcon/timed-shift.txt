@@ -1,0 +1,103 @@
+Visual Factory Guardian | Shift report
+10 records · visual screening only · no machinery control
+0 Meko conversations confirmed · 0 memory writes confirmed · 6 escalated
+
+2026-12-17T08:51:38.951Z  /  64cbb0b5-3c10-4b39-a058-d3d5b3f431dd
+Capping line · Belgium at 18.5 s, full view.
+Vision • 74 samples. Change 5.2%, light 51.3%, detail 7.6%.
+Triage • scene change (change threshold 5%).
+Why • 5.2% of sampled pixels changed. That met or exceeded the 5% threshold.
+Route • Queue human inspection
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:51:36.954Z  /  893010c5-5bb2-4e24-a4f3-3a91d7604f82
+Capping line · Belgium at 16.5 s, full view.
+Vision • 66 samples. Change 6.3%, light 51%, detail 7.6%.
+Triage • scene change (change threshold 5%).
+Why • 6.3% of sampled pixels changed. That met or exceeded the 5% threshold.
+Route • Queue human inspection
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:51:34.954Z  /  5f4fa9ae-698e-44cf-b1a9-d387db4d81ce
+Capping line · Belgium at 14.5 s, full view.
+Vision • 58 samples. Change 7.8%, light 51.7%, detail 7.7%.
+Triage • scene change (change threshold 5%).
+Why • 7.8% of sampled pixels changed. That met or exceeded the 5% threshold.
+Route • Queue human inspection
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:51:32.949Z  /  89a52bb3-09af-4358-8f83-4e7bdcd606c4
+Capping line · Belgium at 12.5 s, full view.
+Vision • 50 samples. Change 5.6%, light 51.5%, detail 7.6%.
+Triage • scene change (change threshold 5%).
+Why • 5.6% of sampled pixels changed. That met or exceeded the 5% threshold.
+Route • Queue human inspection
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:51:30.953Z  /  27850a08-3b8c-4ddd-b952-47ee61a680bc
+Capping line · Belgium at 10.5 s, full view.
+Vision • 42 samples. Change 8.1%, light 51.2%, detail 7.8%.
+Triage • scene change (change threshold 5%).
+Why • 8.1% of sampled pixels changed. That met or exceeded the 5% threshold.
+Route • Queue human inspection
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:51:28.948Z  /  a4a58917-5fb0-40db-957c-62930cd162da
+Capping line · Belgium at 8.5 s, full view.
+Vision • 34 samples. Change 6.2%, light 51.3%, detail 7.9%.
+Triage • scene change (change threshold 5%).
+Why • 6.2% of sampled pixels changed. That met or exceeded the 5% threshold.
+Route • Queue human inspection
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:51:26.951Z  /  de6ad337-a939-49f3-8c13-43b84109c66c
+Capping line · Belgium at 6.5 s, full view.
+Vision • 26 samples. Change 1.5%, light 53.2%, detail 8.2%.
+Triage • within threshold (change threshold 5%).
+Why • 1.5% of sampled pixels changed. That fell below the 5% threshold.
+Route • Log for routine review
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:51:24.951Z  /  cb2b8433-9142-4cb0-bc96-09527c8f0fbd
+Capping line · Belgium at 4.5 s, full view.
+Vision • 18 samples. Change 2.6%, light 53.3%, detail 8.2%.
+Triage • within threshold (change threshold 5%).
+Why • 2.6% of sampled pixels changed. That fell below the 5% threshold.
+Route • Log for routine review
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:51:22.948Z  /  bb440932-31a5-4e69-b053-152abf3658dc
+Capping line · Belgium at 2.5 s, full view.
+Vision • 10 samples. Change 3.2%, light 51.5%, detail 8%.
+Triage • within threshold (change threshold 5%).
+Why • 3.2% of sampled pixels changed. That fell below the 5% threshold.
+Route • Log for routine review
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary
+
+2026-12-17T08:51:20.949Z  /  44792698-5fce-458a-aec6-45045e879f5b
+Capping line · Belgium at 0.5 s, full view.
+Vision • 2 samples. Change 0.9%, light 51.5%, detail 8.2%.
+Triage • within threshold (change threshold 5%).
+Why • 0.9% of sampled pixels changed. That fell below the 5% threshold.
+Route • Log for routine review
+shift-a • Awaiting review
+Meko • No confirmed retrieval
+NVIDIA • No confirmed summary

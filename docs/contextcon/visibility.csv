@@ -1,0 +1,25 @@
+condition,media_time,expected,observed,passed
+normal lighting,1,Within Threshold,Within Threshold,True
+normal lighting,1.5,Within Threshold,Within Threshold,True
+normal lighting,2,Within Threshold,Within Threshold,True
+normal lighting,2.5,Within Threshold,Within Threshold,True
+normal lighting,3,Within Threshold,Within Threshold,True
+normal lighting,3.5,Within Threshold,Within Threshold,True
+darkened,1,Low Light,Low Light,True
+darkened,1.5,Low Light,Low Light,True
+darkened,2,Low Light,Low Light,True
+darkened,2.5,Low Light,Low Light,True
+darkened,3,Low Light,Low Light,True
+darkened,3.5,Low Light,Low Light,True
+washed out,1,Overexposure,Overexposure,True
+washed out,1.5,Overexposure,Overexposure,True
+washed out,2,Overexposure,Overexposure,True
+washed out,2.5,Overexposure,Overexposure,True
+washed out,3,Overexposure,Overexposure,True
+washed out,3.5,Overexposure,Overexposure,True
+lost detail,1,Low Detail,Low Detail,True
+lost detail,1.5,Low Detail,Low Detail,True
+lost detail,2,Low Detail,Low Detail,True
+lost detail,2.5,Low Detail,Low Detail,True
+lost detail,3,Low Detail,Low Detail,True
+lost detail,3.5,Low Detail,Low Detail,True

@@ -1,401 +1,401 @@
 session,mode,width,signal,passed,elapsed_ms
-1,factory,360,Within Threshold,True,1986
-2,local-file,390,Within Threshold,True,1974
-3,device,430,Low Detail,True,2210
-4,https-gateway,768,Within Threshold,True,2329
-5,invalid-url,1024,,True,1222
-6,invalid-file,1280,,True,1114
-7,centre,1440,Within Threshold,True,1556
-8,export,1536,Within Threshold,True,1608
-9,factory,390,Within Threshold,True,1623
-10,local-file,430,Within Threshold,True,1645
-11,device,768,Low Detail,True,1749
-12,https-gateway,1024,Within Threshold,True,1824
-13,invalid-url,1280,,True,621
-14,invalid-file,1440,,True,609
-15,centre,1536,Within Threshold,True,1615
-16,export,360,Within Threshold,True,1642
-17,factory,430,Within Threshold,True,1695
-18,local-file,768,Within Threshold,True,1673
-19,device,1024,Low Detail,True,1670
-20,https-gateway,1280,Within Threshold,True,1755
-21,invalid-url,1440,,True,687
-22,invalid-file,1536,,True,719
-23,centre,360,Within Threshold,True,1601
-24,export,390,Within Threshold,True,1725
-25,factory,768,Within Threshold,True,1626
-26,local-file,1024,Within Threshold,True,1582
-27,device,1280,Low Detail,True,1700
-28,https-gateway,1440,Within Threshold,True,1653
-29,invalid-url,1536,,True,693
-30,invalid-file,360,,True,629
-31,centre,390,Within Threshold,True,1635
-32,export,430,Within Threshold,True,1681
-33,factory,1024,Within Threshold,True,1707
-34,local-file,1280,Within Threshold,True,1687
-35,device,1440,Low Detail,True,1778
-36,https-gateway,1536,Within Threshold,True,1822
-37,invalid-url,360,,True,774
-38,invalid-file,390,,True,623
-39,centre,430,Within Threshold,True,1596
-40,export,768,Within Threshold,True,1658
-41,factory,1280,Within Threshold,True,1666
-42,local-file,1440,Within Threshold,True,1593
-43,device,1536,Low Detail,True,1623
-44,https-gateway,360,Within Threshold,True,1710
-45,invalid-url,390,,True,699
-46,invalid-file,430,,True,594
-47,centre,768,Within Threshold,True,1628
-48,export,1024,Within Threshold,True,1735
-49,factory,1440,Within Threshold,True,1643
-50,local-file,1536,Within Threshold,True,1558
-51,device,360,Low Detail,True,1640
-52,https-gateway,390,Within Threshold,True,1649
-53,invalid-url,430,,True,682
-54,invalid-file,768,,True,672
-55,centre,1024,Within Threshold,True,1585
-56,export,1280,Within Threshold,True,1698
-57,factory,1536,Within Threshold,True,1576
-58,local-file,360,Within Threshold,True,1607
-59,device,390,Low Detail,True,1596
-60,https-gateway,430,Within Threshold,True,1646
-61,invalid-url,768,,True,617
-62,invalid-file,1024,,True,574
-63,centre,1280,Within Threshold,True,1540
-64,export,1440,Within Threshold,True,1551
-65,factory,360,Within Threshold,True,1511
-66,local-file,390,Within Threshold,True,1557
-67,device,430,Low Detail,True,1683
-68,https-gateway,768,Within Threshold,True,1730
-69,invalid-url,1024,,True,767
-70,invalid-file,1280,,True,657
-71,centre,1440,Within Threshold,True,1675
-72,export,1536,Within Threshold,True,1729
-73,factory,390,Within Threshold,True,1639
-74,local-file,430,Within Threshold,True,1672
-75,device,768,Low Detail,True,1972
-76,https-gateway,1024,Within Threshold,True,2028
-77,invalid-url,1280,,True,681
-78,invalid-file,1440,,True,660
-79,centre,1536,Within Threshold,True,1748
-80,export,360,Within Threshold,True,1763
-81,factory,430,Within Threshold,True,1663
-82,local-file,768,Within Threshold,True,1800
-83,device,1024,Low Detail,True,1832
-84,https-gateway,1280,Within Threshold,True,1768
-85,invalid-url,1440,,True,936
-86,invalid-file,1536,,True,681
-87,centre,360,Within Threshold,True,1626
-88,export,390,Within Threshold,True,1689
-89,factory,768,Within Threshold,True,1745
-90,local-file,1024,Within Threshold,True,1588
-91,device,1280,Low Detail,True,1844
-92,https-gateway,1440,Within Threshold,True,1776
-93,invalid-url,1536,,True,809
-94,invalid-file,360,,True,759
-95,centre,390,Within Threshold,True,1782
-96,export,430,Within Threshold,True,1740
-97,factory,1024,Within Threshold,True,1693
-98,local-file,1280,Scene Change,True,1648
-99,device,1440,Low Detail,True,1707
-100,https-gateway,1536,Within Threshold,True,1636
-101,invalid-url,360,,True,682
-102,invalid-file,390,,True,592
-103,centre,430,Within Threshold,True,1642
-104,export,768,Within Threshold,True,1725
-105,factory,1280,Within Threshold,True,1547
-106,local-file,1440,Within Threshold,True,1599
-107,device,1536,Low Detail,True,1656
-108,https-gateway,360,Within Threshold,True,1767
-109,invalid-url,390,,True,838
-110,invalid-file,430,,True,758
-111,centre,768,Within Threshold,True,1754
-112,export,1024,Within Threshold,True,1751
-113,factory,1440,Within Threshold,True,1572
-114,local-file,1536,Within Threshold,True,1541
-115,device,360,Low Detail,True,1577
-116,https-gateway,390,Within Threshold,True,1663
-117,invalid-url,430,,True,603
-118,invalid-file,768,,True,631
-119,centre,1024,Within Threshold,True,1608
-120,export,1280,Within Threshold,True,1637
-121,factory,1536,Within Threshold,True,1523
-122,local-file,360,Within Threshold,True,1534
-123,device,390,Low Detail,True,1688
-124,https-gateway,430,Within Threshold,True,1641
-125,invalid-url,768,,True,666
-126,invalid-file,1024,,True,614
-127,centre,1280,Within Threshold,True,1532
-128,export,1440,Within Threshold,True,1533
-129,factory,360,Within Threshold,True,1519
-130,local-file,390,Within Threshold,True,1559
-131,device,430,Low Detail,True,1752
-132,https-gateway,768,Within Threshold,True,1776
-133,invalid-url,1024,,True,758
-134,invalid-file,1280,,True,669
-135,centre,1440,Within Threshold,True,1573
-136,export,1536,Within Threshold,True,1573
-137,factory,390,Within Threshold,True,1576
-138,local-file,430,Within Threshold,True,1450
-139,device,768,Low Detail,True,1740
-140,https-gateway,1024,Within Threshold,True,1797
-141,invalid-url,1280,,True,740
-142,invalid-file,1440,,True,578
-143,centre,1536,Within Threshold,True,1614
-144,export,360,Within Threshold,True,1650
-145,factory,430,Within Threshold,True,1537
-146,local-file,768,Within Threshold,True,1592
-147,device,1024,Low Detail,True,1651
-148,https-gateway,1280,Within Threshold,True,1717
-149,invalid-url,1440,,True,739
-150,invalid-file,1536,,True,626
-151,centre,360,Within Threshold,True,1698
-152,export,390,Within Threshold,True,1802
-153,factory,768,Within Threshold,True,1631
-154,local-file,1024,Within Threshold,True,1542
-155,device,1280,Low Detail,True,1626
-156,https-gateway,1440,Within Threshold,True,1700
-157,invalid-url,1536,,True,676
-158,invalid-file,360,,True,607
-159,centre,390,Within Threshold,True,1554
-160,export,430,Within Threshold,True,1610
-161,factory,1024,Within Threshold,True,1615
-162,local-file,1280,Within Threshold,True,1576
-163,device,1440,Low Detail,True,1556
-164,https-gateway,1536,Within Threshold,True,1577
-165,invalid-url,360,,True,653
-166,invalid-file,390,,True,621
-167,centre,430,Within Threshold,True,1550
-168,export,768,Within Threshold,True,1615
-169,factory,1280,Within Threshold,True,1529
-170,local-file,1440,Within Threshold,True,1537
-171,device,1536,Low Detail,True,1606
-172,https-gateway,360,Within Threshold,True,1679
-173,invalid-url,390,,True,762
-174,invalid-file,430,,True,612
-175,centre,768,Within Threshold,True,1735
-176,export,1024,Within Threshold,True,1777
-177,factory,1440,Within Threshold,True,1581
-178,local-file,1536,Within Threshold,True,1648
-179,device,360,Low Detail,True,1669
-180,https-gateway,390,Within Threshold,True,1712
-181,invalid-url,430,,True,960
-182,invalid-file,768,,True,851
-183,centre,1024,Within Threshold,True,1744
-184,export,1280,Within Threshold,True,1873
-185,factory,1536,Within Threshold,True,1744
-186,local-file,360,Within Threshold,True,1688
-187,device,390,Low Detail,True,1583
-188,https-gateway,430,Within Threshold,True,1614
-189,invalid-url,768,,True,644
-190,invalid-file,1024,,True,831
-191,centre,1280,Within Threshold,True,1669
-192,export,1440,Within Threshold,True,1761
-193,factory,360,Within Threshold,True,1611
-194,local-file,390,Within Threshold,True,1598
-195,device,430,Low Detail,True,1789
-196,https-gateway,768,Within Threshold,True,1996
-197,invalid-url,1024,,True,926
-198,invalid-file,1280,,True,975
-199,centre,1440,Within Threshold,True,1853
-200,export,1536,Within Threshold,True,1929
-201,factory,390,Within Threshold,True,1791
-202,local-file,430,Within Threshold,True,1605
-203,device,768,Low Detail,True,1707
-204,https-gateway,1024,Within Threshold,True,1695
-205,invalid-url,1280,,True,644
-206,invalid-file,1440,,True,583
-207,centre,1536,Within Threshold,True,1589
-208,export,360,Within Threshold,True,1593
-209,factory,430,Within Threshold,True,1604
-210,local-file,768,Within Threshold,True,1653
-211,device,1024,Low Detail,True,1713
-212,https-gateway,1280,Within Threshold,True,1782
-213,invalid-url,1440,,True,745
-214,invalid-file,1536,,True,605
-215,centre,360,Within Threshold,True,1527
-216,export,390,Within Threshold,True,1588
-217,factory,768,Within Threshold,True,1658
-218,local-file,1024,Within Threshold,True,1626
-219,device,1280,Low Detail,True,1695
-220,https-gateway,1440,Within Threshold,True,1674
-221,invalid-url,1536,,True,729
-222,invalid-file,360,,True,666
-223,centre,390,Within Threshold,True,1781
-224,export,430,Within Threshold,True,1726
-225,factory,1024,Within Threshold,True,1614
-226,local-file,1280,Within Threshold,True,1699
-227,device,1440,Low Detail,True,1728
-228,https-gateway,1536,Within Threshold,True,1771
-229,invalid-url,360,,True,833
-230,invalid-file,390,,True,716
-231,centre,430,Within Threshold,True,1747
-232,export,768,Within Threshold,True,1685
-233,factory,1280,Within Threshold,True,1658
-234,local-file,1440,Within Threshold,True,1644
-235,device,1536,Low Detail,True,1882
-236,https-gateway,360,Within Threshold,True,1919
-237,invalid-url,390,,True,643
-238,invalid-file,430,,True,593
-239,centre,768,Within Threshold,True,1570
-240,export,1024,Within Threshold,True,1593
-241,factory,1440,Within Threshold,True,1538
-242,local-file,1536,Within Threshold,True,1494
-243,device,360,Low Detail,True,1606
-244,https-gateway,390,Within Threshold,True,1624
-245,invalid-url,430,,True,653
-246,invalid-file,768,,True,583
-247,centre,1024,Within Threshold,True,1697
-248,export,1280,Within Threshold,True,1778
-249,factory,1536,Within Threshold,True,1618
-250,local-file,360,Within Threshold,True,1570
-251,device,390,Low Detail,True,1711
-252,https-gateway,430,Within Threshold,True,1808
-253,invalid-url,768,,True,723
-254,invalid-file,1024,,True,574
-255,centre,1280,Within Threshold,True,1616
-256,export,1440,Within Threshold,True,1795
-257,factory,360,Within Threshold,True,1669
-258,local-file,390,Within Threshold,True,1620
-259,device,430,Low Detail,True,1623
-260,https-gateway,768,Within Threshold,True,1667
-261,invalid-url,1024,,True,656
-262,invalid-file,1280,,True,650
-263,centre,1440,Within Threshold,True,1652
-264,export,1536,Within Threshold,True,1689
-265,factory,390,Within Threshold,True,1586
-266,local-file,430,Within Threshold,True,1785
-267,device,768,Low Detail,True,1789
-268,https-gateway,1024,Within Threshold,True,1689
-269,invalid-url,1280,,True,758
-270,invalid-file,1440,,True,673
-271,centre,1536,Within Threshold,True,1623
-272,export,360,Within Threshold,True,1595
-273,factory,430,Within Threshold,True,1526
-274,local-file,768,Within Threshold,True,1667
-275,device,1024,Low Detail,True,1653
-276,https-gateway,1280,Within Threshold,True,1713
-277,invalid-url,1440,,True,706
-278,invalid-file,1536,,True,659
-279,centre,360,Within Threshold,True,1610
-280,export,390,Within Threshold,True,1561
-281,factory,768,Within Threshold,True,1608
-282,local-file,1024,Within Threshold,True,1600
-283,device,1280,Low Detail,True,1748
-284,https-gateway,1440,Within Threshold,True,1692
-285,invalid-url,1536,,True,654
-286,invalid-file,360,,True,607
-287,centre,390,Within Threshold,True,1618
-288,export,430,Within Threshold,True,1703
-289,factory,1024,Within Threshold,True,1612
-290,local-file,1280,Within Threshold,True,1540
-291,device,1440,Low Detail,True,1708
-292,https-gateway,1536,Scene Change,True,1663
-293,invalid-url,360,,True,714
-294,invalid-file,390,,True,628
-295,centre,430,Within Threshold,True,1618
-296,export,768,Within Threshold,True,1635
-297,factory,1280,Within Threshold,True,1619
-298,local-file,1440,Within Threshold,True,1567
-299,device,1536,Low Detail,True,1634
-300,https-gateway,360,Within Threshold,True,1664
-301,invalid-url,390,,True,726
-302,invalid-file,430,,True,636
-303,centre,768,Within Threshold,True,1547
-304,export,1024,Within Threshold,True,1638
-305,factory,1440,Within Threshold,True,1500
-306,local-file,1536,Within Threshold,True,1531
-307,device,360,Low Detail,True,1682
-308,https-gateway,390,Within Threshold,True,1748
-309,invalid-url,430,,True,707
-310,invalid-file,768,,True,650
-311,centre,1024,Within Threshold,True,1635
-312,export,1280,Within Threshold,True,1599
-313,factory,1536,Within Threshold,True,1513
-314,local-file,360,Within Threshold,True,1542
-315,device,390,Low Detail,True,1617
-316,https-gateway,430,Within Threshold,True,1712
-317,invalid-url,768,,True,631
-318,invalid-file,1024,,True,558
-319,centre,1280,Within Threshold,True,1593
-320,export,1440,Within Threshold,True,1607
-321,factory,360,Within Threshold,True,1589
-322,local-file,390,Within Threshold,True,1528
-323,device,430,Low Detail,True,1667
-324,https-gateway,768,Within Threshold,True,1723
-325,invalid-url,1024,,True,798
-326,invalid-file,1280,,True,665
-327,centre,1440,Within Threshold,True,1590
-328,export,1536,Within Threshold,True,1695
-329,factory,390,Within Threshold,True,1641
-330,local-file,430,Within Threshold,True,1604
-331,device,768,Low Detail,True,1591
-332,https-gateway,1024,Within Threshold,True,1639
-333,invalid-url,1280,,True,623
-334,invalid-file,1440,,True,661
-335,centre,1536,Within Threshold,True,1547
-336,export,360,Within Threshold,True,1603
-337,factory,430,Within Threshold,True,1511
-338,local-file,768,Within Threshold,True,1622
-339,device,1024,Low Detail,True,1702
-340,https-gateway,1280,Within Threshold,True,1647
-341,invalid-url,1440,,True,664
-342,invalid-file,1536,,True,692
-343,centre,360,Within Threshold,True,1575
-344,export,390,Within Threshold,True,1642
-345,factory,768,Within Threshold,True,1556
-346,local-file,1024,Within Threshold,True,1543
-347,device,1280,Low Detail,True,1671
-348,https-gateway,1440,Within Threshold,True,1703
-349,invalid-url,1536,,True,761
-350,invalid-file,360,,True,668
-351,centre,390,Within Threshold,True,1605
-352,export,430,Within Threshold,True,1654
-353,factory,1024,Within Threshold,True,1627
-354,local-file,1280,Within Threshold,True,1597
-355,device,1440,Low Detail,True,1629
-356,https-gateway,1536,Within Threshold,True,1619
-357,invalid-url,360,,True,632
-358,invalid-file,390,,True,573
-359,centre,430,Within Threshold,True,1589
-360,export,768,Within Threshold,True,1704
-361,factory,1280,Within Threshold,True,1573
-362,local-file,1440,Within Threshold,True,1541
-363,device,1536,Low Detail,True,1594
-364,https-gateway,360,Within Threshold,True,1705
-365,invalid-url,390,,True,720
-366,invalid-file,430,,True,569
-367,centre,768,Within Threshold,True,1619
-368,export,1024,Within Threshold,True,1566
-369,factory,1440,Within Threshold,True,1586
-370,local-file,1536,Within Threshold,True,1552
-371,device,360,Low Detail,True,1538
-372,https-gateway,390,Within Threshold,True,1721
-373,invalid-url,430,,True,815
-374,invalid-file,768,,True,665
-375,centre,1024,Within Threshold,True,1576
-376,export,1280,Within Threshold,True,1556
-377,factory,1536,Within Threshold,True,1577
-378,local-file,360,Within Threshold,True,1513
-379,device,390,Low Detail,True,1615
-380,https-gateway,430,Within Threshold,True,1620
-381,invalid-url,768,,True,623
-382,invalid-file,1024,,True,515
-383,centre,1280,Within Threshold,True,1509
-384,export,1440,Within Threshold,True,1508
-385,factory,360,Within Threshold,True,1531
-386,local-file,390,Within Threshold,True,1472
-387,device,430,Low Detail,True,1601
-388,https-gateway,768,Within Threshold,True,1595
-389,invalid-url,1024,,True,703
-390,invalid-file,1280,,True,605
-391,centre,1440,Within Threshold,True,1477
-392,export,1536,Within Threshold,True,1671
-393,factory,390,Within Threshold,True,1538
-394,local-file,430,Within Threshold,True,1451
-395,device,768,Low Detail,True,1556
-396,https-gateway,1024,Within Threshold,True,1557
-397,invalid-url,1280,,True,597
-398,invalid-file,1440,,True,525
-399,centre,1536,Within Threshold,True,1469
-400,export,360,Within Threshold,True,1492
+1,factory,360,Within Threshold,True,2453
+2,local-file,390,Within Threshold,True,1759
+3,device,430,Low Detail,True,2432
+4,https-gateway,768,Within Threshold,True,2469
+5,invalid-url,1024,,True,1305
+6,invalid-file,1280,,True,1280
+7,centre,1440,Within Threshold,True,2539
+8,export,1536,Within Threshold,True,2109
+9,factory,390,Within Threshold,True,1952
+10,local-file,430,Within Threshold,True,1622
+11,device,768,Low Detail,True,1999
+12,https-gateway,1024,Within Threshold,True,2185
+13,invalid-url,1280,,True,976
+14,invalid-file,1440,,True,739
+15,centre,1536,Within Threshold,True,1796
+16,export,360,Within Threshold,True,1764
+17,factory,430,Within Threshold,True,1702
+18,local-file,768,Within Threshold,True,1691
+19,device,1024,Low Detail,True,1979
+20,https-gateway,1280,Within Threshold,True,1884
+21,invalid-url,1440,,True,871
+22,invalid-file,1536,,True,717
+23,centre,360,Within Threshold,True,1766
+24,export,390,Within Threshold,True,1872
+25,factory,768,Within Threshold,True,1828
+26,local-file,1024,Within Threshold,True,1898
+27,device,1280,Low Detail,True,2093
+28,https-gateway,1440,Within Threshold,True,2103
+29,invalid-url,1536,,True,854
+30,invalid-file,360,,True,756
+31,centre,390,Within Threshold,True,1827
+32,export,430,Within Threshold,True,1751
+33,factory,1024,Within Threshold,True,1873
+34,local-file,1280,Within Threshold,True,1919
+35,device,1440,Low Detail,True,2062
+36,https-gateway,1536,Within Threshold,True,2085
+37,invalid-url,360,,True,927
+38,invalid-file,390,,True,804
+39,centre,430,Within Threshold,True,1878
+40,export,768,Within Threshold,True,2130
+41,factory,1280,Within Threshold,True,2095
+42,local-file,1440,Within Threshold,True,2122
+43,device,1536,Low Detail,True,2086
+44,https-gateway,360,Within Threshold,True,2097
+45,invalid-url,390,,True,821
+46,invalid-file,430,,True,870
+47,centre,768,Within Threshold,True,1928
+48,export,1024,Within Threshold,True,2102
+49,factory,1440,Within Threshold,True,1823
+50,local-file,1536,Within Threshold,True,1851
+51,device,360,Low Detail,True,1949
+52,https-gateway,390,Within Threshold,True,1804
+53,invalid-url,430,,True,878
+54,invalid-file,768,,True,813
+55,centre,1024,Within Threshold,True,1789
+56,export,1280,Within Threshold,True,1988
+57,factory,1536,Within Threshold,True,1899
+58,local-file,360,Within Threshold,True,1824
+59,device,390,Low Detail,True,1873
+60,https-gateway,430,Within Threshold,True,2107
+61,invalid-url,768,,True,860
+62,invalid-file,1024,,True,1369
+63,centre,1280,Within Threshold,True,2502
+64,export,1440,Within Threshold,True,2371
+65,factory,360,Within Threshold,True,2312
+66,local-file,390,Within Threshold,True,2069
+67,device,430,Low Detail,True,1900
+68,https-gateway,768,Within Threshold,True,1930
+69,invalid-url,1024,,True,980
+70,invalid-file,1280,,True,801
+71,centre,1440,Within Threshold,True,1887
+72,export,1536,Within Threshold,True,2118
+73,factory,390,Within Threshold,True,1955
+74,local-file,430,Within Threshold,True,2018
+75,device,768,Low Detail,True,2102
+76,https-gateway,1024,Within Threshold,True,2090
+77,invalid-url,1280,,True,1037
+78,invalid-file,1440,,True,786
+79,centre,1536,Within Threshold,True,1829
+80,export,360,Within Threshold,True,1967
+81,factory,430,Within Threshold,True,1711
+82,local-file,768,Within Threshold,True,1856
+83,device,1024,Low Detail,True,1986
+84,https-gateway,1280,Within Threshold,True,1984
+85,invalid-url,1440,,True,933
+86,invalid-file,1536,,True,939
+87,centre,360,Within Threshold,True,1732
+88,export,390,Within Threshold,True,1804
+89,factory,768,Within Threshold,True,1961
+90,local-file,1024,Within Threshold,True,1809
+91,device,1280,Low Detail,True,1901
+92,https-gateway,1440,Within Threshold,True,1864
+93,invalid-url,1536,,True,925
+94,invalid-file,360,,True,795
+95,centre,390,Within Threshold,True,1904
+96,export,430,Within Threshold,True,1933
+97,factory,1024,Within Threshold,True,2065
+98,local-file,1280,Within Threshold,True,1938
+99,device,1440,Low Detail,True,2059
+100,https-gateway,1536,Within Threshold,True,2043
+101,invalid-url,360,,True,962
+102,invalid-file,390,,True,964
+103,centre,430,Within Threshold,True,1898
+104,export,768,Within Threshold,True,1943
+105,factory,1280,Within Threshold,True,1919
+106,local-file,1440,Within Threshold,True,1823
+107,device,1536,Low Detail,True,1854
+108,https-gateway,360,Within Threshold,True,1883
+109,invalid-url,390,,True,818
+110,invalid-file,430,,True,750
+111,centre,768,Within Threshold,True,1913
+112,export,1024,Within Threshold,True,1994
+113,factory,1440,Within Threshold,True,1804
+114,local-file,1536,Within Threshold,True,1917
+115,device,360,Low Detail,True,2096
+116,https-gateway,390,Within Threshold,True,2032
+117,invalid-url,430,,True,992
+118,invalid-file,768,,True,990
+119,centre,1024,Within Threshold,True,1932
+120,export,1280,Within Threshold,True,1983
+121,factory,1536,Within Threshold,True,1990
+122,local-file,360,Within Threshold,True,1885
+123,device,390,Low Detail,True,1998
+124,https-gateway,430,Within Threshold,True,2041
+125,invalid-url,768,,True,869
+126,invalid-file,1024,,True,817
+127,centre,1280,Within Threshold,True,1919
+128,export,1440,Within Threshold,True,1834
+129,factory,360,Within Threshold,True,1801
+130,local-file,390,Within Threshold,True,1758
+131,device,430,Low Detail,True,1935
+132,https-gateway,768,Within Threshold,True,1970
+133,invalid-url,1024,,True,912
+134,invalid-file,1280,,True,770
+135,centre,1440,Within Threshold,True,1819
+136,export,1536,Within Threshold,True,1879
+137,factory,390,Within Threshold,True,1877
+138,local-file,430,Within Threshold,True,1842
+139,device,768,Low Detail,True,1997
+140,https-gateway,1024,Within Threshold,True,1967
+141,invalid-url,1280,,True,887
+142,invalid-file,1440,,True,720
+143,centre,1536,Within Threshold,True,1737
+144,export,360,Within Threshold,True,1822
+145,factory,430,Within Threshold,True,1723
+146,local-file,768,Within Threshold,True,1918
+147,device,1024,Low Detail,True,1898
+148,https-gateway,1280,Within Threshold,True,2004
+149,invalid-url,1440,,True,824
+150,invalid-file,1536,,True,735
+151,centre,360,Within Threshold,True,1786
+152,export,390,Within Threshold,True,1830
+153,factory,768,Within Threshold,True,2002
+154,local-file,1024,Within Threshold,True,1979
+155,device,1280,Low Detail,True,2057
+156,https-gateway,1440,Within Threshold,True,1953
+157,invalid-url,1536,,True,905
+158,invalid-file,360,,True,699
+159,centre,390,Within Threshold,True,2048
+160,export,430,Within Threshold,True,1568
+161,factory,1024,Within Threshold,True,2074
+162,local-file,1280,Within Threshold,True,2103
+163,device,1440,Low Detail,True,2122
+164,https-gateway,1536,Within Threshold,True,2207
+165,invalid-url,360,,True,884
+166,invalid-file,390,,True,768
+167,centre,430,Within Threshold,True,1812
+168,export,768,Within Threshold,True,2008
+169,factory,1280,Within Threshold,True,1878
+170,local-file,1440,Within Threshold,True,1945
+171,device,1536,Low Detail,True,1963
+172,https-gateway,360,Within Threshold,True,1988
+173,invalid-url,390,,True,778
+174,invalid-file,430,,True,793
+175,centre,768,Within Threshold,True,2142
+176,export,1024,Within Threshold,True,2125
+177,factory,1440,Within Threshold,True,1942
+178,local-file,1536,Within Threshold,True,1985
+179,device,360,Low Detail,True,2484
+180,https-gateway,390,Within Threshold,True,2395
+181,invalid-url,430,,True,1257
+182,invalid-file,768,,True,1036
+183,centre,1024,Within Threshold,True,1801
+184,export,1280,Within Threshold,True,2091
+185,factory,1536,Within Threshold,True,1859
+186,local-file,360,Within Threshold,True,1949
+187,device,390,Low Detail,True,2251
+188,https-gateway,430,Within Threshold,True,2211
+189,invalid-url,768,,True,686
+190,invalid-file,1024,,True,990
+191,centre,1280,Within Threshold,True,1959
+192,export,1440,Within Threshold,True,2017
+193,factory,360,Within Threshold,True,1984
+194,local-file,390,Within Threshold,True,1880
+195,device,430,Low Detail,True,2142
+196,https-gateway,768,Within Threshold,True,2139
+197,invalid-url,1024,,True,1101
+198,invalid-file,1280,,True,944
+199,centre,1440,Within Threshold,True,2327
+200,export,1536,Within Threshold,True,2268
+201,factory,390,Within Threshold,True,2007
+202,local-file,430,Within Threshold,True,1943
+203,device,768,Low Detail,True,2080
+204,https-gateway,1024,Within Threshold,True,2060
+205,invalid-url,1280,,True,852
+206,invalid-file,1440,,True,886
+207,centre,1536,Within Threshold,True,2637
+208,export,360,Within Threshold,True,2849
+209,factory,430,Within Threshold,True,2612
+210,local-file,768,Within Threshold,True,2570
+211,device,1024,Low Detail,True,2472
+212,https-gateway,1280,Within Threshold,True,2195
+213,invalid-url,1440,,True,696
+214,invalid-file,1536,,True,672
+215,centre,360,Within Threshold,True,1777
+216,export,390,Within Threshold,True,1892
+217,factory,768,Within Threshold,True,1859
+218,local-file,1024,Within Threshold,True,1847
+219,device,1280,Low Detail,True,2478
+220,https-gateway,1440,Within Threshold,True,2424
+221,invalid-url,1536,,True,1328
+222,invalid-file,360,,True,1077
+223,centre,390,Within Threshold,True,2076
+224,export,430,Within Threshold,True,2188
+225,factory,1024,Within Threshold,True,1654
+226,local-file,1280,Within Threshold,True,1698
+227,device,1440,Low Detail,True,1849
+228,https-gateway,1536,Within Threshold,True,1911
+229,invalid-url,360,,True,725
+230,invalid-file,390,,True,771
+231,centre,430,Within Threshold,True,2520
+232,export,768,Within Threshold,True,2582
+233,factory,1280,Within Threshold,True,2323
+234,local-file,1440,Within Threshold,True,2359
+235,device,1536,Low Detail,True,2516
+236,https-gateway,360,Within Threshold,True,2649
+237,invalid-url,390,,True,1737
+238,invalid-file,430,,True,995
+239,centre,768,Within Threshold,True,2758
+240,export,1024,Within Threshold,True,2026
+241,factory,1440,Within Threshold,True,2703
+242,local-file,1536,Within Threshold,True,2616
+243,device,360,Low Detail,True,1964
+244,https-gateway,390,Within Threshold,True,2261
+245,invalid-url,430,,True,751
+246,invalid-file,768,,True,1216
+247,centre,1024,Within Threshold,True,2354
+248,export,1280,Within Threshold,True,2435
+249,factory,1536,Within Threshold,True,2177
+250,local-file,360,Within Threshold,True,2086
+251,device,390,Low Detail,True,2273
+252,https-gateway,430,Within Threshold,True,2452
+253,invalid-url,768,,True,1186
+254,invalid-file,1024,,True,1104
+255,centre,1280,Within Threshold,True,2018
+256,export,1440,Within Threshold,True,2163
+257,factory,360,Within Threshold,True,1805
+258,local-file,390,Within Threshold,True,1784
+259,device,430,Low Detail,True,1891
+260,https-gateway,768,Within Threshold,True,2169
+261,invalid-url,1024,,True,793
+262,invalid-file,1280,,True,1082
+263,centre,1440,Within Threshold,True,1921
+264,export,1536,Within Threshold,True,1949
+265,factory,390,Within Threshold,True,2182
+266,local-file,430,Within Threshold,True,2047
+267,device,768,Low Detail,True,2034
+268,https-gateway,1024,Within Threshold,True,2129
+269,invalid-url,1280,,True,1030
+270,invalid-file,1440,,True,918
+271,centre,1536,Within Threshold,True,2014
+272,export,360,Within Threshold,True,2185
+273,factory,430,Within Threshold,True,1888
+274,local-file,768,Within Threshold,True,2143
+275,device,1024,Low Detail,True,2174
+276,https-gateway,1280,Within Threshold,True,2236
+277,invalid-url,1440,,True,1101
+278,invalid-file,1536,,True,888
+279,centre,360,Within Threshold,True,2035
+280,export,390,Within Threshold,True,2058
+281,factory,768,Within Threshold,True,2075
+282,local-file,1024,Within Threshold,True,1997
+283,device,1280,Low Detail,True,1882
+284,https-gateway,1440,Within Threshold,True,1998
+285,invalid-url,1536,,True,924
+286,invalid-file,360,,True,733
+287,centre,390,Within Threshold,True,2028
+288,export,430,Within Threshold,True,2194
+289,factory,1024,Within Threshold,True,1974
+290,local-file,1280,Within Threshold,True,2053
+291,device,1440,Low Detail,True,2128
+292,https-gateway,1536,Within Threshold,True,1989
+293,invalid-url,360,,True,923
+294,invalid-file,390,,True,781
+295,centre,430,Within Threshold,True,2169
+296,export,768,Within Threshold,True,2224
+297,factory,1280,Within Threshold,True,2142
+298,local-file,1440,Within Threshold,True,2023
+299,device,1536,Low Detail,True,2045
+300,https-gateway,360,Within Threshold,True,2071
+301,invalid-url,390,,True,926
+302,invalid-file,430,,True,773
+303,centre,768,Within Threshold,True,2199
+304,export,1024,Within Threshold,True,2175
+305,factory,1440,Within Threshold,True,1827
+306,local-file,1536,Within Threshold,True,1804
+307,device,360,Low Detail,True,2134
+308,https-gateway,390,Within Threshold,True,2160
+309,invalid-url,430,,True,1024
+310,invalid-file,768,,True,921
+311,centre,1024,Within Threshold,True,2096
+312,export,1280,Within Threshold,True,2111
+313,factory,1536,Within Threshold,True,1828
+314,local-file,360,Within Threshold,True,1830
+315,device,390,Low Detail,True,2096
+316,https-gateway,430,Within Threshold,True,2019
+317,invalid-url,768,,True,783
+318,invalid-file,1024,,True,731
+319,centre,1280,Within Threshold,True,1919
+320,export,1440,Within Threshold,True,1946
+321,factory,360,Within Threshold,True,1748
+322,local-file,390,Within Threshold,True,1960
+323,device,430,Low Detail,True,2087
+324,https-gateway,768,Within Threshold,True,2456
+325,invalid-url,1024,,True,941
+326,invalid-file,1280,,True,873
+327,centre,1440,Within Threshold,True,2438
+328,export,1536,Within Threshold,True,2353
+329,factory,390,Within Threshold,True,2152
+330,local-file,430,Within Threshold,True,2041
+331,device,768,Low Detail,True,2176
+332,https-gateway,1024,Within Threshold,True,2475
+333,invalid-url,1280,,True,972
+334,invalid-file,1440,,True,826
+335,centre,1536,Within Threshold,True,1799
+336,export,360,Within Threshold,True,2382
+337,factory,430,Within Threshold,True,2200
+338,local-file,768,Within Threshold,True,1946
+339,device,1024,Low Detail,True,2179
+340,https-gateway,1280,Within Threshold,True,2077
+341,invalid-url,1440,,True,1178
+342,invalid-file,1536,,True,946
+343,centre,360,Within Threshold,True,2485
+344,export,390,Within Threshold,True,2609
+345,factory,768,Within Threshold,True,2344
+346,local-file,1024,Within Threshold,True,2308
+347,device,1280,Low Detail,True,2276
+348,https-gateway,1440,Within Threshold,True,1997
+349,invalid-url,1536,,True,691
+350,invalid-file,360,,True,804
+351,centre,390,Within Threshold,True,2101
+352,export,430,Within Threshold,True,2193
+353,factory,1024,Within Threshold,True,1897
+354,local-file,1280,Within Threshold,True,2076
+355,device,1440,Low Detail,True,2005
+356,https-gateway,1536,Within Threshold,True,1925
+357,invalid-url,360,,True,915
+358,invalid-file,390,,True,689
+359,centre,430,Within Threshold,True,1860
+360,export,768,Within Threshold,True,2248
+361,factory,1280,Within Threshold,True,2104
+362,local-file,1440,Within Threshold,True,1982
+363,device,1536,Low Detail,True,2037
+364,https-gateway,360,Within Threshold,True,1875
+365,invalid-url,390,,True,909
+366,invalid-file,430,,True,674
+367,centre,768,Within Threshold,True,1794
+368,export,1024,Within Threshold,True,1922
+369,factory,1440,Within Threshold,True,1850
+370,local-file,1536,Within Threshold,True,1882
+371,device,360,Low Detail,True,1936
+372,https-gateway,390,Within Threshold,True,1862
+373,invalid-url,430,,True,800
+374,invalid-file,768,,True,742
+375,centre,1024,Within Threshold,True,1618
+376,export,1280,Within Threshold,True,1840
+377,factory,1536,Within Threshold,True,1706
+378,local-file,360,Within Threshold,True,1657
+379,device,390,Low Detail,True,2069
+380,https-gateway,430,Within Threshold,True,1910
+381,invalid-url,768,,True,1040
+382,invalid-file,1024,,True,771
+383,centre,1280,Within Threshold,True,1943
+384,export,1440,Within Threshold,True,2034
+385,factory,360,Within Threshold,True,1650
+386,local-file,390,Within Threshold,True,1871
+387,device,430,Low Detail,True,2070
+388,https-gateway,768,Within Threshold,True,2059
+389,invalid-url,1024,,True,935
+390,invalid-file,1280,,True,746
+391,centre,1440,Within Threshold,True,1898
+392,export,1536,Within Threshold,True,1801
+393,factory,390,Within Threshold,True,1797
+394,local-file,430,Within Threshold,True,1992
+395,device,768,Low Detail,True,2161
+396,https-gateway,1024,Within Threshold,True,2130
+397,invalid-url,1280,,True,1040
+398,invalid-file,1440,,True,773
+399,centre,1536,Within Threshold,True,1863
+400,export,360,Within Threshold,True,1670

@@ -24,6 +24,50 @@ SAMPLE = ROOT / "frontend/public/capping.webm"
 KEY = "test-only-validation-placeholder"
 
 
+def validate_visibility(page, media):
+    """Repeat four controlled visibility probes. The threshold isolates image quality."""
+    for condition, effect, expected in (
+        ("normal lighting", "null", "within threshold"),
+        ("darkened", "eq=brightness=-0.7", "low light"),
+        ("washed out", "eq=brightness=0.8", "overexposure"),
+        ("lost detail", "drawbox=color=gray:t=fill", "low detail"),
+    ):
+        clip = media / "visibility.webm"
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-loglevel",
+                "error",
+                "-i",
+                str(SAMPLE),
+                "-t",
+                "4",
+                "-an",
+                "-vf",
+                effect,
+                "-c:v",
+                "libvpx",
+                "-threads",
+                "2",
+                "-deadline",
+                "realtime",
+                str(clip),
+            ],
+            check=True,
+        )
+        page.get_by_label("Choose video").set_input_files(clip)
+        page.locator("input[type=range]").fill("100")
+        for t in [1, 1.5, 2, 2.5, 3, 3.5]:
+            page.wait_for_function(
+                'target=>document.querySelector("video").currentTime>=target', arg=t
+            )
+            result = page.get_by_test_id("signal").inner_text().lower()
+            assert result == expected, (condition, t, result)
+        page.get_by_role("button", name="Disconnect").click()
+        print("PASS", condition, flush=True)
+
+
 def verify(report, media):
     from backend.api import inspection
     from backend.api.hosted import app
@@ -130,11 +174,13 @@ def verify(report, media):
                 )
                 if report:
                     Path(report).write_text(data)
+                page.wait_for_function("()=>document.querySelector('video').ended")
                 page.locator("summary").last.click()
                 button("Replay frame").click()
                 page.wait_for_function(
                     "()=>{const v=document.querySelector('video');return v.paused && !v.seeking && v.currentTime < 5}"
                 )
+                expect(page.get_by_text("Paused at", exact=False)).to_be_visible()
                 page.get_by_label("Verified outcome").select_option("expected activity")
                 button("Record locally").click()
                 assert (
@@ -204,6 +250,9 @@ def verify(report, media):
                 print(
                     "PASS device loss, two shifts, approval and redaction using offline provider doubles"
                 )
+                page.reload()
+                validate_visibility(page, media)
+                assert not issues and len(posts) == 3
                 browser.close()
         finally:
             server.should_exit = True

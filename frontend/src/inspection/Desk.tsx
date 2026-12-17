@@ -549,7 +549,13 @@ export default function Desk() {
                   setAuto(false);
                   remaining.current = 0;
                 }}
-                onSeeked={reset}
+                onSeeked={({ currentTarget: v }) => {
+                  reset();
+                  if (kind && v.paused && !v.ended) {
+                    setPlaying(false);
+                    setStatus("Paused at " + v.currentTime.toFixed(1) + "s");
+                  }
+                }}
                 onError={() => {
                   if (video.current?.getAttribute("src")) {
                     stop();
@@ -858,6 +864,7 @@ export default function Desk() {
                           onClick={() => {
                             const v = video.current!;
                             v.pause();
+                            setZone(r.zone);
                             v.currentTime = r.time;
                             select(r.id);
                             setVerdict("");
