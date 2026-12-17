@@ -31,6 +31,7 @@ def test_distinct_decisions_and_conversations():
     assert count == 1
     assert "Private note" not in text
     assert "9 more" in text
+    assert audit([report("new").replace("2 prior matches", "1 prior match")])[0] == 1
     count, text = audit(
         [report(str(i), shift="a" if i % 2 else "b") for i in range(10)]
     )

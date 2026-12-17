@@ -1,4 +1,7 @@
 import { signal, type Kind, type Stats, type Zone } from "./signals";
+export function counted(n: number, word: string, plural = word + "s") {
+  return n + " " + (n === 1 ? word : plural);
+}
 export function instruction(text: string) {
   const q = text.trim().toLowerCase();
   if (/^(disconnect|stop monitoring)$/.test(q)) return { stop: true };
@@ -99,10 +102,10 @@ export class Run {
       "",
       this.flags +
         " of " +
-        this.total +
-        " comparisons flagged across " +
-        this.windows +
-        " review intervals.",
+        counted(this.total, "comparison") +
+        " flagged across " +
+        counted(this.windows, "review interval") +
+        ".",
       ...Array.from(this.counts, ([k, v]) => k + " · " + v),
       "",
       this.flags
@@ -123,8 +126,8 @@ export class Run {
           "  " +
           i.reason +
           " · " +
-          i.count +
-          " readings · " +
+          counted(i.count, "reading") +
+          " · " +
           i.zone +
           " view · change limit " +
           i.threshold +

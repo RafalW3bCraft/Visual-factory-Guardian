@@ -41,3 +41,11 @@ it("never treats an inquiry or a negative instruction as permission", () => {
   expect(instruction("disconnect")).toEqual({ stop: true });
   expect(instruction("auto-calibrate")).toEqual({ calibrate: true });
 });
+it("names one flagged comparison and one interval in plain language", () => {
+  const run = new Run("camera");
+  run.add({ ...empty, samples: 2, time: 0.5 }, "full", 18);
+  expect(run.text()).toContain(
+    "1 of 1 comparison flagged across 1 review interval.",
+  );
+  expect(run.text()).toContain("1 reading · full view");
+});

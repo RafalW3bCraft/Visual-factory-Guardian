@@ -28,7 +28,7 @@ import "@fontsource/barlow-condensed/latin-600.css";
 import "./desk.css";
 import Monitor from "./Monitor";
 import Presets from "./Presets";
-import { Run } from "./session";
+import { Run, counted } from "./session";
 import { download, guardSession, identity, type Member } from "./work";
 
 type Trace = Stats & {
@@ -130,8 +130,12 @@ function report(rows: Trace[]) {
           ? "Conversation " +
             r.provider.context.conversation +
             " · " +
-            r.provider.context.matches.length +
-            " prior matches. " +
+            counted(
+              r.provider.context.matches.length,
+              "prior match",
+              "prior matches",
+            ) +
+            ". " +
             (r.provider.context.saved
               ? "Outcome saved."
               : "No confirmed write.")
@@ -144,17 +148,20 @@ function report(rows: Trace[]) {
     new Blob(
       [
         "Venturo Tech | Shift report\n" +
-          rows.length +
-          " records · visual screening only · no machinery control\n" +
-          rows.filter((r) => r.provider?.context).length +
-          " Meko conversations confirmed · " +
-          rows.filter((r) => r.verdict).length +
-          " memory writes confirmed · " +
+          counted(rows.length, "record") +
+          " · visual screening only · no machinery control\n" +
+          counted(
+            rows.filter((r) => r.provider?.context).length,
+            "Meko conversation",
+          ) +
+          " confirmed · " +
+          counted(rows.filter((r) => r.verdict).length, "memory write") +
+          " confirmed · " +
           rows.filter((r) => route(r) !== "Log for routine review").length +
           " escalated\n\n" +
-          "Review queue · " +
+          "Decisions awaiting a human label · " +
           rows.filter((r) => !r.local && !r.verdict).length +
-          " decisions still need a human label.\n" +
+          ".\n" +
           "Readings indicate visibility or movement. Check the original footage before acting. Times refer to media playback.\n\n" +
           lines.join("\n\n"),
       ],
@@ -665,15 +672,18 @@ export default function Desk() {
                 <Activity size={15} />
                 <b data-testid="signal">{reason}</b>
               </span>
-              <span data-testid="count">{stats.samples} samples</span>
+              <span data-testid="count">
+                {counted(stats.samples, "sample")}
+              </span>
             </div>
             {run.current && run.current.total > 0 && (
               <div className="vt-run">
                 <div>
                   <small>MONITORING SUMMARY</small>
                   <p>
-                    {run.current.flags} of {run.current.total} comparisons
-                    flagged · {run.current.windows} review intervals
+                    {run.current.flags} of{" "}
+                    {counted(run.current.total, "comparison")} flagged ·{" "}
+                    {counted(run.current.windows, "review interval")}
                   </p>
                 </div>
                 <button

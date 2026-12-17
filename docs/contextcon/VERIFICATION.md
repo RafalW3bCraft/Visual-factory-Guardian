@@ -2,10 +2,23 @@
 
 - [400 local sessions](venturo-journeys.csv) passed on the monitoring build with six Chromium workers, fifty runs per journey. Median elapsed time was 1,934.5 ms and nearest-rank p95 was 2,351 ms. The eight routes and their evidence boundaries are listed below. This run included the source preset, session and monitoring summary changes. It used six workers on a local build.
 - [Duration matrix](durations.csv) covers every whole minute from 1 through 60 on the workspace build. FFmpeg looped the licensed 20.7-second sample. The player verified duration, sought to the middle and the last four seconds, and produced a capture-ready reading at each point including startup. All 180 readings were within the default threshold. These are seek and playback checks, not continuous hour-long monitoring or defect tests.
-- An isolated local PostgreSQL instance exercised permissions, origin checks, session revocation, admin actions, redaction, email verification, alert cooldown, user separation and provider contracts. There were 135 passing Python tests, two skipped legacy integration tests and 37 passing frontend tests. Provider calls in automated tests use doubles. The mobile Chromium journey covered registration, promotion, forced re-login, camera setup guidance, calibration, manual and automatic observation saving, private preset reload, assistant confirmation, report downloads, history deletion, password replacement and cross-tab shutdown on logout.
+- An isolated local PostgreSQL instance exercised permissions, origin checks, session revocation, admin actions, redaction, email verification, alert cooldown, user separation and provider contracts. There were 135 passing Python tests, two skipped legacy integration tests and 38 passing frontend tests. Provider calls in automated tests use doubles. The mobile Chromium journey covered registration, promotion, forced re-login, camera setup guidance, calibration, manual and automatic observation saving, private preset reload, assistant confirmation, report downloads, history deletion, password replacement and cross-tab shutdown on logout.
 - Use scripts/verify_duration.py against a local build at 127.0.0.1 port 8127. Use scripts/verify_workspace.py with a disposable local PostgreSQL instance and test-only environment variables for the admin identity. TEST_DATABASE_URL must point to a dedicated test instance for the Python integration suite. Never target production with either account or load tests.
 
-The workspace, assistance and trace audit modules had 89% combined statement coverage on the local PostgreSQL run. The 17 simulation, accessibility and rendering checks passed before the final copy update. The later NVIDIA model update uses a synthetic blue-frame smoke test. Check the live deployment logs for provider results.
+The workspace, assistance and trace audit modules had 89% combined statement coverage on the local PostgreSQL run. All 17 simulation, accessibility and rendering checks passed. The updated NVIDIA models responded to a text question and a synthetic blue-frame probe on Render. This only establishes connectivity. The Chromium journeys, duration checks and simulation tests ran before a final singular/plural wording change.
+
+## Playback and export evidence
+
+The [playthrough test](../../scripts/verify_playthrough.py) completed the repeated factory sample without seeking in Chromium. Each run ended naturally and produced a downloadable monitoring summary. A separate full FFmpeg decode of one hour produced 43,201 frames with no reported dropped frames.
+
+| Input length | Player speed | Final media position | Frame comparisons |
+| --- | ---: | ---: | ---: |
+| 1 minute | 1× | 60.082 s | 239 |
+| 60 minutes | 16× | 3600.05 s | 729 |
+
+The sampling timer runs on wall time. Accelerated playback skips much of the movement between samples. This check tests player completion and reporting. An hour of real-time field monitoring, a physical CCTV gateway and labeled fault measurements remain unverified.
+
+On the public [desk](https://venturo.cv/inspect) at release 74d57e6, asking how to disconnect kept the sample playing. Asking to set the threshold to 5% left the slider at 18% until confirmation. At 9.7 seconds the player measured a 9% change and queued the decision for a human. Both the monitoring summary and shift report produced browser download events. No records were written to Meko in this exercise.
 
 ## Earlier inspection pilot
 

@@ -239,7 +239,7 @@ def verify(report, media):
                 data = export()
                 assert (
                     "2 Meko conversations confirmed" in data
-                    and "1 memory writes confirmed" in data
+                    and "1 memory write confirmed" in data
                     and "93 NVIDIA tokens" in data
                 )
                 assert KEY not in data and "factory.invalid" not in data

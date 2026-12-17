@@ -6,7 +6,7 @@ from pathlib import Path
 
 HEADER = re.compile(r"^\d{4}-\d\d-\d\dT[\d:.]+Z  /  ([a-f0-9-]{36})$", re.MULTILINE)
 CONVERSATION = re.compile(
-    r"^Meko • Conversation ([A-Za-z0-9._:-]{1,150}) · (\d+) prior matches\. (Outcome saved|No confirmed write)\.$",
+    r"^Meko • Conversation ([A-Za-z0-9._:-]{1,150}) · (\d+) prior match(?:es)?\. (Outcome saved|No confirmed write)\.$",
     re.MULTILINE,
 )
 TURN = re.compile(
