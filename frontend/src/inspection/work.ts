@@ -7,6 +7,7 @@ export type Member = {
   nim: boolean;
   mail: boolean;
   voice: boolean;
+  dictation?: boolean;
 };
 export async function request<T = unknown>(
   path: string,

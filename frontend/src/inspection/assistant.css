@@ -1,0 +1,458 @@
+.desk.workbench {
+  background: #f4f7f4;
+  min-height: 100dvh;
+}
+.workbench main {
+  width: min(96%, 1610px);
+}
+.workbench .product-nav {
+  padding: 10px max(2vw, (100vw - 1610px)/2);
+}
+.workbench .dg-title {
+  padding: 18px 0;
+  align-items: center;
+}
+.workbench .dg-title h1 {
+  font: 600 34px "Barlow Condensed";
+  letter-spacing: -0.015em;
+}
+.station {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 28vw, 430px);
+  gap: 16px;
+  align-items: start;
+}
+.workbench .dg-grid {
+  min-width: 0;
+  grid-template-columns: clamp(248px, 20vw, 300px) minmax(0, 1fr);
+  gap: 16px;
+}
+.workbench .dg-grid > aside {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  padding: 17px;
+}
+.workbench #preview,
+.workbench #decisions {
+  grid-column: 2;
+}
+.workbench #decisions {
+  margin: 0;
+  padding: 18px;
+}
+.workbench .dg-cover h2 {
+  font-size: clamp(26px, 3vw, 44px);
+}
+.workbench .dg-tabs button {
+  padding: 8px 2px;
+  font-size: 12px;
+}
+.workbench .dg-tabs button:last-child {
+  white-space: normal;
+  line-height: 1.1;
+}
+.workbench .dg-strip,
+.workbench .dg-readings {
+  padding: 12px 16px;
+}
+.workbench .dg-readings small {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+.workbench .dg-chart {
+  margin: 0 16px;
+  height: 60px;
+}
+.workbench .dg-audit .dg-strip {
+  padding: 0;
+  gap: 10px;
+}
+.workbench :is(.dg-cover, .dg-summary, .dg-explain, .dg-strip, .vt-run) {
+  overflow-wrap: anywhere;
+}
+.workbench .vt-monitor {
+  position: sticky;
+  top: 12px;
+  border: 1px solid #bfd2c4;
+  box-shadow: 0 5px 18px #112e1510;
+  border-radius: 16px;
+  background: white;
+  min-width: 0;
+  overflow: auto;
+  height: clamp(510px, calc(100dvh - 152px), 900px);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.va-head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 18px 12px;
+}
+.va-head > span {
+  display: grid;
+  place-items: center;
+  background: var(--lime);
+  height: 38px;
+  width: 38px;
+  border-radius: 11px;
+  color: #163910;
+}
+.va-head h2 {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.va-head small {
+  font: 12px "DM Sans";
+  letter-spacing: 0;
+  color: #3f604c;
+}
+.va-tabs {
+  display: flex;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--edge);
+}
+.desk .va-tabs button {
+  flex: 1;
+  padding: 6px;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  min-height: 38px;
+  font-size: 13px;
+}
+.desk .va-tabs button[aria-pressed="true"] {
+  color: #15491c;
+  font-weight: 700;
+  border-color: #62ce13;
+  background: #f2ffea;
+}
+.va-thread,
+.va-body {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  flex: 1 0 165px;
+  padding: 16px;
+}
+.va-body {
+  padding: 16px 18px;
+}
+.va-body h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.va-body article {
+  border-top: 1px solid var(--edge);
+  padding: 14px 0;
+}
+.va-thread {
+  background: #f9fbf9;
+  outline-offset: -4px;
+}
+.va-thread:focus-visible {
+  outline: 2px solid var(--green);
+}
+.va-intro,
+.va-msg {
+  padding: 12px 14px;
+  font-size: 14px;
+  border-radius: 3px 14px 14px 14px;
+  border: 1px solid var(--edge);
+  background: white;
+}
+.va-intro p {
+  margin: 5px 0 0;
+  color: #405443;
+}
+.va-msg {
+  max-width: 94%;
+  width: fit-content;
+  margin: 10px 0;
+  white-space: pre-wrap;
+}
+.va-msg small {
+  display: block;
+  font: 600 11px "DM Sans";
+  letter-spacing: 0.02em;
+  margin-bottom: 5px;
+  color: #276238;
+}
+.va-me {
+  margin-left: auto;
+  background: #173a29;
+  color: white;
+  border: 0;
+  border-radius: 14px 3px 14px 14px;
+}
+.va-me small {
+  color: var(--lime);
+}
+.va-chips,
+.va-confirm,
+.va-send {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.va-chips {
+  margin: 12px 0;
+}
+.va-confirm {
+  padding: 10px 14px;
+  border-top: 1px solid var(--edge);
+  background: #f2ffeb;
+}
+.desk .va-chips button,
+.desk .va-clear,
+.desk .va-bar button,
+.desk .va-alert button {
+  font-size: 12px;
+  min-height: 32px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  border-color: #a8c3aa;
+  color: #174b28;
+}
+.desk .va-chips button:hover {
+  background: #dfffca;
+}
+.va-compose {
+  border-top: 1px solid #cbdacf;
+  padding: 12px 14px;
+  background: white;
+}
+.desk .va-compose input:not([type="checkbox"]) {
+  font-size: 14px;
+  padding: 12px 10px;
+  margin: 0 0 8px;
+  border-radius: 10px;
+  border-color: #789580;
+}
+.desk .va-compose :is(p, label:not(.dg-upload)) {
+  font-size: 12px;
+  margin: 5px 0;
+}
+.desk .va-compose button {
+  padding: 7px 10px;
+  font-size: 13px;
+  min-height: 36px;
+}
+.desk .va-compose a {
+  font-size: 12px;
+  color: var(--green);
+}
+.desk .va-compose .vt-credit {
+  padding: 6px 0;
+  margin: 4px 0 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.va-compose .credit-line strong {
+  font-size: 13px;
+}
+.va-compose .credit-totals {
+  gap: 8px;
+  margin: 6px 0;
+}
+.va-compose .credit-totals div {
+  font-size: 12px;
+  background: #edffe2;
+  border: none;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+.va-compose .credit-totals b {
+  font-size: 13px;
+  display: inline;
+}
+.desk .va-compose .vt-credit summary {
+  font-size: 12px;
+  padding: 4px 0;
+}
+.desk .va-bar,
+.desk .va-alert {
+  margin: 0;
+  padding: 7px 14px;
+  background: #edffe5;
+  border: 0;
+  border-radius: 0;
+  color: #134824;
+  font-size: 13px;
+}
+.desk .va-alert {
+  background: #fff1d4;
+  color: #683a02;
+  justify-content: space-between;
+}
+.desk .va-bar button,
+.desk .va-alert button {
+  margin-left: 6px;
+}
+.mobile-jump {
+  display: none;
+}
+@media (max-width: 1150px) {
+  .workbench .dg-grid {
+    grid-template-columns: 1fr;
+  }
+  .workbench .dg-grid > aside,
+  .workbench #preview,
+  .workbench #decisions {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .workbench #preview {
+    grid-row: 1;
+  }
+  .workbench .dg-grid > aside {
+    grid-row: 2;
+  }
+}
+@media (max-width: 850px) {
+  .workbench main {
+    width: 94%;
+  }
+  .station {
+    display: flex;
+    flex-direction: column;
+  }
+  .workbench .dg-title {
+    padding: 12px 0;
+  }
+  .workbench .dg-title span {
+    display: none;
+  }
+  .workbench .dg-grid {
+    display: contents;
+  }
+  .workbench .station > *,
+  .workbench .dg-grid > * {
+    width: 100%;
+  }
+  .workbench #preview {
+    order: 1;
+  }
+  .workbench .vt-monitor {
+    order: 2;
+    position: relative;
+    top: 0;
+    max-height: 82dvh;
+    height: 665px;
+  }
+  .workbench #source-controls {
+    order: 3;
+  }
+  .workbench #decisions {
+    order: 4;
+  }
+  .workbench .mobile-jump {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    gap: 4px;
+    background: #f4f7f4;
+    padding: 6px 0;
+  }
+  .mobile-jump a {
+    flex: 1;
+    text-align: center;
+    font-size: 13px;
+    padding: 9px 5px;
+    background: white;
+    border: 1px solid #bccfbd;
+    border-radius: 9px;
+    text-decoration: none;
+  }
+  .mobile-jump a[href="#assistant"] {
+    background: var(--lime);
+    font-weight: 700;
+  }
+  .workbench .station :is(#assistant, #source-controls, #preview, #decisions) {
+    scroll-margin-top: 58px;
+  }
+  .workbench .dg-readings {
+    gap: 6px;
+  }
+  .workbench .dg-readings small {
+    font-size: 10px;
+  }
+  .workbench .dg-strip {
+    gap: 7px;
+  }
+}
+@media (min-width: 801px) and (max-width: 990px) {
+  .desk .product-nav nav a {
+    padding: 8px;
+  }
+  .desk .product-nav {
+    gap: 6px;
+  }
+}
+
+.desk .product-nav a:first-child svg {
+  color: #15351c;
+}
+.desk .product-nav nav a:first-child {
+  letter-spacing: normal;
+}
+.va-example {
+  margin-top: 24px;
+}
+.va-example small {
+  font-size: 11px;
+  color: #386047;
+}
+.desk .va-example button {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  font-size: 13px;
+  background: transparent;
+  padding: 12px 0;
+}
+.va-example svg {
+  flex-shrink: 0;
+}
+.desk .va-example button:hover {
+  color: #135b2b;
+  background: #eef9ec;
+}
+.workbench .dg-cover small {
+  color: #b9ff76;
+}
+.va-print {
+  display: none;
+}
+@media print {
+  .workbench .product-nav,
+  .workbench main {
+    display: none !important;
+  }
+  .desk.workbench {
+    background: white;
+  }
+  .va-print {
+    display: block;
+    color: #122419;
+    padding: 1em;
+  }
+  .va-print pre {
+    font:
+      11pt/1.5 "DM Sans",
+      sans-serif;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .va-print h1 {
+    font-size: 26pt;
+  }
+}

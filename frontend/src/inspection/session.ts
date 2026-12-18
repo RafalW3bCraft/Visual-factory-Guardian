@@ -1,14 +1,9 @@
+import { Watch } from "./agent";
+export { instruction } from "./agent";
 import type { Point } from "./validation";
 import { signal, type Kind, type Stats, type Zone } from "./signals";
 export function counted(n: number, word: string, plural = word + "s") {
   return n + " " + (n === 1 ? word : plural);
-}
-export function instruction(text: string) {
-  const q = text.trim().toLowerCase();
-  if (/^(disconnect|stop monitoring)$/.test(q)) return { stop: true };
-  if (/^(auto[- ]?)?calibrate$/.test(q)) return { calibrate: true };
-  const found = /^set threshold (?:to )?([1-9]\d?|100)%?$/.exec(q);
-  return found ? { limit: Number(found[1]) } : null;
 }
 type Interval = {
   start: number;
@@ -29,6 +24,7 @@ function stamp(time: number) {
   );
 }
 export class Run {
+  readonly watch = new Watch();
   readonly started = new Date().toISOString();
   readonly source: Kind;
   total = 0;
@@ -43,6 +39,7 @@ export class Run {
   private segment = 0;
   private settings = "";
   interrupt() {
+    this.watch.reset();
     this.streak = 0;
     this.sustained = false;
     this.segment++;
@@ -73,6 +70,7 @@ export class Run {
     this.first ??= s.time;
     this.end = s.time;
     if (s.samples < 2) return;
+    this.watch.add(s, reason, zone, threshold);
     this.total++;
     this.streak = reason === "within threshold" ? 0 : this.streak + 1;
     this.sustained = this.streak >= 3;
@@ -143,6 +141,22 @@ export class Run {
         ? "Check the original footage at the times below. Verify lighting and focus before interpreting movement."
         : "No comparison crossed a review threshold. Inspect the original footage for missed events.",
       "Only sampled frames count. Replays may repeat events and skipped footage is unevaluated. A flag alone cannot establish a defect.",
+      "",
+      "Sustained signals and low-motion checks · last " +
+        this.watch.items.length +
+        " (media time, newest first)",
+      ...this.watch.items.map(
+        (i) =>
+          stamp(i.time) +
+          " · " +
+          i.zone +
+          " · " +
+          i.reason +
+          " · " +
+          i.detail +
+          " · " +
+          (i.acknowledged ? "acknowledged" : "unreviewed"),
+      ),
       "",
       "Review intervals · most recent " +
         this.recent.length +

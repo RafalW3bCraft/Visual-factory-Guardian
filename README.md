@@ -20,6 +20,8 @@ Select **Recording** and **Browse files** to open a video you are authorized to 
 
 **Daily AI credits.** [Register as a viewer](https://venturo.cv/account) to try the NVIDIA assistant. Five credits refill each day at 00:00 UTC. Each successful start opens a minute for questions. [Request additional credits](docs/contextcon/CREDITS.md) for admin review. No paid plans or subscriptions.
 
+**[Open Venturo Assistant](https://venturo.cv/inspect#assistant)** and try “Connect my CCTV and notify me by voice if movement stops for 10 seconds.” Review the watch before confirming it. The sidebar shows evidence and actions for supervised inspection. Read the [assistant guide](docs/contextcon/ASSISTANT.md) for monitoring limits, privacy and exports.
+
 ## Choose a workspace
 
 | Area | Who can use it | What to try |

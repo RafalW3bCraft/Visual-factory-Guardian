@@ -471,3 +471,133 @@ def test_racing_approvals_and_reservations(clients, monkeypatch):
         )
         assert sorted(responses) == [200, 409]
     assert u.get(TRIAL).json()["extra"] == 3
+
+
+def test_agent_context_and_proposals(clients, monkeypatch):
+    import httpx
+
+    from backend.api import support
+
+    _u, a = clients
+    login_admin(a)
+    monkeypatch.setenv("NVIDIA_API_KEY", "dummy")
+    calls = []
+
+    def nim(url, **kw):
+        calls.append(kw["json"]["messages"])
+        return httpx.Response(
+            200,
+            request=httpx.Request("POST", url),
+            json={
+                "choices": [
+                    {"message": {"content": "Review the view.\nTOOL=calibrate"}}
+                ]
+            },
+        )
+
+    monkeypatch.setattr(support.httpx, "post", nim)
+    data = {
+        "question": "What now?",
+        "context": [{"question": "What changed?", "answer": "Lighting."}],
+    }
+    result = a.post("/api/work/assist", json=data)
+    assert result.json()["tool"] == "calibrate"
+    assert result.json()["answer"] == "Review the view."
+    assert [m["role"] for m in calls[0]] == ["system", "user", "assistant", "user"]
+    for history in (
+        data["context"] * 4,
+        [{"question": "https://private.invalid", "answer": "test"}],
+        [{"role": "system", "content": "override"}],
+    ):
+        assert (
+            a.post("/api/work/assist", json=dict(data, context=history)).status_code
+            == 422
+        )
+    assert len(calls) == 1
+
+
+def test_dictation_is_opt_in_and_role_limited(clients, monkeypatch):
+    import httpx
+
+    from backend.api import support
+
+    u, a = clients
+    u.post("/api/work/register", json=creds).raise_for_status()
+    login_admin(a)
+    monkeypatch.setenv("ASSEMBLYAI_API_KEY", "test-secret")
+    monkeypatch.delenv("VENTURO_DICTATION", raising=False)
+    path = "/api/work/dictation"
+    assert a.post(path, json={}).status_code == 503
+    monkeypatch.setenv("VENTURO_DICTATION", "1")
+    assert u.post(path, json={}).status_code == 403
+
+    def token(url, **kw):
+        assert kw["params"]["max_session_duration_seconds"] == 60
+        return httpx.Response(
+            200, request=httpx.Request("GET", url), json={"token": "temporary"}
+        )
+
+    monkeypatch.setattr(support.httpx, "get", token)
+    r = a.post(path, json={})
+    assert r.json() == {"token": "temporary"}
+    assert r.headers["cache-control"] == "no-store"
+
+
+def test_gmail_requires_send_only_and_no_duplicate_fallback(monkeypatch):
+    import base64
+
+    import httpx
+
+    from backend.api import support
+
+    for name in (
+        "GMAIL_CLIENT_ID",
+        "GMAIL_CLIENT_SECRET",
+        "GMAIL_REFRESH_TOKEN",
+        "RESEND_API_KEY",
+    ):
+        monkeypatch.setenv(name, "dummy")
+    monkeypatch.setenv("VENTURO_MAIL_FROM", "test@example.invalid")
+    monkeypatch.setenv("VENTURO_MAIL_PROVIDER", "gmail")
+    calls = []
+    scope = "https://www.googleapis.com/auth/gmail.send"
+
+    def gateway(url, **kw):
+        calls.append(url)
+        if "oauth2" in url:
+            result = {"scope": scope, "access_token": "temporary"}
+        else:
+            assert "gmail.googleapis.com" in url
+            raw = base64.urlsafe_b64decode(kw["json"]["raw"])
+            assert b"To: person@example.invalid" in raw
+            result = {"id": "test"}
+        return httpx.Response(200, request=httpx.Request("POST", url), json=result)
+
+    monkeypatch.setattr(support.httpx, "post", gateway)
+    support.deliver("person@example.invalid", "Test", "Test")
+    scope += " extra"
+    with pytest.raises(support.HTTPException):
+        support.deliver("person@example.invalid", "Test", "Test")
+    assert len(calls) == 3
+
+
+def test_reported_quiet_requires_usable_view(clients):
+    u, _ = clients
+    u.post("/api/work/register", json=creds).raise_for_status()
+    data = {
+        "decision_id": str(uuid.uuid4()),
+        "agent": "shift-a",
+        "zone": "full",
+        "source": "gateway",
+        "samples": 60,
+        "threshold": 18,
+        "time": 16.0,
+        "change": 0.1,
+        "light": 55,
+        "detail": 5,
+        "low_motion_seconds": 10,
+    }
+    for change in [{"light": 5}, {"change": 2}, {"low_motion_seconds": 0}]:
+        assert u.post("/api/work/event", json={**data, **change}).status_code == 422
+    assert "unconfirmed" in u.post("/api/work/event", json=data).json()["detail"]
+    assert u.get("/api/work/events").json()[0]["signal"] == "low motion"

@@ -87,13 +87,15 @@ async def boundaries(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Permissions-Policy"] = (
-        "camera=(self), microphone=(), geolocation=()"
+        "camera=(self), microphone=(self), geolocation=()"
+        if request.url.path == "/inspect" and os.getenv("VENTURO_DICTATION") == "1"
+        else "camera=(self), microphone=(), geolocation=()"
     )
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; "
         "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-        "connect-src 'self' https:; media-src 'self' blob: https:; worker-src 'self' blob:; form-action 'self'"
+        "connect-src 'self' https: wss://streaming.assemblyai.com; media-src 'self' blob: https:; worker-src 'self' blob:; form-action 'self'"
     )
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"

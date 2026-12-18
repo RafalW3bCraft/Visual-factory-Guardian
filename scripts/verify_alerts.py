@@ -65,8 +65,8 @@ def exercise(browser, base):
         expect(page.get_by_text(text, exact=False).first).to_be_visible(timeout=9000)
 
     def help_with(question):
-        page.get_by_label("Ask for setup help").fill(question)
-        click("Guide me locally")
+        page.get_by_label("Message Venturo Assistant").fill(question)
+        click("Run locally")
 
     page.goto(base + "/inspect?source=gateway")
     feed = page.get_by_label("HTTPS feed")
@@ -88,6 +88,7 @@ def exercise(browser, base):
         ROOT / "frontend/public/capping.webm"
     )
     page.locator("input[type=range]").fill("100")
+    click("Alerts")
     click("Test voice")
     shows("Built-in voice · within threshold")
     page.get_by_label("Voice alerts", exact=False).check()
@@ -119,10 +120,13 @@ def exercise(browser, base):
     page.get_by_label("Choose video").set_input_files(
         ROOT / "frontend/public/capping.webm"
     )
+    click("Alerts")
     expect(page.get_by_role("button", name="Save observation")).to_be_enabled()
+    click("Chat")
     expect(page.get_by_role("button", name="Ask NVIDIA", exact=True)).to_have_count(0)
     expect(page.get_by_role("button", name="Ask NVIDIA · use 1 credit")).to_be_visible()
     page.locator("input[type=range]").fill("1")
+    click("Alerts")
     page.get_by_label("Save flagged measurements", exact=False).check()
     shows("Notification: accepted")
     assert len(outbox) == 2 and "Scene change" in outbox[1]["text"]
@@ -144,13 +148,15 @@ def exercise(browser, base):
         flush=True,
     )
     page.goto(base + "/inspect")
-    page.get_by_label("Ask for setup help").fill("hi")
-    click("Guide me locally")
+    page.get_by_label("Message Venturo Assistant").fill("hi")
+    click("Run locally")
     shows("Hi! I can open a recording")
     assert not questions
+    page.get_by_label("Message Venturo Assistant").fill("hi")
     click("Ask NVIDIA · use 1 credit")
     shows("Review the camera angle.")
     shows("4 / 5")
+    page.get_by_label("Message Venturo Assistant").fill("hi")
     click("Ask NVIDIA · active minute")
     expect(
         page.get_by_role("button", name="Ask NVIDIA · active minute")
@@ -199,13 +205,16 @@ def exercise(browser, base):
     page.get_by_label("Choose video").set_input_files(
         ROOT / "frontend/public/capping.webm"
     )
+    click("Alerts")
     click("Test voice")
     shows("AssemblyAI voice")
     offline = True
+    click("Alerts")
     click("Test voice")
     shows("Built-in voice")
     assert len(speech) == 2 and all(recipient not in str(item) for item in speech)
-    helpbox = page.get_by_label("Ask for setup help")
+    click("Chat")
+    helpbox = page.get_by_label("Message Venturo Assistant")
     helpbox.fill("What should I check?")
     click("Ask NVIDIA")
     shows("Text only")
@@ -219,12 +228,15 @@ def exercise(browser, base):
         image.split(",")[1]
     ).startswith(b"\xff\xd8")
     page.locator("input[type=range]").fill("1")
+    click("Alerts")
     with page.expect_response("**/api/work/assist") as review:
         page.get_by_label("Send a JPEG", exact=False).check()
     assert review.value.status == 200
     # A prior image request must not suppress the newly enabled dashboard alert.
+    click("Alerts")
     page.get_by_label("Save flagged measurements", exact=False).check()
     shows("Notification: dashboard")
+    click("Chat")
     page.wait_for_function("() => document.body.innerText.includes('One frame')")
     assert len(questions) == 3 and len(outbox) == 2
     click("Disconnect")
@@ -232,7 +244,9 @@ def exercise(browser, base):
     page.get_by_label("Choose video").set_input_files(
         ROOT / "frontend/public/capping.webm"
     )
+    click("Alerts")
     expect(page.get_by_label("Send a JPEG", exact=False)).not_to_be_checked()
+    click("Chat")
     expect(page.get_by_label("Include one JPEG", exact=False)).not_to_be_checked()
     print(
         "PASS operator voice, outage fallback, text, single JPEG, automatic JPEG, source consent reset and mail opt-out",

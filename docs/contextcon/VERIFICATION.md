@@ -1,5 +1,12 @@
 # Venturo Tech release checks · December 18, 2026
 
+## December 18 · 06:54 UTC · Assistant redesign
+
+- Before changes, the live guest prompt was below the desktop viewport. The conveyor request returned only text. See the [reproduction and operating plan](ASSISTANT.md). Release gates remain at the prior 14/25 baseline until a separate full audit.
+- Build, type check, Prettier, Ruff, 45 frontend tests, 10 Playwright tests and 164 Python tests passed locally. Two optional legacy .env tests skipped. Hosted API coverage was 88% (798/910 statements). HLS still has a bundle size warning.
+- Real Chromium at 390 and 1363 px used the licensed recording with a repeated frame segment. Confirmed low motion, incident explanation, acknowledgment, report downloads, print rendering and disconnect. The repeated frame demonstrates the ambiguity of a frozen image. No physical factory event is asserted. Navigation and accessibility checks also covered 320, 768 and 1440 px.
+- scripts/verify_inspection.py, verify_workspace.py and verify_alerts.py passed. Device input, HLS gateway, provider replies, transcript and email delivery used controlled fixtures or doubles. PostgreSQL was disposable. No outside notifications. Recheck live assistant visibility, a viewer NVIDIA debit, real camera freshness, sender verification, actual microphone output and a labeled line before promotion. Dictation and Gmail require separate deployment configuration.
+
 ## December 18 · 06:23 UTC · Daily viewer credits
 
 - [Trial terms and operations](CREDITS.md). TypeScript, Vite, Prettier and Ruff on changed modules passed. The lazy HLS chunk still produces a size warning. 41 frontend tests, five responsive Playwright checks and 160 Python tests passed. Two optional legacy tests skipped without .env. Statement coverage was 87% for the six hosted API modules and 95% for credits.

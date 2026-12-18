@@ -1,5 +1,7 @@
 # Venturo Tech pilot plan
 
+[Venturo Assistant · operator workflow, monitoring limits and deployment checks](ASSISTANT.md)
+
 Track 07, Show Your Work. Baseline c97c6ec8, before ContextCon changes. The existing AMD scenario, industrial artwork, frontend and Python analysis engine remain separately identifiable. Confirm reuse eligibility with the organizers before entering.
 
 ## Viewer pilot · December 18, 2026

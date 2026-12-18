@@ -1,5 +1,7 @@
 # Venturo Tech deployment architecture
 
+[Venturo Assistant · operator workflow, monitoring limits and deployment checks](ASSISTANT.md)
+
 Status on December 17, 2026 — supervised single-site pilot.
 
 ## Hosted application

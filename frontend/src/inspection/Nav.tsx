@@ -14,6 +14,7 @@ export default function Nav({
   const links = [
     ["/", "Overview"],
     ["/inspect", "Inspection desk"],
+    ["/inspect#assistant", "Assistant"],
     ["/account", member ? "Workspace" : "Sign in"],
   ];
   if (member?.role === "admin") links.push(["/admin", "Admin"]);
@@ -45,7 +46,10 @@ export default function Nav({
           <a
             key={href}
             aria-current={current === href ? "page" : undefined}
-            href={href}
+            href={
+              current === "/inspect" && href.includes("#") ? "#assistant" : href
+            }
+            onClick={() => toggle(false)}
           >
             {label}
           </a>

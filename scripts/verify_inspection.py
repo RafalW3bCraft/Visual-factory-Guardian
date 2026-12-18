@@ -200,7 +200,9 @@ def verify(report, media):
                 page.wait_for_function(
                     "()=>{const v=document.querySelector('video');return v.paused && !v.seeking && v.currentTime < 5}"
                 )
-                expect(page.get_by_text("Paused at", exact=False)).to_be_visible()
+                expect(
+                    page.locator("#preview").get_by_text("Paused at", exact=False)
+                ).to_be_visible()
                 page.get_by_label("Verified outcome").select_option("expected activity")
                 button("Record locally").click()
                 assert (

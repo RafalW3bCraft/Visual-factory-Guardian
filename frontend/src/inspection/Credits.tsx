@@ -124,16 +124,19 @@ export function Credits({ user, send, pending }: Props) {
               </div>
             )}
           </div>
-          <p>
-            One credit opens 60 seconds after your first successful NVIDIA
-            reply. Up to three requests per minute. Follow-ups during the
-            countdown use no extra credit. Local tools are free.
-          </p>
-          <p>
-            Daily credits refill at 00:00 UTC (
-            {new Date(data.reset).toLocaleString()}). Unused daily credits
-            expire. Approved extras carry over and are used last.
-          </p>
+          <details open={send ? undefined : true}>
+            <summary>How credits work</summary>{" "}
+            <p>
+              One credit opens 60 seconds after your first successful NVIDIA
+              reply. Up to three requests per minute. Follow-ups during the
+              countdown use no extra credit. Local tools are free.
+            </p>
+            <p>
+              Daily credits refill at 00:00 UTC (
+              {new Date(data.reset).toLocaleString()}). Unused daily credits
+              expire. Approved extras carry over and are used last.
+            </p>
+          </details>{" "}
           {!available && (
             <p role="status">
               No credits left. Request more below or wait for the refill.

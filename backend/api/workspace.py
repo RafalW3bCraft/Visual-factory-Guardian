@@ -117,6 +117,16 @@ def derive(password, salt):
 
 
 def mail_ready():
+    if os.getenv("VENTURO_MAIL_PROVIDER") == "gmail":
+        return all(
+            os.getenv(k)
+            for k in (
+                "GMAIL_CLIENT_ID",
+                "GMAIL_CLIENT_SECRET",
+                "GMAIL_REFRESH_TOKEN",
+                "VENTURO_MAIL_FROM",
+            )
+        )
     return bool(os.getenv("RESEND_API_KEY") and os.getenv("VENTURO_MAIL_FROM"))
 
 
@@ -155,6 +165,11 @@ def profile(u):
         **{k: u[k] for k in ("id", "email", "role", "verified", "alerts")},
         "mail": mail_ready(),
         "voice": bool(os.getenv("ASSEMBLYAI_API_KEY")),
+        "dictation": bool(
+            os.getenv("ASSEMBLYAI_API_KEY")
+            and os.getenv("VENTURO_DICTATION") == "1"
+            and u["role"] in ("operator", "admin")
+        ),
         "nim": bool(nim_key()),
     }
 

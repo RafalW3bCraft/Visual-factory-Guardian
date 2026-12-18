@@ -71,7 +71,8 @@ export default function Overview() {
           <h1>Start an inspection</h1>
           <p>
             Choose a source to check visibility, track movement and flag changes
-            for review.
+            for review.{" "}
+            <a href="/inspect#assistant">Open Venturo Assistant ↗</a>
           </p>
           <span>
             <ShieldCheck size={18} /> Video stays on this device unless you
