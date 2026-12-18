@@ -1,5 +1,13 @@
 # Venturo Tech release checks · December 18, 2026
 
+## December 18 · 11:39–12:00 UTC · Live desk and role guidance
+
+- Hosted revision 724a609 played a public capping-line WebM and an independent HLS test stream. At a 5% change threshold the recording yielded ten timed decisions, four escalations and zero confirmed Meko conversations. The monitoring summary counted 40 flags in 81 comparisons across seven intervals. CSV and JSON matched on six sustained incidents and one acknowledgment. No physical defect label was inferred.
+- An authenticated viewer sent a text-only greeting to NVIDIA. The balance moved from four to three daily credits. A follow-up in the same minute left the balance at three but incorrectly suggested a Meko viewer interface. The server continued to restrict cloud review to operators and administrators.
+- The desk now handles recognized access questions locally and names the sign-in role. A browser regression covers the actual viewer question, both send paths, zero provider requests and an operator session. The model instructions also describe the hosted access policy. The patch changes no permissions or credentials.
+- Local checks passed for the production build, TypeScript, changed-file Prettier and Ruff checks, 45 frontend tests, 11 browser tests and 164 Python tests using disposable PostgreSQL. Two optional legacy tests skipped without .env. The six hosted API modules reached 798/910 statements (88%). HLS bundle size remains a warning.
+- Retest Ask NVIDIA and Enter on the deployed revision. Verify the local access label and unchanged balance. Operator trace collection, physical validation and actual notification delivery remain separate checks.
+
 ## December 18 · 06:54 UTC · Assistant redesign
 
 - Before changes, the live guest prompt was below the desktop viewport. The conveyor request returned only text. See the [reproduction and operating plan](ASSISTANT.md). Release gates remain at the prior 14/25 baseline until a separate full audit.

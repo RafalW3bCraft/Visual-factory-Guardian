@@ -13,6 +13,7 @@ Use [Venturo Assistant](https://venturo.cv/inspect#assistant). Choose Chat, Inci
 | Type in Chat | Expected result |
 | --- | --- |
 | hi or help | Local greeting or action examples |
+| How do I review an inspection in Meko with my current viewer role? | Both Run locally and Ask NVIDIA show local guidance based on the current session. This question sends no image or model request and spends no credit. Viewers need an administrator to grant operator access and must then sign in again. |
 | Connect my CCTV and notify me by voice and email if movement stops for 10 seconds | Opens setup, drafts a rule and shows unavailable channels. Start the approved stream and confirm the proposed rule. |
 | Open recording or connect camera | Selects the right source. Use the picker or grant device access yourself. |
 | A credential-free HTTPS playback address | Fills the local gateway field. Check it and press Connect CCTV. Pages such as YouTube watch links cannot supply video pixels. |

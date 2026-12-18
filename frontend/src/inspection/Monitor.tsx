@@ -235,6 +235,28 @@ export default function Monitor({
       window.speechSynthesis.speak(words);
     }
   }
+  function explainAccess(prompt: string) {
+    if (
+      !/\b(meko|cloud review|cloud decisions?|operator access|viewer (role|access|permissions?))\b/i.test(
+        prompt,
+      ) ||
+      !/\b(how|can|could|may|why|where|who|what|access|permissions?|role|allowed|enable|unlock)\b|\?/i.test(
+        prompt,
+      )
+    )
+      return false;
+    attach(false);
+    answer(
+      !me
+        ? "Sign in as an operator or administrator for Meko cloud review. As a guest you can capture decisions and export a local report."
+        : me.role === "viewer"
+          ? "You’re a viewer. You can capture decisions and export a local report. Meko cloud review requires operator or administrator access. Ask your administrator for operator access, then sign in again. Trial credits do not change your role."
+          : "Your role permits cloud review. With Meko configured, capture a decision, select it in the log and choose Review selected decision. This shares measurements and a shift label. Verify the outcome before saving it to memory.",
+      "Venturo · Access help · Local",
+    );
+    return true;
+  }
+
   async function consult(
     prompt: string,
     include: boolean,
@@ -248,15 +270,15 @@ export default function Monitor({
       );
       return;
     }
-    if (!automatic) propose(null);
-    wait(true);
-
     if (!automatic) {
+      propose(null);
       view("Chat");
       say(prompt);
       ask("");
+      if (explainAccess(prompt)) return;
       attach(false);
     }
+    wait(true);
     try {
       const jpeg = include && ready ? preview(video.current!, zone) : undefined;
       if (include && !jpeg) throw Error("Start your source to share a frame.");
@@ -589,6 +611,7 @@ export default function Monitor({
       return;
     }
     if (echo) say(q);
+    if (explainAccess(q)) return;
     const cmd = parse(q);
     switch (cmd.type) {
       case "greet":

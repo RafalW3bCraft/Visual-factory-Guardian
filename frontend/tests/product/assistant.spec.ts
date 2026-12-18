@@ -234,3 +234,63 @@ test("Speech draft needs review before a tool can run", async ({ page }) => {
   await input.press("Enter");
   await expect(connect).toBeVisible();
 });
+
+test("Meko access help follows the session without spending a viewer credit", async ({
+  page,
+}) => {
+  const requests: string[] = [];
+  let role = "viewer";
+  await page.route("**/api/work/session", (r) =>
+    r.fulfill({
+      json: {
+        id: 91,
+        role,
+        email: "person@example.invalid",
+        nim: true,
+        voice: false,
+      },
+    }),
+  );
+  await page.route("**/api/work/credits", (r) =>
+    r.fulfill({
+      json: {
+        daily: 4,
+        allowance: 5,
+        extra: 0,
+        seconds: 0,
+        reset_in: 3600,
+        reset: new Date(Date.now() + 3600000).toISOString(),
+        history: [],
+        can_request: false,
+      },
+    }),
+  );
+  await page.route("**/assist", (r) => {
+    requests.push(r.request().url());
+    return r.fulfill({
+      json: { answer: "unexpected provider request", model: "fixture" },
+    });
+  });
+  await page.goto("/inspect#assistant");
+  const input = page.getByLabel("Message Venturo Assistant");
+  const log = page.getByRole("log");
+  await input.fill(
+    "How do I review an inspection in Meko with my current viewer role? Answer in two short sentences.",
+  );
+  await page.getByRole("button", { name: "Ask NVIDIA · use 1 credit" }).click();
+  await expect(log).toContainText("You’re a viewer");
+  await expect(log).toContainText("Ask your administrator");
+  await expect(page.getByLabel("AI trial credits")).toContainText("4 / 5");
+  await input.fill("Can I get operator access?");
+  await input.press("Enter");
+  await expect(log.getByText(/You’re a viewer/)).toHaveCount(2);
+  role = "operator";
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Ask NVIDIA", exact: true }),
+  ).toBeVisible();
+  await input.fill("How do I use Meko?");
+  await input.press("Enter");
+  await expect(log).toContainText("choose Review selected decision");
+  expect(requests).toEqual([]);
+});
