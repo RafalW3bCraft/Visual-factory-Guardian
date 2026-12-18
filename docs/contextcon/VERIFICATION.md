@@ -1,5 +1,9 @@
 # Venturo Tech release checks · December 18, 2026
 
+## December 18 · 12:25 UTC · Readback timing
+
+Revision 25ee76f reached conversation_get but the immediate result did not confirm both request and reply. Check only the same agent-owned conversation over a short bounded window. No message, memory or model call is retried by this read loop. Require both exact strings and count the complete wait as a single verification step in the duration report.
+
 ## December 18 · 12:22 UTC · Meko transport
 
 On 106d7e6 the service logged successful memory search and a failed conversation_add_message for a different Shift A decision. The earlier search change alone was insufficient. Negotiate the metadata and seed types for message and memory calls. Treat malformed replies as unconfirmed and log only a fixed error category. Require exact conversation readback before an approval. Test the three-second capture on the corrected release before making any further calls.

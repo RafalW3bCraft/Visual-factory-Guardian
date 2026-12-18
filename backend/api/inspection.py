@@ -233,6 +233,30 @@ def rejection_kind(raw):
     return "unclassified"
 
 
+async def verify_turn(read, kw):
+    """Wait for an accepted message to become visible. Never repeat a write."""
+    started = time.monotonic()
+    for delay in (0, 0.7, 1.8, 3.0):
+        if delay:
+            await asyncio.sleep(delay)
+        stored = await read(
+            "conversation_get",
+            conversation_id=kw["conversation_id"],
+            include_messages=True,
+            limit=10,
+        )
+        body = json.dumps(stored, ensure_ascii=False)
+        has_input = kw["input"] in body
+        has_output = kw["output"] in body
+        if has_input and has_output:
+            return round((time.monotonic() - started) * 1000)
+    print(
+        f"Venturo review readback mismatch input={has_input} output={has_output} messages={'messages' in body}",
+        flush=True,
+    )
+    raise ValueError("Unconfirmed decision readback")
+
+
 async def context(case, signal):
     from mcp import ClientSession
     from mcp.client.streamable_http import streamable_http_client
@@ -314,16 +338,10 @@ async def context(case, signal):
                     if name == "conversation_add_message":
                         # Require independent readback from the same agent and
                         # conversation before counting a turn or writing memory.
-                        stored = await timed(
-                            "conversation_get",
-                            conversation_id=kw["conversation_id"],
-                            include_messages=True,
-                            limit=10,
+                        elapsed = await verify_turn(tool, kw)
+                        steps.append(
+                            {"tool": "conversation_get", "duration_ms": elapsed}
                         )
-                        body = json.dumps(stored, ensure_ascii=False)
-                        if kw["input"] not in body or kw["output"] not in body:
-                            print("Venturo review readback mismatch", flush=True)
-                            raise ValueError("Unconfirmed decision readback")
                     return result
 
                 try:

@@ -294,6 +294,10 @@ def test_mcp_transport_with_sdk(monkeypatch, mismatch):
     if mismatch:
         from builtins import ExceptionGroup
 
+        async def no_wait(delay):
+            pass
+
+        monkeypatch.setattr(inspection.asyncio, "sleep", no_wait)
         with pytest.raises(ExceptionGroup) as exc:
             asyncio.run(inspection.context(inspection.Case(**payload), "low light"))
         assert exc.value.subgroup(ValueError) and sent[-1] == "conversation_get"
@@ -404,3 +408,34 @@ def test_meko_wrapped_result_and_failure_redaction():
     )
     assert decoded(result) == {"results": []}
     assert rejection_kind(result) == "metadata"
+
+
+def test_delayed_provider_readback_only_retries_reads(monkeypatch):
+    import asyncio
+
+    from backend.api import inspection
+
+    calls = []
+
+    async def read(name, **args):
+        calls.append((name, args["conversation_id"]))
+        return {
+            "messages": []
+            if len(calls) < 3
+            else [
+                {"role": "user", "content": "request-body"},
+                {"role": "assistant", "content": "exact-reply"},
+            ]
+        }
+
+    async def no_wait(delay):
+        pass
+
+    monkeypatch.setattr(inspection.asyncio, "sleep", no_wait)
+    args = {
+        "input": "request-body",
+        "output": "exact-reply",
+        "conversation_id": "test-session",
+    }
+    assert asyncio.run(inspection.verify_turn(read, args)) >= 0
+    assert calls == [("conversation_get", "test-session")] * 3
