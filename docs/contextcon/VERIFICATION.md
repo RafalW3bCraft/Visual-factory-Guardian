@@ -1,5 +1,9 @@
 # Venturo Tech release checks · December 18, 2026
 
+## December 18 · 12:22 UTC · Meko transport
+
+On 106d7e6 the service logged successful memory search and a failed conversation_add_message for a different Shift A decision. The earlier search change alone was insufficient. Negotiate the metadata and seed types for message and memory calls. Treat malformed replies as unconfirmed and log only a fixed error category. Require exact conversation readback before an approval. Test the three-second capture on the corrected release before making any further calls.
+
 ## December 18 · 12:18 UTC · Administrator cloud review
 
 - Authenticated as administrator on 6d63eea. No member roles changed. The public capping-line recording stayed local. A Shift A measurement at 3 seconds showed 11.3% change against 5%. NVIDIA returned a summary, but Meko was unconfirmed. No outcome was approved and this attempt does not count as a trace.

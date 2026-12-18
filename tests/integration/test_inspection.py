@@ -260,6 +260,7 @@ def test_mcp_transport_with_sdk(monkeypatch, mismatch):
             )
             sent.append(params["name"])
             if params["name"] == "conversation_add_message":
+                assert json.loads(args["metadata"])["stage"] == "review"
                 recorded.update(input=args["input"], output=args["output"])
             if params["name"] == "conversation_get":
                 assert (
@@ -375,3 +376,31 @@ def test_metadata_and_excerpts_cannot_escalate_a_routine_decision():
 
     result = asyncio.run(trace_turn(Case(**payload), "within threshold", call))
     assert result["matches"] == [] and result["route"] == "Log for routine review"
+
+
+def test_meko_metadata_and_seed_are_encoded_only_for_the_required_wire_type():
+    import json
+
+    from backend.api.inspection import wire_arguments
+
+    data = {"metadata": {"stage": "review"}, "seed": payload["decision_id"]}
+    schema = {"seed": {"type": "integer"}, "metadata": {"type": "object"}}
+    assert wire_arguments({}, data)["seed"] == data["seed"]
+    assert json.loads(wire_arguments({}, data)["metadata"]) == data["metadata"]
+    encoded = wire_arguments(schema, data)
+    assert isinstance(encoded["seed"], int) and wire_arguments(schema, data) == encoded
+    assert encoded["metadata"] == {"stage": "review"}
+
+
+def test_meko_wrapped_result_and_failure_redaction():
+    from types import SimpleNamespace
+
+    from backend.api.inspection import decoded, rejection_kind
+
+    result = SimpleNamespace(
+        isError=False,
+        structuredContent={"result": '{"results":[]}'},
+        content=[SimpleNamespace(type="text", text="invalid metadata private")],
+    )
+    assert decoded(result) == {"results": []}
+    assert rejection_kind(result) == "metadata"

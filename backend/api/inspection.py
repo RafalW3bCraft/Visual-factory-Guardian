@@ -81,7 +81,10 @@ def decoded(result):
     if result.isError:
         raise ValueError("Provider declined operation")
     if result.structuredContent:
-        return result.structuredContent
+        payload = result.structuredContent
+        if set(payload) == {"result"} and isinstance(payload["result"], str):
+            return json.loads(payload["result"])
+        return payload
     parts = [v.text for v in result.content if v.type == "text"]
     if not parts:
         raise ValueError("Empty tool result")
@@ -196,6 +199,40 @@ async def trace_turn(case, signal, tool):
     }
 
 
+def wire_arguments(properties, args):
+    """Adapt only the declared wire types. Keep retry seeds stable per stage."""
+    data = dict(args)
+    if "metadata" in data and properties.get("metadata", {}).get("type") != "object":
+        data["metadata"] = json.dumps(data["metadata"], separators=(",", ":"))
+    if "seed" in data and properties.get("seed", {}).get("type") in (
+        "integer",
+        "number",
+    ):
+        data["seed"] = uuid.UUID(data["seed"]).int % (2**31 - 1)
+    return data
+
+
+def rejection_kind(raw):
+    """Only allow fixed, non-sensitive categories in service logs."""
+    text = " ".join(p.text[:500] for p in raw.content if p.type == "text").lower()
+    for name in (
+        "seed",
+        "metadata",
+        "missing required",
+        "agent_id_mismatch",
+        "invalid_argument",
+        "permission",
+        "quota",
+        "rate_limit",
+        "not_found",
+        "validation",
+        "timeout",
+    ):
+        if name in text:
+            return name
+    return "unclassified"
+
+
 async def context(case, signal):
     from mcp import ClientSession
     from mcp.client.streamable_http import streamable_http_client
@@ -214,12 +251,31 @@ async def context(case, signal):
             async with ClientSession(read, write) as session:
                 await session.initialize()
 
+                schemas = {}
+                try:
+                    tools = await session.list_tools()
+                    schemas = {
+                        t.name: t.inputSchema.get("properties", {})
+                        for t in tools.tools
+                        if t.name in ("conversation_add_message", "memory_add")
+                    }
+                except Exception:  # noqa: BLE001 - never log raw MCP diagnostics
+                    # Discovery is optional. Defaults use the Cloud wire format.
+                    print("Venturo MCP schema unavailable", flush=True)
+
                 async def tool(name, **kw):
-                    result = decoded(
-                        await session.call_tool(
-                            name, {"datapack_id": datapack, "agent_id": agent, **kw}
-                        )
+                    args = wire_arguments(schemas.get(name, {}), kw)
+                    raw = await session.call_tool(
+                        name, {"datapack_id": datapack, "agent_id": agent, **args}
                     )
+                    try:
+                        result = decoded(raw)
+                    except ValueError:
+                        print(
+                            "Venturo MCP rejected " + name + " " + rejection_kind(raw),
+                            flush=True,
+                        )
+                        raise
                     if not isinstance(result, (list, dict)) or (
                         isinstance(result, dict)
                         and (
@@ -232,6 +288,10 @@ async def context(case, signal):
                             in ("failed", "error", "unavailable", "skipped")
                         )
                     ):
+                        print(
+                            "Venturo MCP error " + name + " " + rejection_kind(raw),
+                            flush=True,
+                        )
                         raise ValueError("Meko returned an error")
                     return result
 
