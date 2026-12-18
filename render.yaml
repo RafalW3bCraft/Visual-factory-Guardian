@@ -8,10 +8,6 @@ services:
     healthCheckPath: /readyz
     autoDeployTrigger: commit
     envVars:
-      - key: VFG_VISION_BACKEND
-        value: synthetic
-      - key: VFG_OPERATOR_TOKEN
-        generateValue: true
       - key: DATABASE_URL
         fromDatabase:
           name: venturo-tech-db

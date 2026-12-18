@@ -1,21 +1,39 @@
-"""Same-origin production entry point. The standalone simulation API stays available."""
+"""Production service. The simulation app is never imported."""
 
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
+from threading import Thread
 
-from fastapi import HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import support, workspace
-from .app import create_app
+from . import credits, support, workspace
 from .inspection import router
 
-app = create_app()
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if os.getenv("VENTURO_PROVIDER_CHECK"):
+        from .checks import probe
+
+        Thread(target=probe, daemon=True).start()
+    yield
+
+
+app = FastAPI(
+    title="Venturo Tech",
+    lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
 app.include_router(router)
 app.include_router(workspace.router)
 app.include_router(support.router)
+app.include_router(credits.router)
 
 
 @app.exception_handler(RequestValidationError)
@@ -39,7 +57,7 @@ async def boundaries(request: Request, call_next):
     if (
         canonical
         and request.method == "GET"
-        and request.url.path in ("/account", "/admin", "/inspect")
+        and request.url.path in ("/", "/dashboard", "/account", "/admin", "/inspect")
         and "https://" + request.headers.get("host", "") != canonical
     ):
         return RedirectResponse(canonical + request.url.path, 307)
@@ -69,13 +87,15 @@ async def boundaries(request: Request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["Permissions-Policy"] = (
-        "camera=(self), microphone=(), geolocation=()"
+        "camera=(self), microphone=(self), geolocation=()"
+        if request.url.path == "/inspect" and os.getenv("VENTURO_DICTATION") == "1"
+        else "camera=(self), microphone=(), geolocation=()"
     )
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Content-Security-Policy"] = (
         "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; "
         "script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-        "connect-src 'self' https:; media-src 'self' blob: https:; worker-src 'self' blob:; form-action 'self'"
+        "connect-src 'self' https: wss://streaming.assemblyai.com; media-src 'self' blob: https:; worker-src 'self' blob:; form-action 'self'"
     )
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
@@ -83,12 +103,27 @@ async def boundaries(request: Request, call_next):
 
 
 @app.get("/readyz", include_in_schema=False)
-def readiness(request: Request):
-    if not (DIST / "index.html").is_file() or request.app.state.backend is None:
-        raise HTTPException(503, "Waiting for frontend or analysis service")
-    return {"ready": True, "simulation": request.app.state.backend_kind}
+def readiness():
+    if not (DIST / "index.html").is_file() or not any(
+        (DIST / "assets").glob("index-*.js")
+    ):
+        raise HTTPException(503, "Waiting for the inspection workspace")
+    return {"ready": True}
 
 
+@app.get("/api/work/session")
+def current_member(request: Request):
+    if workspace.COOKIE not in request.cookies:
+        return None
+    try:
+        return workspace.profile(workspace.session(request))
+    except HTTPException as exc:
+        if exc.status_code == 401:
+            return None
+        raise
+
+
+@app.get("/", include_in_schema=False)
 @app.get("/account", include_in_schema=False)
 @app.get("/admin", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
@@ -97,4 +132,12 @@ def dashboard():
     return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})
 
 
-app.mount("/", StaticFiles(directory=DIST, html=True, check_dir=False), name="ui")
+@app.get("/favicon.svg", include_in_schema=False)
+def favicon():
+    return FileResponse(DIST / "favicon.svg")
+
+
+for folder in ("assets", "images", "licenses"):
+    app.mount(
+        "/" + folder, StaticFiles(directory=DIST / folder, check_dir=False), name=folder
+    )

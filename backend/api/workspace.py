@@ -28,6 +28,20 @@ CREATE TABLE IF NOT EXISTS vt_users (
  enabled boolean not null default true, verified boolean not null default false,
  alerts boolean not null default false, challenge text, deadline timestamptz,
  last_alert timestamptz, created timestamptz default now());
+CREATE TABLE IF NOT EXISTS vt_credit_requests (
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, uid bigint NOT NULL REFERENCES vt_users(id) ON DELETE CASCADE,
+ amount integer NOT NULL CHECK(amount BETWEEN 1 AND 60), created timestamptz NOT NULL,
+ state text NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','approved','declined')),
+ decided timestamptz, actor bigint REFERENCES vt_users(id));
+CREATE UNIQUE INDEX IF NOT EXISTS vt_one_pending ON vt_credit_requests(uid) WHERE state='pending';
+CREATE INDEX IF NOT EXISTS vt_credit_owner ON vt_credit_requests(uid,id DESC);
+CREATE TABLE IF NOT EXISTS vt_trial_calls (
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, uid bigint NOT NULL REFERENCES vt_users(id) ON DELETE CASCADE,
+ started timestamptz NOT NULL, finished timestamptz,
+ bucket text NOT NULL CHECK(bucket IN ('daily','extra','active')),
+ state text NOT NULL DEFAULT 'pending' CHECK(state IN ('pending','ok','failed')));
+CREATE INDEX IF NOT EXISTS vt_calls_owner ON vt_trial_calls(uid,started);
+CREATE INDEX IF NOT EXISTS vt_calls_time ON vt_trial_calls(started);
 CREATE TABLE IF NOT EXISTS vt_sessions (
  token text PRIMARY KEY, uid bigint references vt_users(id) on delete cascade,
  created timestamptz default now(), expires timestamptz default now()+interval '12 hours',
@@ -103,6 +117,16 @@ def derive(password, salt):
 
 
 def mail_ready():
+    if os.getenv("VENTURO_MAIL_PROVIDER") == "gmail":
+        return all(
+            os.getenv(k)
+            for k in (
+                "GMAIL_CLIENT_ID",
+                "GMAIL_CLIENT_SECRET",
+                "GMAIL_REFRESH_TOKEN",
+                "VENTURO_MAIL_FROM",
+            )
+        )
     return bool(os.getenv("RESEND_API_KEY") and os.getenv("VENTURO_MAIL_FROM"))
 
 
@@ -141,6 +165,11 @@ def profile(u):
         **{k: u[k] for k in ("id", "email", "role", "verified", "alerts")},
         "mail": mail_ready(),
         "voice": bool(os.getenv("ASSEMBLYAI_API_KEY")),
+        "dictation": bool(
+            os.getenv("ASSEMBLYAI_API_KEY")
+            and os.getenv("VENTURO_DICTATION") == "1"
+            and u["role"] in ("operator", "admin")
+        ),
         "nim": bool(nim_key()),
     }
 

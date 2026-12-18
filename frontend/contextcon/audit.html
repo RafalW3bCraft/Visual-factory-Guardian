@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Venturo Tech | Shift decision audit</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f8f5;
+      color: #0d211c;
+      font:
+        16px/1.48 system-ui,
+        sans-serif;
+      border-top: 7px solid #aaff36;
+    }
+    main {
+      margin: auto;
+      max-width: 1160px;
+      padding: 20px 4vw 45px;
+    }
+    header,
+    nav,
+    .row,
+    .foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header {
+      padding: 0 0 18px;
+      border-bottom: 1px solid #c3d2c7;
+    }
+    header b {
+      font-size: 20px;
+      letter-spacing: -0.6px;
+    }
+    header b:before {
+      content: "+";
+      background: #aaff36;
+      border-radius: 5px;
+      padding: 0 7px;
+      margin-right: 8px;
+    }
+    small,
+    footer,
+    .muted {
+      color: #42574d;
+    }
+    h1 {
+      font-size: clamp(30px, 4.5vw, 54px);
+      line-height: 1.02;
+      margin: 32px 0 14px;
+      letter-spacing: -0.045em;
+    }
+    p {
+      max-width: 78ch;
+      margin: 10px 0;
+    }
+    h2 {
+      font-size: 25px;
+      letter-spacing: -0.6px;
+      line-height: 1.2;
+      margin: 12px 0;
+    }
+    h3 {
+      font-size: 16px;
+      margin: 18px 0 6px;
+    }
+    .stats {
+      margin: 24px 0 32px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #10251f;
+      color: white;
+      padding: 20px 24px;
+      gap: 12px;
+    }
+    .stats strong {
+      font-size: 33px;
+      color: #b7ff55;
+      display: block;
+      line-height: 1.3;
+    }
+    .stats span {
+      font-size: 14px;
+    }
+    .panel {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .box {
+      background: white;
+      border: 1px solid #d4dfd7;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid #b5c6bd;
+      border-radius: 8px;
+      background: #fff;
+      color: inherit;
+      padding: 7px 12px;
+    }
+    button[aria-pressed="true"] {
+      background: #aaff36;
+      border-color: #20352d;
+    }
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #2c4bc6;
+      outline-offset: -3px;
+    }
+    button:hover {
+      background: #eef8e1;
+    }
+    nav {
+      padding-bottom: 15px;
+    }
+    nav div {
+      display: flex;
+      gap: 6px;
+    }
+    nav span {
+      font-size: 13px;
+      color: #43584c;
+    }
+    .entry {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.45fr;
+      align-items: center;
+      text-align: left;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 0;
+      border-bottom: 1px solid #dee6df;
+      width: 100%;
+      font-size: 15px;
+      gap: 6px;
+    }
+    .entry:first-child {
+      background: #e4ebe5;
+      color: #314a40;
+      font-weight: bold;
+    }
+    .entry[aria-current="true"] {
+      background: #e8ffca;
+      box-shadow: inset 5px 0 #428000;
+    }
+    .entry b {
+      font-variant-numeric: tabular-nums;
+    }
+    .entry span:last-child {
+      text-align: right;
+    }
+    .entry em {
+      font-style: normal;
+      color: #884415;
+    }
+    #story {
+      padding: 22px 24px;
+    }
+    #story small {
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    #story p {
+      font-size: 15px;
+    }
+    #story summary {
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+      padding: 12px 0;
+    }
+    #story details {
+      border-top: 1px solid #c8d4ce;
+      margin-top: 15px;
+    }
+    .metric {
+      font-variant-numeric: tabular-nums;
+      color: #375243;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      gap: 6px;
+      padding: 3px 0;
+    }
+    .scope {
+      margin-top: 30px;
+      border-block: 1px solid #becdc4;
+      padding: 16px 0 22px;
+    }
+    .scope p {
+      max-width: none;
+      font-size: 15px;
+    }
+    .foot {
+      font-size: 14px;
+      margin-top: 22px;
+    }
+    a {
+      color: #185434;
+    }
+    #reason {
+      border-left: 4px solid #85d61f;
+      padding-left: 12px;
+    }
+    @media (max-width: 810px) {
+      .panel {
+        grid-template-columns: 1fr;
+      }
+      .stats {
+        grid-template-columns: 1fr 1fr;
+        padding: 16px;
+      }
+      .entry {
+        font-size: 14px;
+      }
+      .box:first-child {
+        max-height: 280px;
+        overflow: auto;
+      }
+      #story {
+        padding: 17px;
+      }
+      .panel {
+        gap: 12px;
+      }
+    }
+    @media print {
+      nav {
+        display: none;
+      }
+      .panel {
+        grid-template-columns: 1fr 1fr;
+      }
+      .entry {
+        font-size: 12px;
+        padding: 8px;
+      }
+      .stats {
+        background: white;
+        color: #111;
+        border: 1px solid;
+      }
+      .stats strong {
+        color: #111;
+      }
+      .scope {
+        break-inside: avoid;
+      }
+      body {
+        background: white;
+      }
+      main {
+        padding: 0;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>Venturo Tech</b
+      ><small>ContextCon 07 &nbsp; / &nbsp; 18 December 2026 · UTC</small>
+    </header>
+    <h1>Why did the second shift flag it?</h1>
+    <p>
+      Shift A marked the bottle movement as expected. On the next playback, the
+      change still exceeded the operator’s 5% threshold. The earlier label gave
+      Shift B context while the new decision stayed open.
+    </p>
+    <div class="stats">
+      <span><strong>20</strong>Local captures</span
+      ><span><strong>10</strong>Matched conversations</span
+      ><span><strong>5</strong>Human inspection routes</span
+      ><span><strong>1</strong>Approved label</span>
+    </div>
+    <nav>
+      <div>
+        <button type="button" data-s="all" aria-pressed="true">All</button
+        ><button type="button" data-s="A" aria-pressed="false">Shift A</button
+        ><button type="button" data-s="B" aria-pressed="false">Shift B</button>
+      </div>
+      <span>Select a row to inspect the evidence.</span>
+    </nav>
+    <div class="panel">
+      <section class="box" id="list" aria-label="Confirmed decisions"></section>
+      <article class="box" aria-live="polite" id="story"></article>
+    </div>
+    <section class="scope">
+      <h2>What the audit counted</h2>
+      <p>
+        Two browser playbacks of one licensed clip produced ten captures each.
+        The reports matched five distinct Meko conversations per shift by
+        decision and conversation ID. Three unconfirmed attempts and ten
+        captures without a confirmed review were excluded. Shift A’s approval is
+        part of the original decision. Meko also extracts session memories
+        automatically.
+      </p>
+      <p>
+        The median time for a confirmed decision was <b>10.844 seconds</b>,
+        counting the approval where applicable. NVIDIA reported
+        <b>2,105 tokens</b> across confirmed reviews. This excludes failed
+        attempts and any unreported usage. Request durations come from Venturo’s
+        tool log. Meko’s portal supplied the independent conversation check.
+      </p>
+      <p>
+        <b>Limits.</b> Both shifts replayed the same recording. These results do
+        not measure physical camera reliability or defect accuracy. A signal
+        label may appear for other scene changes in the datapack. The report
+        omits private identifiers and historical model prose. From revision
+        68c121e, NVIDIA can select a suggested check while the server supplies
+        measurements and lookup status.
+      </p>
+    </section>
+    <footer class="foot">
+      <span>Source clip by Work With Sounds / La Fonderie · CC BY 3.0</span
+      ><a
+        href="https://commons.wikimedia.org/wiki/File:Capping_machine_in_action.webm"
+        >Clip and license</a
+      ><a
+        href="https://github.com/RafalW3bCraft/venturo-tech/blob/958638e8f7c9eb39a7f17795d374fb44adcb85cb/docs/contextcon/VERIFICATION.md"
+        >Verification log</a
+      >
+    </footer>
+  </main>
+  <script src="audit.js"></script>
+</html>

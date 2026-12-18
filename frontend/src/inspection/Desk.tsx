@@ -1,13 +1,13 @@
+import "./assistant.css";
+import type { Rule } from "./agent";
+import Nav from "./Nav";
 import FieldCheck from "./FieldCheck";
 import { useEffect, useRef, useState } from "react";
 import {
-  Aperture,
-  ArrowLeft,
   Camera,
   Cctv,
   Clapperboard,
   Download,
-  Play,
   ScanLine,
   Square,
   Upload,
@@ -23,10 +23,6 @@ import {
   type Stats,
   type Zone,
 } from "./signals";
-import "@fontsource/dm-sans/latin-400.css";
-import "@fontsource/dm-sans/latin-500.css";
-import "@fontsource/barlow-condensed/latin-600.css";
-import "./desk.css";
 import Monitor from "./Monitor";
 import Presets from "./Presets";
 import { Run, counted } from "./session";
@@ -65,7 +61,6 @@ const choices = [
   ["gateway", "Network CCTV", Cctv],
 ] as const;
 const names = {
-  sample: "Capping line · Belgium",
   file: "Local recording",
   camera: "Device camera",
   gateway: "Network CCTV",
@@ -176,6 +171,7 @@ function report(rows: Trace[]) {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 export default function Desk() {
+  const picker = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLVideoElement>(null),
     dispose = useRef<() => void>(() => {}),
     sequence = useRef(0);
@@ -198,6 +194,7 @@ export default function Desk() {
     [agent, setAgent] = useState("shift-a"),
     [verdict, setVerdict] = useState("");
   const [member, setMember] = useState<Member | null>(null);
+  const draft = useRef<Rule | null>(null);
   const run = useRef<Run | null>(null);
   const limitRef = useRef(limit);
   useEffect(() => {
@@ -246,6 +243,7 @@ export default function Desk() {
     }
     setPlaying(false);
     setStatus("Idle");
+    run.current?.watch.set();
     setKind(null);
     reset();
     setProblem("");
@@ -257,21 +255,40 @@ export default function Desk() {
       .catch(() => {});
   useEffect(() => {
     document.title = "Inspection desk · Venturo Tech";
+    if (location.hash === "#assistant")
+      requestAnimationFrame(() =>
+        document
+          .getElementById("assistant")
+          ?.scrollIntoView({ block: "nearest" }),
+      );
     refresh();
     identity()
       .then(setMember)
-      .catch(() => setMember(null));
+      .catch(() =>
+        setProblem(
+          "Workspace unavailable. Local inspection remains available.",
+        ),
+      );
     fetch("/api/v1/providers")
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw Error();
+        return r.json();
+      })
       .then((data) => {
         setProviders(data);
         setWorkspaceMode(Boolean(data.workspace));
       })
-      .catch(() => {});
+      .catch(() =>
+        setProblem(
+          "Provider status unavailable. You can still inspect locally.",
+        ),
+      );
     const leave = () => {
       stop();
       setAccess("");
       setUrl("");
+      setRows([]);
+      run.current = null;
     };
     navigator.mediaDevices?.addEventListener?.("devicechange", refresh);
     window.addEventListener("pagehide", leave);
@@ -284,7 +301,7 @@ export default function Desk() {
   }, []);
   async function start(source: Kind, file?: File) {
     stop();
-    if (source === "sample") setTab("file");
+
     const id = sequence.current,
       v = video.current!;
     const fail = (message: string) => {
@@ -354,7 +371,7 @@ export default function Desk() {
         const local = URL.createObjectURL(file);
         dispose.current = () => URL.revokeObjectURL(local);
         v.src = local;
-      } else v.src = "/capping.webm";
+      } else return fail("Select a video source.");
       await v.play();
     } catch (e) {
       fail(
@@ -423,7 +440,7 @@ export default function Desk() {
   }, [playing, zone, kind]);
   // A stalled live stream must never produce new decisions from an old frame.
   useEffect(() => {
-    if (kind !== "camera" && kind !== "gateway") return;
+    if (status === "Ended" || (kind !== "camera" && kind !== "gateway")) return;
     const generation = sequence.current;
     const timer = window.setTimeout(
       () => {
@@ -486,6 +503,7 @@ export default function Desk() {
     select(row.id);
     setVerdict("");
     setAlert("");
+    return true;
   }
   async function review(save: boolean) {
     if (!active || busy || (!authorized && !access)) return;
@@ -558,615 +576,663 @@ export default function Desk() {
     }
   }
   return (
-    <div className="desk">
-      <header>
-        <a href="/">
-          <Aperture size={30} />{" "}
-          <span>
-            VENTURO
-            <br />
-            <b>TECH</b>
-          </span>
-        </a>
-        <a href="/account">Workspace</a>
-        <a href="/dashboard">
-          <ArrowLeft size={15} /> Simulation
-        </a>
-      </header>
+    <div className="desk workbench">
+      <Nav member={member} />
       <main>
         <div className="dg-title">
           <div>
-            <small>OPERATIONS / 01</small>
             <h1>Inspection desk</h1>
           </div>
           <span>
             <ShieldCheck size={17} /> Local by default · opt-in AI
           </span>
         </div>
-        <div className="dg-grid">
-          <section>
-            <div className="dg-screen">
-              <video
-                ref={video}
-                muted
-                playsInline
-                crossOrigin="anonymous"
-                controls={!!kind}
-                onPlaying={() => {
-                  setPlaying(true);
-                  setStatus("Playing");
-                }}
-                onSeeking={reset}
-                onWaiting={() => {
-                  setPlaying(false);
-                  setStatus("Buffering");
-                  reset();
-                }}
-                onPause={() => {
-                  run.current?.interrupt();
-                  setPlaying(false);
-                  if (kind) setStatus("Paused");
-                }}
-                onEnded={() => {
-                  setPlaying(false);
-                  setStatus("Ended");
-                  setAuto(false);
-                  remaining.current = 0;
-                }}
-                onSeeked={({ currentTarget: v }) => {
-                  reset();
-                  if (kind && v.paused && !v.ended) {
-                    setPlaying(false);
-                    setStatus("Paused at " + v.currentTime.toFixed(1) + "s");
-                  }
-                }}
-                onError={() => {
-                  if (video.current?.getAttribute("src")) {
-                    stop();
-                    setProblem(
-                      "Video unavailable. Check the format, HTTPS and gateway permissions.",
-                    );
-                  }
-                }}
-              />
-              {!kind && (
-                <div className="dg-cover">
-                  <small>REFERENCE FOOTAGE / 00:21</small>
-                  <h2>Capping line</h2>
-                  <button
-                    className="dg-primary"
-                    onClick={() => start("sample")}
-                  >
-                    <Play size={16} fill="currentColor" /> Play factory sample
-                  </button>
-                </div>
-              )}
-              {kind && zone === "centre" && <div className="dg-zone" />}
-            </div>
-            <div className="dg-strip">
-              <span>
-                <i className={playing ? "dg-on" : ""} />
-                {kind ? names[kind] : "Preview"} · {status}
-              </span>
-              {kind ? (
-                <button onClick={stop}>
-                  <Square size={13} />
-                  Disconnect
-                </button>
-              ) : (
-                <a
-                  href="https://commons.wikimedia.org/wiki/File:Capping_machine_in_action.webm"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Footage credits ↗
-                </a>
-              )}
-            </div>
-            <div className="dg-readings">
-              {[
-                ["Frame change", stats.change],
-                ["Brightness", stats.light],
-                ["Edge detail", stats.detail],
-              ].map(([k, v]) => (
-                <div key={k}>
-                  <small>{k}</small>
-                  <strong>{stats.samples ? v + "%" : "—"}</strong>
-                </div>
-              ))}
-            </div>
-            <div className="dg-chart">
-              <div style={{ bottom: limit + "%" }} />
-              {history.map((v, i) => (
-                <i key={i} style={{ height: Math.max(2, v) + "%" }} />
-              ))}
-            </div>
-            <div className="dg-strip">
-              <span>
-                <Activity size={15} />
-                <b data-testid="signal">{reason}</b>
-              </span>
-              <span data-testid="count">
-                {counted(stats.samples, "sample")}
-              </span>
-            </div>
-            {run.current && run.current.total > 0 && (
-              <div className="vt-run">
-                <div>
-                  <small>MONITORING SUMMARY</small>
-                  <p>
-                    {run.current.flags} of{" "}
-                    {counted(run.current.total, "comparison")} flagged ·{" "}
-                    {counted(run.current.windows, "review interval")}
-                  </p>
-                </div>
-                <button
-                  onClick={() =>
-                    download(run.current!.text(), "venturo-monitoring.txt")
-                  }
-                >
-                  <Download size={16} /> Download summary
-                </button>
-                <small>
-                  Includes sampled playback since opening this source. Export
-                  before opening another.
-                </small>
-              </div>
-            )}
-            <Monitor
-              sustained={run.current?.sustained ?? false}
-              key={sequence.current}
-              me={member}
-              stats={stats}
-              history={history}
-              kind={kind}
-              zone={zone}
-              threshold={limit}
-              setLimit={setLimit}
-              playing={playing}
-              agent={agent}
-              video={video}
-              stop={stop}
-              choose={(mode) => {
-                setProblem("");
-                setTab(mode);
-                setUrl("");
-                document
-                  .getElementById("source-controls")
-                  ?.scrollIntoView({ block: "start" });
-              }}
-            />
-            {run.current && run.current.total > 0 && (
-              <FieldCheck key={run.current.started} run={run.current} />
-            )}
-          </section>
-          <aside id="source-controls">
-            <small>01 / CONNECT</small>
-            <h2>Video source</h2>
-            <div className="dg-tabs">
-              {choices.map(([id, label, Icon]) => (
-                <button
-                  key={id}
-                  aria-pressed={tab === id}
-                  onClick={() => {
-                    stop();
-                    setTab(id);
-                    setUrl("");
-                  }}
-                >
-                  <Icon size={20} />
-                  {label}
-                </button>
-              ))}
-            </div>
-            {tab === "file" ? (
-              <>
-                <label className="dg-upload">
-                  <Upload size={18} />
-                  Choose video
-                  <input
-                    type="file"
-                    aria-label="Choose video"
-                    accept="video/mp4,video/webm,video/quicktime"
-                    onChange={(e) => {
-                      const f = e.target.files?.[0];
-                      if (f) start("file", f);
-                      e.target.value = "";
-                    }}
-                  />
-                </label>
-                <p>
-                  Open a local MP4, WebM or supported MOV. No audio capture.
-                  Frame sharing is optional.
-                </p>
-              </>
-            ) : tab === "camera" ? (
-              <>
-                <label>
-                  Camera
-                  <select
-                    value={device}
-                    onChange={(e) => {
-                      stop();
-                      setDevice(e.target.value);
-                    }}
-                  >
-                    <option value="">Default camera</option>
-                    {cameras
-                      .filter((d) => d.deviceId)
-                      .map((d, i) => (
-                        <option key={d.deviceId} value={d.deviceId}>
-                          {d.label || "Camera " + (i + 1)}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                <button onClick={() => start("camera")}>Connect camera</button>
-                <p>
-                  Allow camera access, then choose any USB or virtual camera in
-                  the list.
-                </p>
-              </>
-            ) : (
-              <>
-                <label>
-                  HTTPS feed
-                  <input
-                    type="url"
-                    autoComplete="off"
-                    placeholder="https://gateway/live.m3u8"
-                    value={url}
-                    onChange={(e) => {
-                      if (kind) stop();
-                      setProblem("");
-                      setUrl(e.target.value);
-                    }}
-                  />
-                </label>
-                <button onClick={() => start("gateway")}>Connect CCTV</button>
-                <p>
-                  Use HLS (.m3u8) or a browser-playable HTTPS feed with CORS.
-                  For RTSP, connect a local HLS gateway or select a virtual
-                  camera. Keep credentials on the gateway.
-                </p>
-              </>
-            )}
-            {problem && <p role="alert">{problem}</p>}
-            <hr />
-            <small>02 / CALIBRATE</small>
-            <label>
-              Inspection area
-              <select
-                value={zone}
-                onChange={(e) => {
-                  reset();
-                  setZone(e.target.value as Zone);
-                }}
-              >
-                <option value="full">Full frame</option>
-                <option value="centre">Centre 50%</option>
-              </select>
-            </label>
-            <label>
-              Change threshold · {limit}%
-              <input
-                type="range"
-                min="1"
-                max="100"
-                value={limit}
-                onChange={(e) => setLimit(+e.target.value)}
-              />
-            </label>
-            <label>
-              Reviewer
-              <select value={agent} onChange={(e) => setAgent(e.target.value)}>
-                <option value="shift-a">Shift A</option>
-                <option value="shift-b">Shift B</option>
-              </select>
-            </label>
-            <button
-              className="dg-primary"
-              disabled={
-                !kind ||
-                stats.samples < 2 ||
-                busy ||
-                auto ||
-                rows.length >= 100 ||
-                status === "Buffering"
-              }
-              onClick={capture}
-            >
-              <ScanLine size={18} /> Capture decision
-            </button>
-            <button
-              className="dg-run"
-              disabled={!auto && (!playing || busy || rows.length >= 100)}
-              onClick={toggleRun}
-            >
-              {auto ? "Stop timed capture" : "Capture every 2 seconds"}
-            </button>
-            <p>
-              {auto
-                ? remaining.current + " captures remaining. "
-                : "Up to 10 local decisions per run. "}
-              Timed capture stores readings locally.
-            </p>
-            <p>
-              Flags visual changes and image quality. A technician must verify
-              defects and equipment condition.
-            </p>
-            {member && (
-              <Presets
-                key={member.id}
-                uid={member.id}
-                running={!!kind}
-                current={{ source: tab, zone, threshold: limit }}
-                apply={(p) => {
-                  if (kind) return;
-                  setProblem("");
-                  setTab(p.source);
-                  setUrl("");
-                  setDevice("");
-                  setLimit(p.threshold);
-                  setZone(p.zone);
-                  document
-                    .getElementById("source-controls")
-                    ?.scrollIntoView({ block: "start" });
-                }}
-              />
-            )}
-          </aside>
+        <div className="mobile-jump">
+          <a href="#preview">Video</a>
+          <a href="#assistant">Assistant</a>
+          <a href="#source-controls">Setup</a>
+          <a href="#decisions">Log</a>
         </div>
-        <section className="dg-audit">
-          <div className="dg-strip">
-            <h2>Decision log ({rows.length})</h2>
-            <button disabled={!active} onClick={() => report(rows)}>
-              <Download size={16} /> Export report
-            </button>
-          </div>
-          <p>
-            Up to 100 entries in this tab. Export before leaving. A 96 × 54 grid
-            samples the image four times per second. A change counts pixels
-            whose brightness shifts by at least 24 of 255 levels.
-          </p>
-          {rows.length === 100 && (
-            <p role="status">
-              Log full. Export this report before reloading the page to begin a
-              new shift.
-            </p>
-          )}
-          {active && (
-            <>
-              <div className="dg-summary">
-                <div>
-                  <small>NEEDS ATTENTION</small>
-                  <strong>
-                    {
-                      rows.filter(
-                        (r) =>
-                          route(r) !== "Log for routine review" &&
-                          !r.local &&
-                          !r.verdict,
-                      ).length
+        <div className="station">
+          <div className="dg-grid">
+            <section id="preview">
+              <div className="dg-screen">
+                <video
+                  ref={video}
+                  muted
+                  playsInline
+                  crossOrigin="anonymous"
+                  controls={!!kind}
+                  onPlaying={() => {
+                    setPlaying(true);
+                    setStatus("Playing");
+                  }}
+                  onSeeking={reset}
+                  onWaiting={() => {
+                    setPlaying(false);
+                    setStatus("Buffering");
+                    reset();
+                  }}
+                  onPause={() => {
+                    run.current?.interrupt();
+                    setPlaying(false);
+                    if (kind) setStatus("Paused");
+                  }}
+                  onEnded={() => {
+                    setPlaying(false);
+                    setStatus("Ended");
+                    setAuto(false);
+                    remaining.current = 0;
+                  }}
+                  onSeeked={({ currentTarget: v }) => {
+                    reset();
+                    if (kind && v.paused && !v.ended) {
+                      setPlaying(false);
+                      setStatus("Paused at " + v.currentTime.toFixed(1) + "s");
                     }
-                  </strong>
-                </div>
-                <div>
-                  <small>REVIEWED</small>
-                  <strong>
-                    {rows.filter((r) => r.verdict || r.local).length}
-                  </strong>
-                </div>
-                <div>
-                  <small>MEKO TRACES</small>
-                  <strong>
-                    {rows.filter((r) => r.provider?.context).length}
-                  </strong>
-                </div>
-              </div>
-              <div className="dg-log">
-                {rows.map((r) => (
-                  <details key={r.id}>
-                    <summary>
-                      {r.agent} · {r.time}s · {r.signal} · {r.change}% change{" "}
-                      {r.verdict || r.local ? " · Reviewed" : ""}
-                    </summary>
-                    <p>
-                      {r.at} · {names[r.source]} · {r.zone} · {r.samples}{" "}
-                      samples · Light {r.light}% · Detail {r.detail}% ·
-                      Threshold {r.threshold}%
-                    </p>
-                    <p>
-                      {explain(r)} {route(r)}.{" "}
-                      {r.verdict || r.local || "Awaiting operator decision."}
-                    </p>
-                    {r.provider?.context && (
-                      <p>Meko conversation {r.provider.context.conversation}</p>
-                    )}
+                  }}
+                  onError={() => {
+                    if (video.current?.getAttribute("src")) {
+                      stop();
+                      setProblem(
+                        "Video unavailable. Check the format, HTTPS and gateway permissions.",
+                      );
+                    }
+                  }}
+                />
+                {!kind && (
+                  <div className="dg-cover">
+                    <small>NO SOURCE CONNECTED</small>
+                    <h2>
+                      {tab === "file"
+                        ? "Inspect a recording"
+                        : tab === "camera"
+                          ? "Set up a camera"
+                          : "Set up network CCTV"}
+                    </h2>
                     <button
-                      disabled={busy || auto || active.id === r.id}
+                      className="dg-primary"
                       onClick={() => {
-                        select(r.id);
-                        setVerdict("");
-                        setAlert("");
+                        if (tab === "file") picker.current?.click();
+                        else
+                          document
+                            .querySelector<HTMLElement>(
+                              "#source-controls select, #source-controls input[type=url]",
+                            )
+                            ?.focus();
                       }}
                     >
-                      {active.id === r.id ? "Selected" : "Select for review"}
+                      <ScanLine size={18} />
+                      {tab === "file"
+                        ? "Browse files"
+                        : "Go to source settings"}
                     </button>
-                    {r.session === sequence.current &&
-                      (kind === "file" || kind === "sample") && (
+                  </div>
+                )}
+                {kind && zone === "centre" && <div className="dg-zone" />}
+              </div>
+              <div className="dg-strip">
+                <span>
+                  <i className={playing ? "dg-on" : ""} />
+                  {kind ? names[kind] : "Preview"} · {status}
+                </span>
+                {kind ? (
+                  <button onClick={stop}>
+                    <Square size={13} />
+                    Disconnect
+                  </button>
+                ) : (
+                  <a href="#source-controls">Source settings</a>
+                )}
+              </div>
+              <div className="dg-readings">
+                {[
+                  ["Frame change", stats.change],
+                  ["Brightness", stats.light],
+                  ["Edge detail", stats.detail],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <small>{k}</small>
+                    <strong>{stats.samples ? v + "%" : "—"}</strong>
+                  </div>
+                ))}
+              </div>
+              <div className="dg-chart">
+                <div style={{ bottom: limit + "%" }} />
+                {history.map((v, i) => (
+                  <i key={i} style={{ height: Math.max(2, v) + "%" }} />
+                ))}
+              </div>
+              <div className="dg-strip">
+                <span>
+                  <Activity size={15} />
+                  <b data-testid="signal">{reason}</b>
+                </span>
+                <span data-testid="count">
+                  {counted(stats.samples, "sample")}
+                </span>
+              </div>
+              {run.current && run.current.total > 0 && (
+                <div className="vt-run">
+                  <div>
+                    <small>MONITORING SUMMARY</small>
+                    <p>
+                      {run.current.flags} of{" "}
+                      {counted(run.current.total, "comparison")} flagged ·{" "}
+                      {counted(run.current.windows, "review interval")}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() =>
+                      download(run.current!.text(), "venturo-monitoring.txt")
+                    }
+                  >
+                    <Download size={16} /> Download summary
+                  </button>
+                  <small>
+                    Includes sampled playback since opening this source. Export
+                    before opening another.
+                  </small>
+                </div>
+              )}
+              {run.current && run.current.total > 0 && (
+                <FieldCheck key={run.current.started} run={run.current} />
+              )}
+            </section>
+            <aside id="source-controls">
+              <small>01 / CONNECT</small>
+              <h2>Video source</h2>
+              <div className="dg-tabs">
+                {choices.map(([id, label, Icon]) => (
+                  <button
+                    key={id}
+                    aria-pressed={tab === id}
+                    onClick={() => {
+                      stop();
+                      setTab(id);
+                      setUrl("");
+                    }}
+                  >
+                    <Icon size={20} />
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {tab === "file" ? (
+                <>
+                  <label className="dg-upload">
+                    <Upload size={18} />
+                    Choose video
+                    <input
+                      ref={picker}
+                      type="file"
+                      aria-label="Choose video"
+                      accept="video/mp4,video/webm,video/quicktime"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) start("file", f);
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  <p>
+                    Open a local MP4, WebM or supported MOV. No audio capture.
+                    Frame sharing is optional.
+                  </p>
+                </>
+              ) : tab === "camera" ? (
+                <>
+                  <label>
+                    Camera
+                    <select
+                      value={device}
+                      onChange={(e) => {
+                        stop();
+                        setDevice(e.target.value);
+                      }}
+                    >
+                      <option value="">Default camera</option>
+                      {cameras
+                        .filter((d) => d.deviceId)
+                        .map((d, i) => (
+                          <option key={d.deviceId} value={d.deviceId}>
+                            {d.label || "Camera " + (i + 1)}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <button onClick={() => start("camera")}>
+                    Connect camera
+                  </button>
+                  <p>
+                    Allow camera access, then choose any USB or virtual camera
+                    in the list.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <label>
+                    HTTPS feed
+                    <input
+                      type="url"
+                      autoComplete="off"
+                      placeholder="https://gateway/live.m3u8"
+                      value={url}
+                      onChange={(e) => {
+                        if (kind) stop();
+                        setProblem("");
+                        setUrl(e.target.value);
+                      }}
+                    />
+                  </label>
+                  <button onClick={() => start("gateway")}>Connect CCTV</button>
+                  <p>
+                    Use HLS (.m3u8) or a browser-playable HTTPS feed with CORS.
+                    For RTSP, connect a local HLS gateway or select a virtual
+                    camera. Keep credentials on the gateway.
+                  </p>
+                </>
+              )}
+              {problem && <p role="alert">{problem}</p>}
+              <hr />
+              <small>02 / CALIBRATE</small>
+              <label>
+                Inspection area
+                <select
+                  value={zone}
+                  onChange={(e) => {
+                    reset();
+                    setZone(e.target.value as Zone);
+                  }}
+                >
+                  <option value="full">Full frame</option>
+                  <option value="centre">Centre 50%</option>
+                </select>
+              </label>
+              <label>
+                Change threshold · {limit}%
+                <input
+                  type="range"
+                  min="1"
+                  max="100"
+                  value={limit}
+                  onChange={(e) => setLimit(+e.target.value)}
+                />
+              </label>
+              <label>
+                Reviewer
+                <select
+                  value={agent}
+                  onChange={(e) => setAgent(e.target.value)}
+                >
+                  <option value="shift-a">Shift A</option>
+                  <option value="shift-b">Shift B</option>
+                </select>
+              </label>
+              <button
+                className="dg-primary"
+                disabled={
+                  !kind ||
+                  stats.samples < 2 ||
+                  busy ||
+                  auto ||
+                  rows.length >= 100 ||
+                  status === "Buffering"
+                }
+                onClick={capture}
+              >
+                <ScanLine size={18} /> Capture decision
+              </button>
+              <button
+                className="dg-run"
+                disabled={!auto && (!playing || busy || rows.length >= 100)}
+                onClick={toggleRun}
+              >
+                {auto ? "Stop timed capture" : "Capture every 2 seconds"}
+              </button>
+              <p>
+                {auto
+                  ? remaining.current + " captures remaining. "
+                  : "Up to 10 local decisions per run. "}
+                Timed capture stores readings locally.
+              </p>
+              <p>
+                Flags visual changes and image quality. A technician must verify
+                defects and equipment condition.
+              </p>
+              {member && (
+                <Presets
+                  key={member.id}
+                  uid={member.id}
+                  running={!!kind}
+                  current={{ source: tab, zone, threshold: limit }}
+                  apply={(p) => {
+                    if (kind) return;
+                    setProblem("");
+                    setTab(p.source);
+                    setUrl("");
+                    setDevice("");
+                    setLimit(p.threshold);
+                    setZone(p.zone);
+                    document
+                      .getElementById("source-controls")
+                      ?.scrollIntoView({ block: "start" });
+                  }}
+                />
+              )}
+            </aside>
+            <section className="dg-audit" id="decisions">
+              <div className="dg-strip">
+                <h2>Decision log ({rows.length})</h2>
+                <button disabled={!active} onClick={() => report(rows)}>
+                  <Download size={16} /> Export report
+                </button>
+              </div>
+              <p>
+                Up to 100 entries in this tab. Export before leaving. A 96 × 54
+                grid samples the image four times per second. A change counts
+                pixels whose brightness shifts by at least 24 of 255 levels.
+              </p>
+              {rows.length === 100 && (
+                <p role="status">
+                  Log full. Export this report before reloading the page to
+                  begin a new shift.
+                </p>
+              )}
+              {active && (
+                <>
+                  <div className="dg-summary">
+                    <div>
+                      <small>NEEDS ATTENTION</small>
+                      <strong>
+                        {
+                          rows.filter(
+                            (r) =>
+                              route(r) !== "Log for routine review" &&
+                              !r.local &&
+                              !r.verdict,
+                          ).length
+                        }
+                      </strong>
+                    </div>
+                    <div>
+                      <small>REVIEWED</small>
+                      <strong>
+                        {rows.filter((r) => r.verdict || r.local).length}
+                      </strong>
+                    </div>
+                    <div>
+                      <small>MEKO TRACES</small>
+                      <strong>
+                        {rows.filter((r) => r.provider?.context).length}
+                      </strong>
+                    </div>
+                  </div>
+                  <div className="dg-log">
+                    {rows.map((r) => (
+                      <details key={r.id}>
+                        <summary>
+                          {r.agent} · {r.time}s · {r.signal} · {r.change}%
+                          change {r.verdict || r.local ? " · Reviewed" : ""}
+                        </summary>
+                        <p>
+                          {r.at} · {names[r.source]} · {r.zone} · {r.samples}{" "}
+                          samples · Light {r.light}% · Detail {r.detail}% ·
+                          Threshold {r.threshold}%
+                        </p>
+                        <p>
+                          {explain(r)} {route(r)}.{" "}
+                          {r.verdict ||
+                            r.local ||
+                            "Awaiting operator decision."}
+                        </p>
+                        {r.provider?.context && (
+                          <p>
+                            Meko conversation {r.provider.context.conversation}
+                          </p>
+                        )}
                         <button
-                          disabled={auto || busy}
+                          disabled={busy || auto || active.id === r.id}
                           onClick={() => {
-                            const v = video.current!;
-                            v.pause();
-                            setZone(r.zone);
-                            v.currentTime = r.time;
                             select(r.id);
                             setVerdict("");
                             setAlert("");
-                            v.scrollIntoView({ block: "center" });
                           }}
                         >
-                          Replay frame
+                          {active.id === r.id
+                            ? "Selected"
+                            : "Select for review"}
                         </button>
-                      )}
-                  </details>
-                ))}
-              </div>
-              <section className="dg-explain">
-                <small>EXPLAIN THIS DECISION · {active.id.slice(0, 8)}</small>
-                <h2>{route(active)}</h2>
-                <p>
-                  <b>1. Image check</b> · {names[active.source]} at{" "}
-                  {active.time}s · {active.zone} view. {explain(active)}
-                </p>
-                <p>
-                  <b>2. Prior decisions</b> ·{" "}
-                  {active.provider?.context
-                    ? active.provider.context.matches
-                        .map((m) => m.split(" | ").at(-1))
-                        .join(", ") || "Meko found no matching labels."
-                    : "No confirmed lookup. The local rules determine the route."}
-                </p>
-                <p>
-                  <b>3. Operator</b> · {active.agent} ·{" "}
-                  {active.verdict
-                    ? active.verdict + " · Saved in Meko"
-                    : active.local
-                      ? active.local + " · This tab only"
-                      : "Awaiting review."}
-                </p>
-                {!active.verdict && (
-                  <>
-                    <label>
-                      Verified outcome
-                      <select
-                        value={verdict}
-                        onChange={(e) => setVerdict(e.target.value)}
-                        disabled={busy || auto}
-                      >
-                        <option value="">
-                          Choose after checking the footage
-                        </option>
-                        {[
-                          "inspection required",
-                          "camera issue",
-                          "expected activity",
-                        ].map((v) => (
-                          <option key={v}>{v}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <button
-                      disabled={!verdict || busy || auto}
-                      onClick={() =>
-                        setRows((old) =>
-                          old.map((r) =>
-                            r.id === active.id ? { ...r, local: verdict } : r,
-                          ),
-                        )
-                      }
-                    >
-                      Record locally
-                    </button>
-                  </>
-                )}
-              </section>
-            </>
-          )}
-          <div className="dg-strip">
-            <strong>Cloud review</strong>
-            <span>
-              Meko {providers.meko ? "configured" : "off"} · NVIDIA{" "}
-              {providers.nvidia ? "configured" : "off"}
-            </span>
-          </div>
-          {cloud && active ? (
-            <>
-              <p>
-                Review sends the selected measurements, decision ID and shift
-                label to the configured services. Meko can record this
-                interaction. Approval also saves the chosen label to memory.
-              </p>
-              {!authorized && (
-                <label>
-                  Operator key
-                  <input
-                    type="password"
-                    autoComplete="off"
-                    value={access}
-                    onChange={(e) => setAccess(e.target.value)}
-                  />
-                </label>
-              )}
-              <button
-                disabled={
-                  busy || auto || (!authorized && !access) || !!active.verdict
-                }
-                onClick={() => review(false)}
-              >
-                {busy ? "Processing…" : "Review selected decision"}
-              </button>
-              {active.provider && (
-                <div role="status">
-                  <p>
-                    {active.provider.context &&
-                      "Meko " +
-                        active.provider.context.conversation +
-                        " · " +
-                        (active.provider.context.matches.join(", ") ||
-                          "No matching labels returned")}
-                  </p>
-                  <p>{active.provider.summary?.text}</p>
-                  {active.attempts?.map((t, i) => (
-                    <p key={i}>
-                      {t.duration_ms} ms ·{" "}
-                      {t.context?.steps
-                        .map((x) => x.tool + " " + x.duration_ms + " ms")
-                        .join(" → ") || "No Meko confirmation"}{" "}
-                      {t.summary?.tokens != null &&
-                        " · " + t.summary.tokens + " NVIDIA tokens"}
+                        {r.session === sequence.current && kind === "file" && (
+                          <button
+                            disabled={auto || busy}
+                            onClick={() => {
+                              const v = video.current!;
+                              v.pause();
+                              setZone(r.zone);
+                              v.currentTime = r.time;
+                              select(r.id);
+                              setVerdict("");
+                              setAlert("");
+                              v.scrollIntoView({ block: "center" });
+                            }}
+                          >
+                            Replay frame
+                          </button>
+                        )}
+                      </details>
+                    ))}
+                  </div>
+                  <section className="dg-explain">
+                    <small>
+                      EXPLAIN THIS DECISION · {active.id.slice(0, 8)}
+                    </small>
+                    <h2>{route(active)}</h2>
+                    <p>
+                      <b>1. Image check</b> · {names[active.source]} at{" "}
+                      {active.time}s · {active.zone} view. {explain(active)}
                     </p>
-                  ))}
-                  <p>{active.provider.warnings.join(" ")}</p>
-                  <p>{active.verdict && "Saved · " + active.verdict}</p>
-                </div>
+                    <p>
+                      <b>2. Prior decisions</b> ·{" "}
+                      {active.provider?.context
+                        ? active.provider.context.matches
+                            .map((m) => m.split(" | ").at(-1))
+                            .join(", ") || "Meko found no matching labels."
+                        : "No confirmed lookup. The local rules determine the route."}
+                    </p>
+                    <p>
+                      <b>3. Operator</b> · {active.agent} ·{" "}
+                      {active.verdict
+                        ? active.verdict + " · Saved in Meko"
+                        : active.local
+                          ? active.local + " · This tab only"
+                          : "Awaiting review."}
+                    </p>
+                    {!active.verdict && (
+                      <>
+                        <label>
+                          Verified outcome
+                          <select
+                            value={verdict}
+                            onChange={(e) => setVerdict(e.target.value)}
+                            disabled={busy || auto}
+                          >
+                            <option value="">
+                              Choose after checking the footage
+                            </option>
+                            {[
+                              "inspection required",
+                              "camera issue",
+                              "expected activity",
+                            ].map((v) => (
+                              <option key={v}>{v}</option>
+                            ))}
+                          </select>
+                        </label>
+                        <button
+                          disabled={!verdict || busy || auto}
+                          onClick={() =>
+                            setRows((old) =>
+                              old.map((r) =>
+                                r.id === active.id
+                                  ? { ...r, local: verdict }
+                                  : r,
+                              ),
+                            )
+                          }
+                        >
+                          Record locally
+                        </button>
+                      </>
+                    )}
+                  </section>
+                </>
               )}
-              {providers.meko &&
-                active.provider?.context &&
-                !active.verdict && (
-                  <>
-                    <button
-                      disabled={
-                        busy || auto || (!authorized && !access) || !verdict
-                      }
-                      onClick={() => review(true)}
-                    >
-                      Approve and save to Meko
-                    </button>
-                  </>
-                )}
-              {alert && <p role="alert">{alert}</p>}
-            </>
-          ) : (
-            <p>
-              {cloud
-                ? "Capture a decision to request review."
-                : "Local screening is active. Cloud review requires operator access and a configured provider."}
-            </p>
-          )}
-        </section>
-        <footer>
-          “Capping machine in action” by Work With Sounds / La Fonderie ·{" "}
-          <a href="https://www.youtube.com/watch?v=Tlp_iqiAa7g">YouTube</a> via{" "}
-          <a href="https://commons.wikimedia.org/wiki/File:Capping_machine_in_action.webm">
-            Wikimedia
-          </a>{" "}
-          · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>{" "}
-          · resized, muted and re-encoded.
-        </footer>
+              <div className="dg-strip">
+                <strong>Cloud review</strong>
+                <span>
+                  Meko {providers.meko ? "configured" : "off"} · NVIDIA{" "}
+                  {providers.nvidia ? "configured" : "off"}
+                </span>
+              </div>
+              {cloud && active ? (
+                <>
+                  <p>
+                    Review sends the selected measurements, decision ID and
+                    shift label to the configured services. Meko can record this
+                    interaction. Approval also saves the chosen label to memory.
+                  </p>
+                  {!authorized && (
+                    <label>
+                      Operator key
+                      <input
+                        type="password"
+                        autoComplete="off"
+                        value={access}
+                        onChange={(e) => setAccess(e.target.value)}
+                      />
+                    </label>
+                  )}
+                  <button
+                    disabled={
+                      busy ||
+                      auto ||
+                      (!authorized && !access) ||
+                      !!active.verdict
+                    }
+                    onClick={() => review(false)}
+                  >
+                    {busy ? "Processing…" : "Review selected decision"}
+                  </button>
+                  {active.provider && (
+                    <div role="status">
+                      <p>
+                        {active.provider.context &&
+                          "Meko " +
+                            active.provider.context.conversation +
+                            " · " +
+                            (active.provider.context.matches.join(", ") ||
+                              "No matching labels returned")}
+                      </p>
+                      <p>{active.provider.summary?.text}</p>
+                      {active.attempts?.map((t, i) => (
+                        <p key={i}>
+                          {t.duration_ms} ms ·{" "}
+                          {t.context?.steps
+                            .map((x) => x.tool + " " + x.duration_ms + " ms")
+                            .join(" → ") || "No Meko confirmation"}{" "}
+                          {t.summary?.tokens != null &&
+                            " · " + t.summary.tokens + " NVIDIA tokens"}
+                        </p>
+                      ))}
+                      <p>{active.provider.warnings.join(" ")}</p>
+                      <p>{active.verdict && "Saved · " + active.verdict}</p>
+                    </div>
+                  )}
+                  {providers.meko &&
+                    active.provider?.context &&
+                    !active.verdict && (
+                      <>
+                        <button
+                          disabled={
+                            busy || auto || (!authorized && !access) || !verdict
+                          }
+                          onClick={() => review(true)}
+                        >
+                          Approve and save to Meko
+                        </button>
+                      </>
+                    )}
+                  {alert && <p role="alert">{alert}</p>}
+                </>
+              ) : (
+                <p>
+                  {cloud
+                    ? "Capture a decision to request review."
+                    : "Local screening is active. Full decision review requires operator access. Viewer credits cover the NVIDIA assistant."}
+                </p>
+              )}
+            </section>
+          </div>
+          <Monitor
+            run={run.current}
+            draft={draft}
+            status={status}
+            capture={() => !auto && !!capture()}
+            report={() => {
+              if (!rows.length) return false;
+              report(rows);
+              return true;
+            }}
+            sustained={run.current?.sustained ?? false}
+            key={sequence.current}
+            me={member}
+            stats={stats}
+            history={history}
+            kind={kind}
+            zone={zone}
+            threshold={limit}
+            setLimit={setLimit}
+            playing={playing}
+            agent={agent}
+            video={video}
+            stop={stop}
+            choose={(mode, address) => {
+              setProblem("");
+              setTab(mode);
+              setUrl(address ?? "");
+              requestAnimationFrame(() => {
+                const form = document.getElementById("source-controls");
+                form?.scrollIntoView({ block: "nearest" });
+                form
+                  ?.querySelector<HTMLElement>(
+                    "input[type=url], input[type=file], select",
+                  )
+                  ?.focus({ preventScroll: true });
+              });
+            }}
+          />
+        </div>
       </main>
+      <section className="va-print">
+        <h1>Venturo Tech · Inspection record</h1>
+        <p>
+          Supervised visual screening · {agent} · {zone} view · {limit}% change
+          limit
+        </p>
+        <p>
+          Current desk settings shown above. The summary records settings at
+          each event. Check the original video before drawing conclusions.
+        </p>
+        <pre>{run.current?.text() ?? "No sampled video."}</pre>
+        <h2>Decisions in this tab · all sources</h2>
+        {rows.map((r) => (
+          <p key={r.id}>
+            {r.at} · {r.source} · {r.time}s · {r.agent} · {r.zone} · {r.signal}{" "}
+            · {r.local || r.verdict || "Pending review"}
+          </p>
+        ))}
+      </section>
     </div>
   );
 }

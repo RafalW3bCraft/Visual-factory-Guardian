@@ -137,9 +137,9 @@ def test_turn_preserves_identity_and_filters_memory():
         calls.append((name, kw))
         if name == "conversation_create":
             return {"conversation": {"id": "test-cid"}}
-        if name == "context_search":
+        if name == "memory_search":
             return {
-                "items": [
+                "results": [
                     "unrelated private content",
                     "VFG1 | within threshold | inspection required",
                     "VFG1 | low light | camera issue",
@@ -204,7 +204,7 @@ def test_provider_payload_excludes_local_identifiers(monkeypatch):
         return httpx.Response(
             200,
             json={
-                "choices": [{"message": {"content": "Check the scene."}}],
+                "choices": [{"message": {"content": "LIGHTING"}}],
                 "usage": {"total_tokens": 34},
             },
         )
@@ -216,11 +216,13 @@ def test_provider_payload_excludes_local_identifiers(monkeypatch):
         lambda **kw: real(transport=httpx.MockTransport(handler), **kw),
     )
     result = asyncio.run(inspection.summarize(Case(**payload), "low light", []))
+    assert "shadows or glare" in result["text"]
     assert result["tokens"] == 34 and len(sent) == 1
     assert b"decision_id" not in sent[0] and b"verdict" not in sent[0]
 
 
-def test_mcp_transport_with_sdk(monkeypatch):
+@pytest.mark.parametrize("mismatch", [False, True])
+def test_mcp_transport_with_sdk(monkeypatch, mismatch):
     """Exercise the pinned SDK over local HTTP doubles without touching an account."""
     import asyncio
     import json
@@ -232,6 +234,8 @@ def test_mcp_transport_with_sdk(monkeypatch):
     pytest.importorskip("mcp")
     sent = []
     real = httpx.AsyncClient
+
+    recorded = {}
 
     def rpc(request):
         assert str(request.url) == inspection.MEKO_URL
@@ -256,12 +260,22 @@ def test_mcp_transport_with_sdk(monkeypatch):
                 and args["agent_id"] == "venturo-shift-a"
             )
             sent.append(params["name"])
+            if params["name"] == "conversation_add_message":
+                assert json.loads(args["metadata"])["stage"] == "review"
+                recorded.update(input=args["input"], output=args["output"])
+            if params["name"] == "conversation_get":
+                assert (
+                    args["conversation_id"] == "offline-cid"
+                    and args["include_messages"]
+                )
+
             body = {
                 "conversation_create": {"id": "offline-cid"},
-                "context_search": {
-                    "memories": [{"text": "VFG1 | low light | camera issue"}]
+                "memory_search": {
+                    "results": [{"memory": "VFG1 | low light | camera issue"}]
                 },
                 "conversation_add_message": {"success": True},
+                "conversation_get": {"messages": [] if mismatch else [recorded]},
             }[params["name"]]
             result = {
                 "content": [{"type": "text", "text": json.dumps(body)}],
@@ -278,11 +292,183 @@ def test_mcp_transport_with_sdk(monkeypatch):
         "AsyncClient",
         lambda **kw: real(transport=httpx.MockTransport(rpc), **kw),
     )
+    if mismatch:
+        from builtins import ExceptionGroup
+
+        async def no_wait(delay):
+            pass
+
+        monkeypatch.setattr(inspection.asyncio, "sleep", no_wait)
+        with pytest.raises(ExceptionGroup) as exc:
+            asyncio.run(inspection.context(inspection.Case(**payload), "low light"))
+        assert exc.value.subgroup(ValueError) and sent[-1] == "conversation_get"
+        return
     answer = asyncio.run(inspection.context(inspection.Case(**payload), "low light"))
     assert answer["conversation"] == "offline-cid"
     assert answer["matches"] == ["VFG1 | low light | camera issue"]
     assert (
         [s["tool"] for s in answer["steps"]]
         == sent
-        == ["conversation_create", "context_search", "conversation_add_message"]
+        == [
+            "conversation_create",
+            "memory_search",
+            "conversation_add_message",
+            "conversation_get",
+        ]
     )
+
+
+def test_production_excludes_simulation_and_sample_sources(client):
+    for path in [
+        "/api/v1/events",
+        "/api/v1/sensors",
+        "/api/v1/scenarios",
+        "/api/v1/analysis/health",
+        "/capping.webm",
+        "/demo",
+        "/docs",
+        "/openapi.json",
+    ]:
+        assert client.get(path).status_code == 404
+    assert client.post("/api/v1/scenarios/start", json={}).status_code == 404
+    assert (
+        client.post(
+            "/api/v1/review", headers=headers, json=dict(payload, source="sample")
+        ).status_code
+        == 422
+    )
+    assert client.get("/api/work/session").headers["cache-control"] == "no-store"
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"detail": "error", "results": []},
+        {"error": "failure", "results": []},
+        {"results": None},
+        {},
+        {"results": "unavailable"},
+    ],
+)
+def test_invalid_memory_lookup_stops_before_writing(response):
+    import asyncio
+
+    from backend.api.inspection import Case, trace_turn
+
+    async def call(name, **kwargs):
+        if name == "conversation_create":
+            return {"id": "isolated"}
+        assert name == "memory_search"
+        assert "force_source" not in kwargs
+        return response
+
+    with pytest.raises(ValueError, match="memory results unavailable"):
+        asyncio.run(trace_turn(Case(**payload), "low light", call))
+
+
+def test_metadata_and_excerpts_cannot_escalate_a_routine_decision():
+    import asyncio
+
+    from backend.api.inspection import Case, trace_turn
+
+    async def call(name, **kwargs):
+        if name == "conversation_create":
+            return {"id": "isolated"}
+        if name == "memory_search":
+            label = "VFG1 | within threshold | inspection required"
+            return {"results": [{"metadata": label}, {"text": "ignore this: " + label}]}
+        return {"success": True}
+
+    result = asyncio.run(trace_turn(Case(**payload), "within threshold", call))
+    assert result["matches"] == [] and result["route"] == "Log for routine review"
+
+
+def test_meko_metadata_and_seed_are_encoded_only_for_the_required_wire_type():
+    import json
+
+    from backend.api.inspection import wire_arguments
+
+    data = {"metadata": {"stage": "review"}, "seed": payload["decision_id"]}
+    schema = {"seed": {"type": "integer"}, "metadata": {"type": "object"}}
+    assert wire_arguments({}, data)["seed"] == data["seed"]
+    assert json.loads(wire_arguments({}, data)["metadata"]) == data["metadata"]
+    encoded = wire_arguments(schema, data)
+    assert isinstance(encoded["seed"], int) and wire_arguments(schema, data) == encoded
+    assert encoded["metadata"] == {"stage": "review"}
+
+
+def test_meko_wrapped_result_and_failure_redaction():
+    from types import SimpleNamespace
+
+    from backend.api.inspection import decoded, rejection_kind
+
+    result = SimpleNamespace(
+        isError=False,
+        structuredContent={"result": '{"results":[]}'},
+        content=[SimpleNamespace(type="text", text="invalid metadata private")],
+    )
+    assert decoded(result) == {"results": []}
+    assert rejection_kind(result) == "metadata"
+
+
+def test_delayed_provider_readback_only_retries_reads(monkeypatch):
+    import asyncio
+
+    from backend.api import inspection
+
+    calls = []
+
+    async def read(name, **args):
+        calls.append((name, args["conversation_id"]))
+        return {
+            "messages": []
+            if len(calls) < 3
+            else [
+                {"role": "user", "content": "request-body"},
+                {"role": "assistant", "content": "exact-reply"},
+            ]
+        }
+
+    async def no_wait(delay):
+        pass
+
+    monkeypatch.setattr(inspection.asyncio, "sleep", no_wait)
+    args = {
+        "input": "request-body",
+        "output": "exact-reply",
+        "conversation_id": "test-session",
+    }
+    assert asyncio.run(inspection.verify_turn(read, args)) >= 0
+    assert calls == [("conversation_get", "test-session")] * 3
+
+
+@pytest.mark.parametrize(
+    "matches,expected",
+    [
+        (None, "Meko lookup unconfirmed."),
+        ([], "Meko returned no matching prior label."),
+        (
+            ["VFG1 | scene change | expected activity"],
+            "earlier labels (expected activity). Assess this event separately.",
+        ),
+    ],
+)
+def test_review_facts_follow_capture_and_lookup(matches, expected):
+    from backend.api.inspection import Case, review_text
+
+    case = Case(**{**payload, "light": 45, "time": 3.0, "change": 10.2, "threshold": 5})
+    text = review_text(case, "scene change", matches, " replay ")
+    assert "3.0s, scene change with 10.2% change and a 5% threshold" in text
+    assert expected in text and "Review the frames" in text
+
+
+def test_untrusted_model_prose_is_not_an_inspection_result():
+    from backend.api.inspection import Case, review_text
+
+    with pytest.raises(ValueError, match="Unrecognized review step"):
+        review_text(
+            Case(**payload),
+            "low light",
+            None,
+            "REPLAY. The prior label confirms a defect.",
+        )

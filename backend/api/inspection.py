@@ -28,7 +28,7 @@ class Case(BaseModel):
     decision_id: str = Field(
         pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     )
-    source: Literal["file", "sample", "camera", "gateway"]
+    source: Literal["file", "camera", "gateway"]
     zone: Literal["full", "centre"]
     agent: Literal["shift-a", "shift-b"]
     light: float = Field(ge=0, le=100)
@@ -81,7 +81,10 @@ def decoded(result):
     if result.isError:
         raise ValueError("Provider declined operation")
     if result.structuredContent:
-        return result.structuredContent
+        payload = result.structuredContent
+        if set(payload) == {"result"} and isinstance(payload["result"], str):
+            return json.loads(payload["result"])
+        return payload
     parts = [v.text for v in result.content if v.type == "text"]
     if not parts:
         raise ValueError("Empty tool result")
@@ -132,26 +135,35 @@ async def trace_turn(case, signal, tool):
     if not re.fullmatch(r"[a-zA-Z0-9._:-]{1,150}", cid):
         raise ValueError("Invalid conversation identifier")
     query = "VFG1 | " + signal
-    found = await tool(
-        "context_search",
-        conversation_id=cid,
-        query=query,
-        limit=5,
-        force_source="memory",
-    )
-    if not isinstance(found, (dict, list)):
-        raise TypeError("Invalid search")
-    data = json.dumps(found, ensure_ascii=False)
-    if re.search(
-        r'"(?:status|source_status)"\s*:\s*"(?:error|failed|unavailable|skipped)"', data
+    # Only search memory. An intentionally skipped knowledge or conversation
+    # source in context_search must never invalidate a successful memory lookup.
+    found = await tool("memory_search", conversation_id=cid, query=query, limit=5)
+    if (
+        not isinstance(found, dict)
+        or found.get("error")
+        or found.get("detail")
+        or not isinstance(found.get("results"), list)
     ):
-        raise ValueError("Meko search was unavailable")
-    # Only known classifications can influence the routing decision.
-    pattern = (
-        re.escape(query)
-        + r" \| (?:camera issue|expected activity|inspection required)\b"
-    )
-    matches = list(dict.fromkeys(re.findall(pattern, data)))[:5]
+        raise ValueError("Meko memory results unavailable")
+    # Never route on provider metadata, excerpts or unrelated free-form notes.
+    matches = []
+    for item in found["results"]:
+        if isinstance(item, dict):
+            item = item.get("memory") or item.get("text") or item.get("content")
+        if (
+            isinstance(item, str)
+            and item.strip()
+            in {
+                query + " | " + label
+                for label in (
+                    "camera issue",
+                    "expected activity",
+                    "inspection required",
+                )
+            }
+            and item.strip() not in matches
+        ):
+            matches.append(item.strip())
     route = route_for(signal, matches)
     stage = "approval" if case.approved else "review"
     record = query + " | " + case.verdict if case.approved else ""
@@ -187,6 +199,64 @@ async def trace_turn(case, signal, tool):
     }
 
 
+def wire_arguments(properties, args):
+    """Adapt only the declared wire types. Keep retry seeds stable per stage."""
+    data = dict(args)
+    if "metadata" in data and properties.get("metadata", {}).get("type") != "object":
+        data["metadata"] = json.dumps(data["metadata"], separators=(",", ":"))
+    if "seed" in data and properties.get("seed", {}).get("type") in (
+        "integer",
+        "number",
+    ):
+        data["seed"] = uuid.UUID(data["seed"]).int % (2**31 - 1)
+    return data
+
+
+def rejection_kind(raw):
+    """Only allow fixed, non-sensitive categories in service logs."""
+    text = " ".join(p.text[:500] for p in raw.content if p.type == "text").lower()
+    for name in (
+        "seed",
+        "metadata",
+        "missing required",
+        "agent_id_mismatch",
+        "invalid_argument",
+        "permission",
+        "quota",
+        "rate_limit",
+        "not_found",
+        "validation",
+        "timeout",
+    ):
+        if name in text:
+            return name
+    return "unclassified"
+
+
+async def verify_turn(read, kw):
+    """Wait for an accepted message to become visible. Never repeat a write."""
+    started = time.monotonic()
+    for delay in (0, 0.7, 1.8, 3.0):
+        if delay:
+            await asyncio.sleep(delay)
+        stored = await read(
+            "conversation_get",
+            conversation_id=kw["conversation_id"],
+            include_messages=True,
+            limit=10,
+        )
+        body = json.dumps(stored, ensure_ascii=False)
+        has_input = kw["input"] in body
+        has_output = kw["output"] in body
+        if has_input and has_output:
+            return round((time.monotonic() - started) * 1000)
+    print(
+        f"Venturo review readback mismatch input={has_input} output={has_output} messages={'messages' in body}",
+        flush=True,
+    )
+    raise ValueError("Unconfirmed decision readback")
+
+
 async def context(case, signal):
     from mcp import ClientSession
     from mcp.client.streamable_http import streamable_http_client
@@ -205,20 +275,47 @@ async def context(case, signal):
             async with ClientSession(read, write) as session:
                 await session.initialize()
 
+                schemas = {}
+                try:
+                    tools = await session.list_tools()
+                    schemas = {
+                        t.name: t.inputSchema.get("properties", {})
+                        for t in tools.tools
+                        if t.name in ("conversation_add_message", "memory_add")
+                    }
+                except Exception:  # noqa: BLE001 - never log raw MCP diagnostics
+                    # Discovery is optional. Defaults use the Cloud wire format.
+                    print("Venturo MCP schema unavailable", flush=True)
+
                 async def tool(name, **kw):
-                    result = decoded(
-                        await session.call_tool(
-                            name, {"datapack_id": datapack, "agent_id": agent, **kw}
-                        )
+                    args = wire_arguments(schemas.get(name, {}), kw)
+                    raw = await session.call_tool(
+                        name, {"datapack_id": datapack, "agent_id": agent, **args}
                     )
+                    try:
+                        result = decoded(raw)
+                    except ValueError:
+                        print(
+                            "Venturo MCP rejected " + name + " " + rejection_kind(raw),
+                            flush=True,
+                        )
+                        raise
                     if not isinstance(result, (list, dict)) or (
                         isinstance(result, dict)
                         and (
                             result.get("error")
                             or result.get("success") is False
-                            or result.get("status") in ("failed", "error")
+                            or result.get("ok") is False
+                            or result.get("detail")
+                            and not result.get("success")
+                            or result.get("status")
+                            in ("failed", "error", "unavailable", "skipped")
                         )
                     ):
+                        print(
+                            "Venturo MCP error " + name + " " + rejection_kind(raw),
+                            flush=True,
+                        )
                         raise ValueError("Meko returned an error")
                     return result
 
@@ -226,17 +323,64 @@ async def context(case, signal):
 
                 async def timed(name, **kw):
                     begin = time.monotonic()
-                    result = await tool(name, **kw)
+                    try:
+                        result = await tool(name, **kw)
+                    except Exception:
+                        # Only the fixed operation name may leave this boundary.
+                        print("Venturo review failed at " + name, flush=True)
+                        raise
                     steps.append(
                         {
                             "tool": name,
                             "duration_ms": round((time.monotonic() - begin) * 1000),
                         }
                     )
+                    if name == "conversation_add_message":
+                        # Require independent readback from the same agent and
+                        # conversation before counting a turn or writing memory.
+                        elapsed = await verify_turn(tool, kw)
+                        steps.append(
+                            {"tool": "conversation_get", "duration_ms": elapsed}
+                        )
                     return result
 
-                turn = await trace_turn(case, signal, timed)
+                try:
+                    turn = await trace_turn(case, signal, timed)
+                except ValueError:
+                    print(
+                        "Venturo last completed step "
+                        + (steps[-1]["tool"] if steps else "none"),
+                        flush=True,
+                    )
+                    raise
                 return {**turn, "steps": steps}
+
+
+REVIEW_STEPS = {
+    "REPLAY": "Review the frames immediately before and after this capture.",
+    "LIGHTING": "Check the image for shadows or glare.",
+    "FOCUS": "Check whether the inspection area is in focus.",
+    "COMPARE": "Compare the capture with a known normal cycle.",
+}
+
+
+def review_text(case: Case, signal: str, matches: list[str] | None, choice: str) -> str:
+    # The model can select one suggestion. It cannot supply measurements,
+    # lookup status, a verdict, or instructions for operating machinery.
+    step = REVIEW_STEPS.get(choice.strip().upper())
+    if not step:
+        raise ValueError("Unrecognized review step")
+    if matches is None:
+        memory = "Meko lookup unconfirmed."
+    elif not matches:
+        memory = "Meko returned no matching prior label."
+    else:
+        labels = ", ".join(label.rsplit(" | ", 1)[-1] for label in matches)
+        memory = f"Meko found earlier labels ({labels}). Assess this event separately."
+    return (
+        f"At {case.time}s, {signal} with {case.change}% change "
+        f"and a {case.threshold}% threshold. {memory} Suggested check — {step}"
+    )
 
 
 async def summarize(case, signal, matches):
@@ -255,7 +399,7 @@ async def summarize(case, signal, matches):
                 "messages": [
                     {
                         "role": "system",
-                        "content": "Summarize the supplied visual measurements and past classifications for a human inspector in two sentences. Emphasize uncertainty. You have no images or sensor data. Never infer a defect, safety, a cause or machine operating instructions.",
+                        "content": "Select the next visual check for a human inspector. REPLAY for motion, LIGHTING for light or glare, FOCUS for poor detail, COMPARE for a baseline comparison. Reply with exactly one word from REPLAY, LIGHTING, FOCUS, COMPARE.",
                     },
                     {
                         "role": "user",
@@ -270,16 +414,17 @@ async def summarize(case, signal, matches):
                         ),
                     },
                 ],
-                "max_tokens": 640,
-                "temperature": 0.15,
+                "max_tokens": 32,
+                "temperature": 0,
             },
         )
         response.raise_for_status()
         data = response.json()
         text = data["choices"][0]["message"]["content"].strip()
-        if not text or "<think>" in text:
-            raise ValueError("Missing final response")
-        return {"text": text[:900], "tokens": data.get("usage", {}).get("total_tokens")}
+        return {
+            "text": review_text(case, signal, matches, text),
+            "tokens": data.get("usage", {}).get("total_tokens"),
+        }
 
 
 @router.post("/review")
@@ -329,7 +474,7 @@ async def run_review(case: Case, flags: dict, subject: str = ""):
     if flags["nvidia"] and not case.approved:
         try:
             result["summary"] = await asyncio.wait_for(
-                summarize(case, signal, (result["context"] or {}).get("matches", [])),
+                summarize(case, signal, (result["context"] or {}).get("matches")),
                 23,
             )
         except Exception:  # noqa: BLE001 - redact third-party failures including nested SDK errors

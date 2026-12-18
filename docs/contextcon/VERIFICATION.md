@@ -1,6 +1,69 @@
-# Venturo Tech release checks · December 17, 2026
+# Venturo Tech release checks · December 18, 2026
 
-## Screening release 12a374f
+## December 18 · 12:32–12:36 UTC · Cross-shift audit
+
+- Render deployed 68c121e at 12:32:50 UTC. Four new Shift B lookups on venturo.cv returned measured facts, the confirmed lookup state and a bounded suggestion. At 9 and 17 seconds there were no matches. At 11 and 13 seconds, changes of 5.3% and 6.1% retrieved the approved label and still queued human inspection. The browser console captured repeated browser extension metadata errors, with no other error type in the inspected Shift B log.
+- Two local exports each held ten captures. scripts/trace_audit.py counted ten distinct decision and conversation pairs, five per shift, with five inspection and five routine routes. Three unconfirmed review attempts were excluded. The 3-second Shift A review and approval share one conversation. No second approval occurred. The other ten captures had no confirmed cloud review.
+- Matched all ten pairs by fingerprint to the Venturo Tech Meko portal. Checked shift, time, change, prior labels and route. The portal listed ten conversations and one exact VFG1 memory from Shift A. It also extracts session memories automatically. The app reports MCP timings, while portal decision traces describe provider processing. Do not conflate them. The same clip was replayed twice, with no field accuracy inference.
+- The build, type checks, changed Python lint, 45 frontend tests, 11 product browser tests and 179 Python tests passed. Two optional integrations skipped without local credentials. Coverage was 855/974 statements (88%) across six hosted API modules. Local verification scripts passed for inspection, workspace and alerts with isolated storage and provider doubles. The lazy HLS chunk still triggers a build warning.
+- Next audit should verify guest recovery on the deployed revision and live mobile workflows. Confirm site-specific label isolation, retention and recovery before real plant use. Keep gate 25 open until eligibility and signed-out access to the presentation and video are verified. Retain only approved, redacted evidence for public use.
+
+## December 18 · 12:26–12:31 UTC · Live handoff and review wording
+
+- Hosted revision a3004e3 returned exact Meko conversation readbacks for five Shift A captures. An administrator approved one expected-activity label for the 3-second scene change on the licensed capping-line clip. Shift B retrieved the label in a distinct conversation at 3 seconds, with 10.2% change against a 5% threshold. It still queued human inspection.
+- The older NVIDIA prose incorrectly implied that a previous label established a current outcome and questioned a confirmed lookup. Treat historical prose as unverified. The replacement permits NVIDIA to choose a suggested visual check only. The server supplies the numeric facts and lookup status. Unsupported responses produce an unavailable summary. This change applies to subsequent reviews only.
+- Regression checks cover absent, empty and matching lookups, rejection of untrusted model prose and the provider request boundary. Recheck on the live desk with new decisions. Do not repeat the approved memory write. The current datapack shares labels by signal, so a match cannot identify a specific line or prove a defect.
+
+## December 18 · 12:25 UTC · Readback timing
+
+Revision 25ee76f reached conversation_get but the immediate result did not confirm both request and reply. Check only the same agent-owned conversation over a short bounded window. No message, memory or model call is retried by this read loop. Require both exact strings and count the complete wait as a single verification step in the duration report.
+
+## December 18 · 12:22 UTC · Meko transport
+
+On 106d7e6 the service logged successful memory search and a failed conversation_add_message for a different Shift A decision. The earlier search change alone was insufficient. Negotiate the metadata and seed types for message and memory calls. Treat malformed replies as unconfirmed and log only a fixed error category. Require exact conversation readback before an approval. Test the three-second capture on the corrected release before making any further calls.
+
+## December 18 · 12:18 UTC · Administrator cloud review
+
+- Authenticated as administrator on 6d63eea. No member roles changed. The public capping-line recording stayed local. A Shift A measurement at 3 seconds showed 11.3% change against 5%. NVIDIA returned a summary, but Meko was unconfirmed. No outcome was approved and this attempt does not count as a trace.
+- The previous parser rejected any skipped source even when it requested memory alone. Use direct memory_search and require a results list. Only exact fixed labels may affect routing. An unavailable lookup passes null to the summary model.
+- After adding a conversation turn the service requests conversation_get under the owning agent. It checks the original request and response before reporting confirmation or attempting an approved memory write. The audit script still reads earlier context_search reports. New direct-search reports require the readback step. See [Meko MCP reference](https://docs.mekodata.ai/reference/mcp-server/).
+- Retest with a fresh decision. Keep the original recordings and unredacted reports private. Confirm distinct Shift A and Shift B conversations, inspect portal history and only approve a verified label. Do not count offline fixture IDs, repeat reviews or unconfirmed calls.
+
+## December 18 · 11:39–12:00 UTC · Live desk and role guidance
+
+- Hosted revision 724a609 played a public capping-line WebM and an independent HLS test stream. At a 5% change threshold the recording yielded ten timed decisions, four escalations and zero confirmed Meko conversations. The monitoring summary counted 40 flags in 81 comparisons across seven intervals. CSV and JSON matched on six sustained incidents and one acknowledgment. No physical defect label was inferred.
+- An authenticated viewer sent a text-only greeting to NVIDIA. The balance moved from four to three daily credits. A follow-up in the same minute left the balance at three but incorrectly suggested a Meko viewer interface. The server continued to restrict cloud review to operators and administrators.
+- The desk now handles recognized access questions locally and names the sign-in role. A browser regression covers the actual viewer question, both send paths, zero provider requests and an operator session. The model instructions also describe the hosted access policy. The patch changes no permissions or credentials.
+- Local checks passed for the production build, TypeScript, changed-file Prettier and Ruff checks, 45 frontend tests, 11 browser tests and 164 Python tests using disposable PostgreSQL. Two optional legacy tests skipped without .env. The six hosted API modules reached 798/910 statements (88%). HLS bundle size remains a warning.
+- Retest Ask NVIDIA and Enter on the deployed revision. Verify the local access label and unchanged balance. Operator trace collection, physical validation and actual notification delivery remain separate checks.
+
+## December 18 · 06:54 UTC · Assistant redesign
+
+- Before changes, the live guest prompt was below the desktop viewport. The conveyor request returned only text. See the [reproduction and operating plan](ASSISTANT.md). Release gates remain at the prior 14/25 baseline until a separate full audit.
+- Build, type check, Prettier, Ruff, 45 frontend tests, 10 Playwright tests and 164 Python tests passed locally. Two optional legacy .env tests skipped. Hosted API coverage was 88% (798/910 statements). HLS still has a bundle size warning.
+- Real Chromium at 390 and 1363 px used the licensed recording with a repeated frame segment. Confirmed low motion, incident explanation, acknowledgment, report downloads, print rendering and disconnect. The repeated frame demonstrates the ambiguity of a frozen image. No physical factory event is asserted. Navigation and accessibility checks also covered 320, 768 and 1440 px.
+- scripts/verify_inspection.py, verify_workspace.py and verify_alerts.py passed. Device input, HLS gateway, provider replies, transcript and email delivery used controlled fixtures or doubles. PostgreSQL was disposable. No outside notifications. Recheck live assistant visibility, a viewer NVIDIA debit, real camera freshness, sender verification, actual microphone output and a labeled line before promotion. Dictation and Gmail require separate deployment configuration.
+
+## December 18 · 06:23 UTC · Daily viewer credits
+
+- [Trial terms and operations](CREDITS.md). TypeScript, Vite, Prettier and Ruff on changed modules passed. The lazy HLS chunk still produces a size warning. 41 frontend tests, five responsive Playwright checks and 160 Python tests passed. Two optional legacy tests skipped without .env. Statement coverage was 87% for the six hosted API modules and 95% for credits.
+- Disposable PostgreSQL covered refill, exhaustion, stale follow-ups, approved extra spending order, failed inference, isolation, invalid amounts, the site cap and racing grants and calls. Local Chromium ran scripts/verify_workspace.py and scripts/verify_alerts.py. A mobile viewer asked twice in one minute, requested extras and retained the grant after admin review. Provider calls used doubles.
+- Next check the deployed sign-up prompt, then verify one real viewer question with an authorized account and confirm its debit. Retest a grant after a database restore before relying on persistent balances. These results do not change the historical 14/25 release baseline or establish real provider delivery or field accuracy.
+
+## December 17 · 18:06–18:15 UTC · Product build
+
+Use the [fixed 25 release gates and next-run handoff](RELEASE.md). Before the change, GitHub and Render were on b70fe78. The live home and inspection desk still offered a simulation and a sample. Historical results below describe those earlier builds only.
+
+- The release entry now serves inspection, overview, account and administration. Tests read the licensed clip directly from the local checkout. Old cinematic scenarios and their tests stay out of the deployed bundle and product browser suite.
+- TypeScript, Vite, Prettier, Ruff and 41 frontend tests passed. The five hosted Python modules reached 85% statement coverage (638 of 750). 156 Python tests passed, two optional legacy .env tests skipped. The lazy HLS chunk still triggers the size warning.
+- Chromium completed 400/400 isolated journeys with six workers. Median 1,713.5 ms, nearest-rank p95 2,321 ms. Five additional Playwright tests covered responsive navigation, keyboard focus, accessibility, rejected session lookup, retry, file selection and disconnect.
+- Disposable PostgreSQL and local Chromium covered registration, password changes, sign-in, access changes, suspension, a private preset, personal readings, deletion, reports and cross-tab logout. The alert suite uses in-memory provider doubles. Wait for an actual flagged frame before testing cooldown and target only the intended account row.
+- Controlled media checks covered replay, HLS, camera loss, guided recovery, four visibility variants and report exports. No physical camera or field accuracy result follows from these checks.
+- Render logs on December 17 showed NIM text and blue-image probes, AssemblyAI speech and verified Meko datapack access after earlier unconfirmed responses. These are prior connectivity checks. Resend verification was not started at review time.
+
+## Historical evidence
+
+### Screening release 12a374f
 
 The [400 Chromium journeys](screening-journeys.csv) passed on the local screening build using six workers. Median duration was 1,975.5 ms and nearest-rank p95 was 2,412 ms. These are isolated browser sessions. They do not measure 400 simultaneous connections to Render. All 17 browser checks for the simulation, presentation and accessibility passed. Repeated recordings covering each whole minute from 1 to 60 produced 180 capture-ready readings across startup, midpoint and end checks.
 
@@ -75,7 +138,7 @@ No participant study or 400-concurrent-user capacity test was performed. The scr
 From the repository root in a clean Python 3.12 environment with Node 24, run the following. The script serves its own loopback instance and removes provider and operator variables from its child process.
 
 ```sh
-python -m pip install -r requirements-render.txt playwright pytest pytest-asyncio rich
+python -m pip install -r requirements-render.txt ".[dev]" playwright pytest-cov ruff
 python -m backend.vision.fixtures
 python -m pytest -q
 python -m playwright install chromium
@@ -83,7 +146,7 @@ python -m playwright install chromium
 python scripts/venturo_journeys.py --count 400 --workers 6 --out /tmp/venturo-results.json
 # Requires FFmpeg with libx264 and libvpx
 python scripts/verify_inspection.py --report /tmp/timed-shift.txt
-# Separate Playwright suite for the 3D interface
+# Product navigation and accessibility against the hosted FastAPI app
 (cd frontend && npx playwright install chromium && npx playwright test)
 ```
 

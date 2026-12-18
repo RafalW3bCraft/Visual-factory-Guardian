@@ -7,6 +7,7 @@ export type Member = {
   nim: boolean;
   mail: boolean;
   voice: boolean;
+  dictation?: boolean;
 };
 export async function request<T = unknown>(
   path: string,
@@ -34,7 +35,7 @@ export async function request<T = unknown>(
   return r.json();
 }
 export async function identity(): Promise<Member | null> {
-  const r = await fetch("/api/work/me", {
+  const r = await fetch("/api/work/session", {
     cache: "no-store",
     signal: AbortSignal.timeout(10000),
   });

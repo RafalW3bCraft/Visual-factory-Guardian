@@ -1,10 +1,12 @@
 # Inspection desk pilot
 
-Open [the desk](https://venturo.cv/inspect). Use only media you have permission to inspect. Test with the sample before connecting a line. The [3D dashboard](https://venturo.cv/dashboard) uses simulated events and telemetry.
+[Venturo Assistant · operator workflow, monitoring limits and deployment checks](ASSISTANT.md)
+
+Open [the desk](https://venturo.cv/inspect). Use only media you have permission to inspect. Check a known recording before connecting a line. The [overview](https://venturo.cv/dashboard) shows your saved observations after sign-in. If history is unavailable, retry after reconnecting.
 
 ## Source setup
 
-1. Under **Recording**, play the included sample or choose a browser-supported video file such as WebM. A YouTube watch page cannot provide frames to this player.
+1. Under **Recording**, use **Browse files** to choose a browser-supported video file such as WebM. A YouTube watch page cannot provide frames to this player.
 2. Under **Camera**, connect and allow video access. Choose the intended built-in, USB or virtual camera, reconnect as needed and verify that the correct station is visible. Disconnect when finished.
 3. Under **Network CCTV**, enter the credential-free HTTPS address of a trusted gateway, for example `https://gateway.example.invalid/line.m3u8`. A direct browser-compatible media stream also works. For RTSP, run an HLS bridge inside the site network or select a virtual camera. Keep RTSP credentials at the site. Avoid exposing a camera to the public internet. The operator browser needs network access to the gateway, a trusted certificate and CORS for the desk origin on every playlist and segment. Browser local network permission may be required. URLs with passwords, query strings or fragments are rejected.
 
@@ -18,7 +20,7 @@ Select the reviewer, capture decisions, then export before leaving. The latest 1
 
 Use the Render service's Environment settings to set secrets. Keep values out of version control, chat and Vite variables. Use a dedicated pilot datapack.
 
-- The hosted application uses operator or admin sessions for cloud review. The shared operator key only applies to standalone deployments without VENTURO_ORIGIN.
+- The hosted application uses operator or admin sessions for full cloud review. Viewers have a separate [daily NVIDIA trial](CREDITS.md). The shared operator key only applies to standalone deployments without VENTURO_ORIGIN.
 - Set MEKO_API_KEY and MEKO_DATAPACK_ID together for retrieval and approved memory.
 - Set NVIDIA_API_KEY for summaries and frame review. The existing NVIDA_API_KEY spelling is accepted as a fallback. NVIDIA_MODEL and NVIDIA_VISION_MODEL override the text and image models. Confirm endpoint access and usage limits before testing.
 - After deployment check /readyz and /api/v1/providers. Provider flags reflect configuration only. A real successful call is required to verify access.
@@ -37,13 +39,13 @@ Expand a log entry and choose **Select for review**. The latest entry starts sel
 
 ## Personal workspace and administration
 
-1. Register at [My workspace](https://venturo.cv/account). Use a unique passphrase between 15 and 128 characters. New accounts start as viewers. Anyone can run local inspection. Saving observations requires a session.
+1. Register at [My workspace](https://venturo.cv/account). Use a unique passphrase between 15 and 128 characters. New accounts start as viewers with five daily AI credits. Use the workspace for balances and requests and Access management for approvals. Anyone can run local inspection. Saving observations requires a session.
 2. The operator responsible for this deployment signs in at [Access management](https://venturo.cv/admin) with the VENTURO_ADMIN_EMAIL identifier and Render-generated VENTURO_ADMIN_PASSWORD. The default identifier is admin@venturo.cv. It does not provision a mailbox. Keep the password inside the deployment secret store. Never share it in a report, chat or commit.
 3. Check the member's identity independently. Select Operator and Active, then Apply access. Ask the member to sign in again. To revoke access, choose Suspended. Each change closes the affected sessions and creates a history entry. Only the configured administrator can manage access.
-4. From the workspace choose Recording, Device camera or Network CCTV. On mobile, scroll below the player for source controls. Use **Guide me locally** with “set up CCTV”, “connect camera”, “open recording” or “calibrate”. Calibration requires recent playback of known normal activity. Direct device connection still requires explicit user action and browser permission.
-5. **Save observation** records numerical readings. Enable monitoring to save sustained flags. The browser must keep playing. Email alerts require RESEND_API_KEY and VENTURO_MAIL_FROM from an authorized sending domain. Verify the registered address using the emailed code, then opt in. The server permits at most one flagged email per account per five minutes and applies a global limit. Turn alerts off in the workspace.
+4. From the workspace choose Recording, Device camera or Network CCTV. On mobile use Setup and Assistant in the sticky navigation. Use **Run locally** with “set up CCTV”, “connect camera”, “open recording” or “calibrate”. Calibration requires recent playback of known normal activity. Direct device connection still requires explicit user action and browser permission.
+5. In **Alerts**, **Save observation** records numerical readings. Enable monitoring to save sustained flags. The browser must keep playing. The default Resend email route requires RESEND_API_KEY and VENTURO_MAIL_FROM from an authorized sending domain. Verify the registered address using the emailed code, then opt in. The server permits at most one flagged email per account per five minutes and applies a global limit. Turn alerts off in the workspace.
 6. Choose **Test voice** while playing a source. Check that you can hear the phrase before enabling **Voice alerts**. The desk includes five fixed English clips for light, exposure, detail, movement and routine readings. They work without a browser speech engine. With ASSEMBLYAI_API_KEY configured, operators get AssemblyAI first and the built-in clips on failure. If playback is blocked, allow sound for this site and test again. A playback status cannot verify speaker output. Turning voice off cancels pending audio.
-7. **Ask NVIDIA** sends the question and current measurements. Only check the JPEG options with site approval. One-frame questions and automatic analysis are separate permissions. The API re-encodes the JPEG and does not save it to the database. Keep sensitive text out of prompts. Review provider processing and retention terms before sharing images.
+7. **Ask NVIDIA** sends the question, current measurements and up to three previous NVIDIA exchanges in this chat. Only check the JPEG options with site approval. One-frame questions and automatic analysis are separate permissions. The API re-encodes the JPEG and does not save it to the database. Keep sensitive text out of prompts. Review provider processing and retention terms before sharing images.
 8. To check a release, inspect Render logs for “Venturo probe”. A unique VENTURO_PROVIDER_CHECK identifier schedules one storage check and one small test per configured model at startup. The probe uses a generated blue frame and fixed prompts, never customer data. Reusing the same ID skips repeat calls. A reply tests connectivity only.
 
 See [architecture and release gates](ARCHITECTURE.md) for remaining constraints.

@@ -103,8 +103,8 @@ def verify(report, media):
             steps.append({"tool": name, "duration_ms": 0})
             if name == "conversation_create":
                 return {"id": "offline-" + kw["session_id"]}
-            if name == "context_search":
-                return {"items": memory}
+            if name == "memory_search":
+                return {"results": memory}
             if name == "memory_add":
                 memory.append(kw["text"])
             return {"success": True}
@@ -179,7 +179,7 @@ def verify(report, media):
                     return d.value.path().read_text()
 
                 page.goto(url + "/inspect")
-                button("Play factory sample").click()
+                page.get_by_label("Choose video").set_input_files(SAMPLE)
                 page.locator("input[type=range]").fill("5")
                 button("Capture every 2 seconds").click()
                 expect(
@@ -200,7 +200,9 @@ def verify(report, media):
                 page.wait_for_function(
                     "()=>{const v=document.querySelector('video');return v.paused && !v.seeking && v.currentTime < 5}"
                 )
-                expect(page.get_by_text("Paused at", exact=False)).to_be_visible()
+                expect(
+                    page.locator("#preview").get_by_text("Paused at", exact=False)
+                ).to_be_visible()
                 page.get_by_label("Verified outcome").select_option("expected activity")
                 button("Record locally").click()
                 assert (

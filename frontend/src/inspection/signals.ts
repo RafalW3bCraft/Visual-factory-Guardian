@@ -1,4 +1,4 @@
-export type Kind = "camera" | "gateway" | "file" | "sample";
+export type Kind = "camera" | "gateway" | "file";
 export type Zone = "full" | "centre";
 export type Stats = {
   light: number;

@@ -2,12 +2,14 @@
 
 import os
 import secrets
+from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
 base = "http://127.0.0.1:8127"
 email = secrets.token_hex(5) + "@example.invalid"
 password = secrets.token_hex(20)
+clip = Path(__file__).resolve().parents[1] / "frontend/public/capping.webm"
 
 
 def sign_in(page, user, secret, register=False):
@@ -69,12 +71,13 @@ with sync_playwright() as p:
     expect(user.locator("input[type=range]")).to_have_value("31")
     user.get_by_label("Inspection area").select_option("full")
     print("PASS private CCTV preset, fresh page, no address persisted", flush=True)
-    user.get_by_label("Ask for setup help").fill("connect camera")
-    user.get_by_role("button", name="Guide me locally").click()
+    user.get_by_label("Message Venturo Assistant").fill("connect camera")
+    user.get_by_role("button", name="Run locally").click()
     expect(user.get_by_role("button", name="Connect camera")).to_be_visible()
-    user.get_by_role("button", name="Play factory sample").click()
+    user.get_by_role("button", name="Recording", exact=True).click()
+    user.get_by_label("Choose video").set_input_files(clip)
     user.wait_for_function("()=>document.querySelector('video').currentTime>4")
-    question = user.get_by_label("Ask for setup help")
+    question = user.get_by_label("Message Venturo Assistant")
     question.fill("How do I disconnect?")
     question.press("Enter")
     expect(user.get_by_role("button", name="Disconnect", exact=True)).to_be_visible()
@@ -86,8 +89,10 @@ with sync_playwright() as p:
     with user.expect_download() as summary:
         user.get_by_role("button", name="Download summary").click()
     assert "comparisons flagged" in summary.value.path().read_text()
+    user.get_by_role("button", name="Alerts", exact=True).click()
     user.get_by_role("button", name="Auto-calibrate").click()
-    expect(user.get_by_text("Set change threshold to", exact=False)).to_be_visible()
+    expect(user.get_by_text("using the 90th percentile", exact=False)).to_be_visible()
+    user.get_by_role("button", name="Alerts", exact=True).click()
     user.get_by_role("button", name="Save observation").click()
     expect(user.get_by_text("Saved ·", exact=False)).to_be_visible()
     user.locator("input[type=range]").fill("1")
@@ -95,6 +100,7 @@ with sync_playwright() as p:
     expect(user.get_by_text("Saved · Scene change", exact=False)).to_be_visible(
         timeout=10000
     )
+    user.get_by_role("button", name="Menu", exact=True).click()
     user.get_by_role("link", name="Workspace", exact=True).click()
     expect(user.get_by_text("2 saved ·", exact=False)).to_be_visible()
     with user.expect_download() as result:
@@ -104,6 +110,10 @@ with sync_playwright() as p:
         "PASS guided setup, calibration, personal history, automatic flags, report",
         flush=True,
     )
+    user.goto(base + "/dashboard")
+    expect(user.get_by_text("2 saved ·", exact=False)).to_be_visible()
+    expect(user.locator(".overview-history article")).to_have_count(2)
+    user.get_by_role("link", name="Manage history and alerts", exact=False).click()
     user.once("dialog", lambda d: d.accept())
     user.get_by_role("button", name="Clear history").click()
     expect(user.get_by_text("Saved observations deleted.")).to_be_visible()
@@ -115,11 +125,12 @@ with sync_playwright() as p:
     expect(user.get_by_text("Password changed.", exact=False)).to_be_visible()
     desk = user.context.new_page()
     desk.goto(base + "/inspect")
-    desk.get_by_role("button", name="Play factory sample").click()
+    desk.get_by_label("Choose video").set_input_files(clip)
+    desk.get_by_role("button", name="Alerts", exact=True).click()
     expect(desk.get_by_role("button", name="Save observation")).to_be_enabled()
     user.get_by_role("button", name="Sign out", exact=True).click()
     expect(desk.get_by_role("link", name="Sign in or register")).to_be_visible()
-    expect(desk.get_by_role("button", name="Play factory sample")).to_be_visible()
+    expect(desk.get_by_role("button", name="Browse files")).to_be_visible()
     print(
         "PASS history deletion, password rotation and cross-tab stop on logout",
         flush=True,

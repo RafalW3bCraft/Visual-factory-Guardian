@@ -1,6 +1,7 @@
-import { useState, useEffect, type FormEvent } from "react";
+import { Credits, CreditQueue } from "./Credits";
+import Nav from "./Nav";
+import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
-  Aperture,
   Camera,
   Cctv,
   Film,
@@ -17,11 +18,6 @@ import {
   request,
   type Member,
 } from "./work";
-import "@fontsource/dm-sans/latin-400.css";
-import "@fontsource/dm-sans/latin-500.css";
-import "@fontsource/barlow-condensed/latin-600.css";
-import "./desk.css";
-import "./account.css";
 
 type Session = { created: string; expires: string; current_session: boolean };
 type Observation = {
@@ -47,17 +43,37 @@ export default function Account() {
     [events, setEvents] = useState<Observation[]>([]),
     [users, setUsers] = useState<User[]>([]),
     [audit, setAudit] = useState<Audit[]>([]);
+  const revision = useRef(0);
   async function reload() {
+    const rev = ++revision.current;
     const me = await identity();
-    setUser(me);
-    if (!me) return;
-    if (isAdmin && me.role === "admin") {
-      setUsers(await request<User[]>("users", undefined, me.id));
-      setAudit(await request<Audit[]>("audit", undefined, me.id));
-    } else {
-      setSessions(await request<Session[]>("sessions", undefined, me.id));
-      setEvents(await request<Observation[]>("events", undefined, me.id));
+    if (rev !== revision.current) return;
+    if (!me) {
+      setUser(null);
+      setEvents([]);
+      setSessions([]);
+      setUsers([]);
+      setAudit([]);
+      return;
     }
+    if (isAdmin && me.role === "admin") {
+      const [members, changes] = await Promise.all([
+        request<User[]>("users", undefined, me.id),
+        request<Audit[]>("audit", undefined, me.id),
+      ]);
+      if (rev !== revision.current) return;
+      setUsers(members);
+      setAudit(changes);
+    } else {
+      const [active, history] = await Promise.all([
+        request<Session[]>("sessions", undefined, me.id),
+        request<Observation[]>("events", undefined, me.id),
+      ]);
+      if (rev !== revision.current) return;
+      setSessions(active);
+      setEvents(history);
+    }
+    setUser(me);
   }
   useEffect(() => {
     document.title =
@@ -65,17 +81,21 @@ export default function Account() {
     const check = () =>
       reload().catch((e) => {
         setUser(null);
-        fail(e.message);
+        fail(e.message || "Workspace unavailable. Reconnect and reload.");
       });
     check();
     window.addEventListener("pageshow", check);
-    return () => window.removeEventListener("pageshow", check);
+    return () => {
+      revision.current++;
+      window.removeEventListener("pageshow", check);
+    };
   }, []);
   useEffect(() => {
     if (user === undefined) return;
     return guardSession(user, () => setUser(null));
   }, [user]);
   async function act(path: string, body: unknown = {}, message = "") {
+    revision.current++;
     setBusy(true);
     fail("");
     say("");
@@ -114,30 +134,13 @@ export default function Account() {
     .join("\n\n");
   return (
     <div className="desk workspace">
-      <header>
-        <a href="/">
-          <Aperture size={30} />
-          <span>
-            VENTURO
-            <br />
-            <b>TECH</b>
-          </span>
-        </a>
-        <nav>
-          <a href="/inspect">Inspection desk</a>
-          {user?.role === "admin" && (
-            <a href={isAdmin ? "/account" : "/admin"}>
-              {isAdmin ? "Workspace" : "Admin"}
-            </a>
-          )}
-          {user && (
-            <button disabled={busy} onClick={() => act("logout")}>
-              <LogOut size={16} />
-              Sign out
-            </button>
-          )}
-        </nav>
-      </header>
+      <Nav member={user}>
+        {user && (
+          <button disabled={busy} onClick={() => act("logout")}>
+            <LogOut size={16} /> Sign out
+          </button>
+        )}
+      </Nav>
       <main>
         {error && (
           <p className="vt-msg" role="alert">
@@ -161,12 +164,12 @@ export default function Account() {
                 last shift left off.
               </h1>
               <p>
-                Review time-stamped observations and choose how you hear about
-                changes on the line.
+                Get daily NVIDIA trial credits, save observations and request
+                extra time. No card or subscription.
               </p>
             </div>
             <form onSubmit={submit}>
-              <small>{isAdmin ? "ADMINISTRATION" : "OPERATOR WORKSPACE"}</small>
+              <small>{isAdmin ? "ADMINISTRATION" : "PERSONAL WORKSPACE"}</small>
               <h2>{creating ? "Create an account" : "Sign in"}</h2>
               <label>
                 Email address
@@ -231,10 +234,11 @@ export default function Account() {
                 </p>
               ) : (
                 <>
+                  <CreditQueue user={user} onDecision={reload} />
                   <section className="dg-audit">
                     <h2>Team members</h2>
                     <p>
-                      Viewers can inspect locally and save measurements.
+                      Viewers can try NVIDIA with credits and save measurements.
                       Operators can also request cloud analysis and voice. Every
                       access change ends that member’s sessions.
                     </p>
@@ -288,8 +292,8 @@ export default function Account() {
                     {audit.length ? (
                       audit.map((a, i) => (
                         <p key={i}>
-                          {date(a.created)} · Admin #{a.actor} set member #
-                          {a.target} to {a.action}
+                          {date(a.created)} · Admin #{a.actor} · member #
+                          {a.target} · {a.action}
                         </p>
                       ))
                     ) : (
@@ -326,6 +330,9 @@ export default function Account() {
                     </a>
                   ))}
                 </div>
+                {user.role === "viewer" && (
+                  <Credits key={user.id} user={user} />
+                )}
                 <div className="vt-layout">
                   <section className="dg-audit">
                     <small>PERSONAL HISTORY / LAST 100</small>

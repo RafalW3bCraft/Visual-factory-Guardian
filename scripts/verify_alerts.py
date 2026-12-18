@@ -65,8 +65,8 @@ def exercise(browser, base):
         expect(page.get_by_text(text, exact=False).first).to_be_visible(timeout=9000)
 
     def help_with(question):
-        page.get_by_label("Ask for setup help").fill(question)
-        click("Guide me locally")
+        page.get_by_label("Message Venturo Assistant").fill(question)
+        click("Run locally")
 
     page.goto(base + "/inspect?source=gateway")
     feed = page.get_by_label("HTTPS feed")
@@ -83,8 +83,12 @@ def exercise(browser, base):
     expect(feed).to_have_value("")
     feed.fill("https://plant.example.invalid/stream.m3u8")
     expect(page.get_by_role("alert")).to_have_count(0)
-    click("Play factory sample")
+    click("Recording")
+    page.get_by_label("Choose video").set_input_files(
+        ROOT / "frontend/public/capping.webm"
+    )
     page.locator("input[type=range]").fill("100")
+    click("Alerts")
     click("Test voice")
     shows("Built-in voice · within threshold")
     page.get_by_label("Voice alerts", exact=False).check()
@@ -112,20 +116,58 @@ def exercise(browser, base):
     click("Enable email")
     shows("Alerts enabled")
     page.goto(base + "/inspect")
-    click("Play factory sample")
+    click("Recording")
+    page.get_by_label("Choose video").set_input_files(
+        ROOT / "frontend/public/capping.webm"
+    )
+    click("Alerts")
     expect(page.get_by_role("button", name="Save observation")).to_be_enabled()
-    expect(page.get_by_role("button", name="Ask NVIDIA")).to_have_count(0)
+    click("Chat")
+    expect(page.get_by_role("button", name="Ask NVIDIA", exact=True)).to_have_count(0)
+    expect(page.get_by_role("button", name="Ask NVIDIA · use 1 credit")).to_be_visible()
     page.locator("input[type=range]").fill("1")
+    click("Alerts")
     page.get_by_label("Save flagged measurements", exact=False).check()
     shows("Notification: accepted")
     assert len(outbox) == 2 and "Scene change" in outbox[1]["text"]
-    click("Save observation")
+    # The next frame may already be clear. Only a flagged save tests cooldown.
+    page.wait_for_function(
+        """() => {
+          const signal = document.querySelector('[data-testid="signal"]')
+          const save = [...document.querySelectorAll('button')].find(
+            b => b.textContent.trim() === 'Save observation')
+          if (!save || save.disabled || signal?.textContent !== 'scene change') return false
+          save.click()
+          return true
+        }"""
+    )
     shows("Notification: cooldown")
     assert len(outbox) == 2
     print(
         "PASS registered recipient, verification, opt-in, automatic notification, cooldown and viewer limits",
         flush=True,
     )
+    page.goto(base + "/inspect")
+    page.get_by_label("Message Venturo Assistant").fill("hi")
+    click("Run locally")
+    shows("Hi! I can open a recording")
+    assert not questions
+    page.get_by_label("Message Venturo Assistant").fill("hi")
+    click("Ask NVIDIA · use 1 credit")
+    shows("Review the camera angle.")
+    shows("4 / 5")
+    page.get_by_label("Message Venturo Assistant").fill("hi")
+    click("Ask NVIDIA · active minute")
+    expect(
+        page.get_by_role("button", name="Ask NVIDIA · active minute")
+    ).to_be_enabled()
+    assert questions == ["hi", "hi"]
+    questions.clear()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.get_by_text("Request extra credits", exact=True).click()
+    page.get_by_label("Credits requested", exact=False).fill("12")
+    click("Send request")
+    shows("12 credits · pending")
     admin = browser.new_page()
     admin.goto(base + "/admin")
     admin.get_by_label("Email address").fill(os.environ["VENTURO_ADMIN_EMAIL"])
@@ -133,8 +175,23 @@ def exercise(browser, base):
         os.environ["VENTURO_ADMIN_PASSWORD"]
     )
     admin.get_by_role("button", name="Sign in", exact=True).click()
+    admin.once("dialog", lambda dialog: dialog.accept())
+    admin.get_by_role("button", name="Approve", exact=True).click()
+    expect(admin.get_by_text("No pending credit requests.")).to_be_visible()
+    page.goto(base + "/account")
+    shows("12 credits · approved")
+    shows("4 / 5")
+    expect(page.locator(".credit-totals b").nth(1)).to_have_text("12")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    print(
+        "PASS mobile viewer trial, follow-up, credit request, admin approval, preserved balance",
+        flush=True,
+    )
     admin.get_by_label("Role for " + recipient).select_option("operator")
-    apply = admin.get_by_role("button", name="Apply access")
+    row = admin.locator(".vt-row").filter(
+        has=admin.get_by_label("Role for " + recipient)
+    )
+    apply = row.get_by_role("button", name="Apply access")
     apply.click()
     expect(admin.get_by_text("Updated access for " + recipient)).to_be_visible()
     page.goto(base + "/account")
@@ -144,14 +201,20 @@ def exercise(browser, base):
     click("Disable email")
     shows("Alerts off")
     page.goto(base + "/inspect")
-    click("Play factory sample")
+    click("Recording")
+    page.get_by_label("Choose video").set_input_files(
+        ROOT / "frontend/public/capping.webm"
+    )
+    click("Alerts")
     click("Test voice")
     shows("AssemblyAI voice")
     offline = True
+    click("Alerts")
     click("Test voice")
     shows("Built-in voice")
     assert len(speech) == 2 and all(recipient not in str(item) for item in speech)
-    helpbox = page.get_by_label("Ask for setup help")
+    click("Chat")
+    helpbox = page.get_by_label("Message Venturo Assistant")
     helpbox.fill("What should I check?")
     click("Ask NVIDIA")
     shows("Text only")
@@ -165,17 +228,25 @@ def exercise(browser, base):
         image.split(",")[1]
     ).startswith(b"\xff\xd8")
     page.locator("input[type=range]").fill("1")
+    click("Alerts")
     with page.expect_response("**/api/work/assist") as review:
         page.get_by_label("Send a JPEG", exact=False).check()
     assert review.value.status == 200
     # A prior image request must not suppress the newly enabled dashboard alert.
+    click("Alerts")
     page.get_by_label("Save flagged measurements", exact=False).check()
     shows("Notification: dashboard")
+    click("Chat")
     page.wait_for_function("() => document.body.innerText.includes('One frame')")
     assert len(questions) == 3 and len(outbox) == 2
     click("Disconnect")
-    click("Play factory sample")
+    click("Recording")
+    page.get_by_label("Choose video").set_input_files(
+        ROOT / "frontend/public/capping.webm"
+    )
+    click("Alerts")
     expect(page.get_by_label("Send a JPEG", exact=False)).not_to_be_checked()
+    click("Chat")
     expect(page.get_by_label("Include one JPEG", exact=False)).not_to_be_checked()
     print(
         "PASS operator voice, outage fallback, text, single JPEG, automatic JPEG, source consent reset and mail opt-out",
@@ -183,7 +254,7 @@ def exercise(browser, base):
     )
     admin.get_by_label("Status for " + recipient).select_option("no")
     apply.click()
-    expect(admin.get_by_text("Verified · Suspended", exact=False)).to_be_visible()
+    expect(row.get_by_text("Verified · Suspended", exact=False)).to_be_visible()
     page.reload()
     shows("Sign in or register")
     page.goto(base + "/account")
@@ -206,10 +277,11 @@ def main():
         "VENTURO_ADMIN_EMAIL": "admin@example.invalid",
         "VENTURO_ADMIN_PASSWORD": secrets.token_urlsafe(32),
         "NVIDIA_API_KEY": "fixture",
+        "VENTURO_DAILY_CREDITS": "5",
+        "VENTURO_TRIAL_CALLS_PER_DAY": "120",
         "RESEND_API_KEY": "fixture",
         "VENTURO_MAIL_FROM": "alerts@example.invalid",
         "ASSEMBLYAI_API_KEY": "fixture",
-        "VFG_VISION_BACKEND": "synthetic",
         "VENTURO_PROVIDER_CHECK": "",
         "MEKO_API_KEY": "",
     }
