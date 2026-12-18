@@ -1,5 +1,12 @@
 # Venturo Tech release checks · December 18, 2026
 
+## December 18 · 12:18 UTC · Administrator cloud review
+
+- Authenticated as administrator on 6d63eea. No member roles changed. The public capping-line recording stayed local. A Shift A measurement at 3 seconds showed 11.3% change against 5%. NVIDIA returned a summary, but Meko was unconfirmed. No outcome was approved and this attempt does not count as a trace.
+- The previous parser rejected any skipped source even when it requested memory alone. Use direct memory_search and require a results list. Only exact fixed labels may affect routing. An unavailable lookup passes null to the summary model.
+- After adding a conversation turn the service requests conversation_get under the owning agent. It checks the original request and response before reporting confirmation or attempting an approved memory write. The audit script still reads earlier context_search reports. New direct-search reports require the readback step. See [Meko MCP reference](https://docs.mekodata.ai/reference/mcp-server/).
+- Retest with a fresh decision. Keep the original recordings and unredacted reports private. Confirm distinct Shift A and Shift B conversations, inspect portal history and only approve a verified label. Do not count offline fixture IDs, repeat reviews or unconfirmed calls.
+
 ## December 18 · 11:39–12:00 UTC · Live desk and role guidance
 
 - Hosted revision 724a609 played a public capping-line WebM and an independent HLS test stream. At a 5% change threshold the recording yielded ten timed decisions, four escalations and zero confirmed Meko conversations. The monitoring summary counted 40 flags in 81 comparisons across seven intervals. CSV and JSON matched on six sustained incidents and one acknowledgment. No physical defect label was inferred.

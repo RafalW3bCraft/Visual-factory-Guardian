@@ -47,3 +47,13 @@ def test_local_only_report_is_not_live_evidence():
     count, text = audit([data])
     assert count == 0
     assert "10 more" in text
+
+
+def test_direct_search_and_legacy_trace_ids_are_deduplicated():
+    old = report("existing")
+    new = report("new").replace("context_search", "memory_search")
+    assert audit([new])[0] == 0
+    confirmed = new.replace(
+        "message (38 ms)", "message (38 ms) → conversation_get (41 ms)"
+    )
+    assert audit([old, confirmed, confirmed])[0] == 2

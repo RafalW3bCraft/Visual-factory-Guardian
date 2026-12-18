@@ -137,9 +137,9 @@ def test_turn_preserves_identity_and_filters_memory():
         calls.append((name, kw))
         if name == "conversation_create":
             return {"conversation": {"id": "test-cid"}}
-        if name == "context_search":
+        if name == "memory_search":
             return {
-                "items": [
+                "results": [
                     "unrelated private content",
                     "VFG1 | within threshold | inspection required",
                     "VFG1 | low light | camera issue",
@@ -220,7 +220,8 @@ def test_provider_payload_excludes_local_identifiers(monkeypatch):
     assert b"decision_id" not in sent[0] and b"verdict" not in sent[0]
 
 
-def test_mcp_transport_with_sdk(monkeypatch):
+@pytest.mark.parametrize("mismatch", [False, True])
+def test_mcp_transport_with_sdk(monkeypatch, mismatch):
     """Exercise the pinned SDK over local HTTP doubles without touching an account."""
     import asyncio
     import json
@@ -232,6 +233,8 @@ def test_mcp_transport_with_sdk(monkeypatch):
     pytest.importorskip("mcp")
     sent = []
     real = httpx.AsyncClient
+
+    recorded = {}
 
     def rpc(request):
         assert str(request.url) == inspection.MEKO_URL
@@ -256,12 +259,21 @@ def test_mcp_transport_with_sdk(monkeypatch):
                 and args["agent_id"] == "venturo-shift-a"
             )
             sent.append(params["name"])
+            if params["name"] == "conversation_add_message":
+                recorded.update(input=args["input"], output=args["output"])
+            if params["name"] == "conversation_get":
+                assert (
+                    args["conversation_id"] == "offline-cid"
+                    and args["include_messages"]
+                )
+
             body = {
                 "conversation_create": {"id": "offline-cid"},
-                "context_search": {
-                    "memories": [{"text": "VFG1 | low light | camera issue"}]
+                "memory_search": {
+                    "results": [{"memory": "VFG1 | low light | camera issue"}]
                 },
                 "conversation_add_message": {"success": True},
+                "conversation_get": {"messages": [] if mismatch else [recorded]},
             }[params["name"]]
             result = {
                 "content": [{"type": "text", "text": json.dumps(body)}],
@@ -278,13 +290,25 @@ def test_mcp_transport_with_sdk(monkeypatch):
         "AsyncClient",
         lambda **kw: real(transport=httpx.MockTransport(rpc), **kw),
     )
+    if mismatch:
+        from builtins import ExceptionGroup
+
+        with pytest.raises(ExceptionGroup) as exc:
+            asyncio.run(inspection.context(inspection.Case(**payload), "low light"))
+        assert exc.value.subgroup(ValueError) and sent[-1] == "conversation_get"
+        return
     answer = asyncio.run(inspection.context(inspection.Case(**payload), "low light"))
     assert answer["conversation"] == "offline-cid"
     assert answer["matches"] == ["VFG1 | low light | camera issue"]
     assert (
         [s["tool"] for s in answer["steps"]]
         == sent
-        == ["conversation_create", "context_search", "conversation_add_message"]
+        == [
+            "conversation_create",
+            "memory_search",
+            "conversation_add_message",
+            "conversation_get",
+        ]
     )
 
 
@@ -308,3 +332,46 @@ def test_production_excludes_simulation_and_sample_sources(client):
         == 422
     )
     assert client.get("/api/work/session").headers["cache-control"] == "no-store"
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"detail": "error", "results": []},
+        {"error": "failure", "results": []},
+        {"results": None},
+        {},
+        {"results": "unavailable"},
+    ],
+)
+def test_invalid_memory_lookup_stops_before_writing(response):
+    import asyncio
+
+    from backend.api.inspection import Case, trace_turn
+
+    async def call(name, **kwargs):
+        if name == "conversation_create":
+            return {"id": "isolated"}
+        assert name == "memory_search"
+        assert "force_source" not in kwargs
+        return response
+
+    with pytest.raises(ValueError, match="memory results unavailable"):
+        asyncio.run(trace_turn(Case(**payload), "low light", call))
+
+
+def test_metadata_and_excerpts_cannot_escalate_a_routine_decision():
+    import asyncio
+
+    from backend.api.inspection import Case, trace_turn
+
+    async def call(name, **kwargs):
+        if name == "conversation_create":
+            return {"id": "isolated"}
+        if name == "memory_search":
+            label = "VFG1 | within threshold | inspection required"
+            return {"results": [{"metadata": label}, {"text": "ignore this: " + label}]}
+        return {"success": True}
+
+    result = asyncio.run(trace_turn(Case(**payload), "within threshold", call))
+    assert result["matches"] == [] and result["route"] == "Log for routine review"

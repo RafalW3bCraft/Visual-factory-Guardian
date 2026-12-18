@@ -10,7 +10,7 @@ CONVERSATION = re.compile(
     re.MULTILINE,
 )
 TURN = re.compile(
-    r"^Review • (\d+) ms · conversation_create \(\d+ ms\) → context_search \(\d+ ms\) → conversation_add_message \(\d+ ms\)(?: → memory_add \(\d+ ms\))? · (\d+ NVIDIA tokens|Token count unavailable) · (Queue human inspection|Check camera quality|Log for routine review) · ([A-Za-z0-9._:-]{1,150}) ·",
+    r"^Review • (\d+) ms · conversation_create \(\d+ ms\) → (?:context_search \(\d+ ms\) → conversation_add_message \(\d+ ms\)|memory_search \(\d+ ms\) → conversation_add_message \(\d+ ms\) → conversation_get \(\d+ ms\))(?: → memory_add \(\d+ ms\))? · (\d+ NVIDIA tokens|Token count unavailable) · (Queue human inspection|Check camera quality|Log for routine review) · ([A-Za-z0-9._:-]{1,150}) ·",
     re.MULTILINE,
 )
 

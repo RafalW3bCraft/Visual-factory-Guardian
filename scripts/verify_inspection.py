@@ -103,8 +103,8 @@ def verify(report, media):
             steps.append({"tool": name, "duration_ms": 0})
             if name == "conversation_create":
                 return {"id": "offline-" + kw["session_id"]}
-            if name == "context_search":
-                return {"items": memory}
+            if name == "memory_search":
+                return {"results": memory}
             if name == "memory_add":
                 memory.append(kw["text"])
             return {"success": True}

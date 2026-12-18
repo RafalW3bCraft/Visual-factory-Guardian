@@ -132,26 +132,35 @@ async def trace_turn(case, signal, tool):
     if not re.fullmatch(r"[a-zA-Z0-9._:-]{1,150}", cid):
         raise ValueError("Invalid conversation identifier")
     query = "VFG1 | " + signal
-    found = await tool(
-        "context_search",
-        conversation_id=cid,
-        query=query,
-        limit=5,
-        force_source="memory",
-    )
-    if not isinstance(found, (dict, list)):
-        raise TypeError("Invalid search")
-    data = json.dumps(found, ensure_ascii=False)
-    if re.search(
-        r'"(?:status|source_status)"\s*:\s*"(?:error|failed|unavailable|skipped)"', data
+    # Only search memory. An intentionally skipped knowledge or conversation
+    # source in context_search must never invalidate a successful memory lookup.
+    found = await tool("memory_search", conversation_id=cid, query=query, limit=5)
+    if (
+        not isinstance(found, dict)
+        or found.get("error")
+        or found.get("detail")
+        or not isinstance(found.get("results"), list)
     ):
-        raise ValueError("Meko search was unavailable")
-    # Only known classifications can influence the routing decision.
-    pattern = (
-        re.escape(query)
-        + r" \| (?:camera issue|expected activity|inspection required)\b"
-    )
-    matches = list(dict.fromkeys(re.findall(pattern, data)))[:5]
+        raise ValueError("Meko memory results unavailable")
+    # Never route on provider metadata, excerpts or unrelated free-form notes.
+    matches = []
+    for item in found["results"]:
+        if isinstance(item, dict):
+            item = item.get("memory") or item.get("text") or item.get("content")
+        if (
+            isinstance(item, str)
+            and item.strip()
+            in {
+                query + " | " + label
+                for label in (
+                    "camera issue",
+                    "expected activity",
+                    "inspection required",
+                )
+            }
+            and item.strip() not in matches
+        ):
+            matches.append(item.strip())
     route = route_for(signal, matches)
     stage = "approval" if case.approved else "review"
     record = query + " | " + case.verdict if case.approved else ""
@@ -216,7 +225,11 @@ async def context(case, signal):
                         and (
                             result.get("error")
                             or result.get("success") is False
-                            or result.get("status") in ("failed", "error")
+                            or result.get("ok") is False
+                            or result.get("detail")
+                            and not result.get("success")
+                            or result.get("status")
+                            in ("failed", "error", "unavailable", "skipped")
                         )
                     ):
                         raise ValueError("Meko returned an error")
@@ -226,16 +239,42 @@ async def context(case, signal):
 
                 async def timed(name, **kw):
                     begin = time.monotonic()
-                    result = await tool(name, **kw)
+                    try:
+                        result = await tool(name, **kw)
+                    except Exception:
+                        # Only the fixed operation name may leave this boundary.
+                        print("Venturo review failed at " + name, flush=True)
+                        raise
                     steps.append(
                         {
                             "tool": name,
                             "duration_ms": round((time.monotonic() - begin) * 1000),
                         }
                     )
+                    if name == "conversation_add_message":
+                        # Require independent readback from the same agent and
+                        # conversation before counting a turn or writing memory.
+                        stored = await timed(
+                            "conversation_get",
+                            conversation_id=kw["conversation_id"],
+                            include_messages=True,
+                            limit=10,
+                        )
+                        body = json.dumps(stored, ensure_ascii=False)
+                        if kw["input"] not in body or kw["output"] not in body:
+                            print("Venturo review readback mismatch", flush=True)
+                            raise ValueError("Unconfirmed decision readback")
                     return result
 
-                turn = await trace_turn(case, signal, timed)
+                try:
+                    turn = await trace_turn(case, signal, timed)
+                except ValueError:
+                    print(
+                        "Venturo last completed step "
+                        + (steps[-1]["tool"] if steps else "none"),
+                        flush=True,
+                    )
+                    raise
                 return {**turn, "steps": steps}
 
 
@@ -255,7 +294,7 @@ async def summarize(case, signal, matches):
                 "messages": [
                     {
                         "role": "system",
-                        "content": "Summarize the supplied visual measurements and past classifications for a human inspector in two sentences. Emphasize uncertainty. You have no images or sensor data. Never infer a defect, safety, a cause or machine operating instructions.",
+                        "content": "Summarize the supplied visual measurements and past classifications for a human inspector in two sentences. Emphasize uncertainty. You have no images or sensor data. Change and threshold are percentages. Time is a position in seconds. If prior_labels is null, retrieval is unconfirmed. Never infer a defect, safety, a cause or machine operating instructions.",
                     },
                     {
                         "role": "user",
@@ -329,7 +368,7 @@ async def run_review(case: Case, flags: dict, subject: str = ""):
     if flags["nvidia"] and not case.approved:
         try:
             result["summary"] = await asyncio.wait_for(
-                summarize(case, signal, (result["context"] or {}).get("matches", [])),
+                summarize(case, signal, (result["context"] or {}).get("matches")),
                 23,
             )
         except Exception:  # noqa: BLE001 - redact third-party failures including nested SDK errors
