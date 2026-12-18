@@ -11,12 +11,14 @@ export default function Nav({
   const [open, toggle] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const current = location.pathname === "/dashboard" ? "/" : location.pathname;
-  const links = [
-    ["/", "Overview"],
-    ["/inspect", "Inspection desk"],
-    ["/inspect#assistant", "Assistant"],
-    ["/account", member ? "Workspace" : "Sign in"],
-  ];
+  const links = member
+    ? [
+        ["/", "Overview"],
+        ["/inspect", "Inspection desk"],
+        ["/inspect#assistant", "Assistant"],
+        ["/account", "Workspace"],
+      ]
+    : [["/account", "Sign in"]];
   if (member?.role === "admin") links.push(["/admin", "Admin"]);
   return (
     <header

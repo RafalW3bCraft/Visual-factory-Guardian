@@ -40,8 +40,7 @@ export async function identity(): Promise<Member | null> {
     signal: AbortSignal.timeout(10000),
   });
   if (r.status === 401) return null;
-  if (!r.ok)
-    throw Error("Workspace unavailable. Local inspection is available.");
+  if (!r.ok) throw Error("Workspace unavailable. Try again shortly.");
   return r.json();
 }
 export function download(text: string, name: string) {

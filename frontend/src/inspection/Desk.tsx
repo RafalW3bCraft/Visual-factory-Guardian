@@ -26,7 +26,7 @@ import {
 import Monitor from "./Monitor";
 import Presets from "./Presets";
 import { Run, counted } from "./session";
-import { download, guardSession, identity, type Member } from "./work";
+import { download, guardSession, type Member } from "./work";
 
 type Trace = Stats & {
   source: Kind;
@@ -170,7 +170,7 @@ function report(rows: Trace[]) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
-export default function Desk() {
+export default function Desk({ member }: { member: Member }) {
   const picker = useRef<HTMLInputElement>(null);
   const video = useRef<HTMLVideoElement>(null),
     dispose = useRef<() => void>(() => {}),
@@ -193,7 +193,6 @@ export default function Desk() {
   const [rows, setRows] = useState<Trace[]>([]),
     [agent, setAgent] = useState("shift-a"),
     [verdict, setVerdict] = useState("");
-  const [member, setMember] = useState<Member | null>(null);
   const draft = useRef<Rule | null>(null);
   const run = useRef<Run | null>(null);
   const limitRef = useRef(limit);
@@ -201,7 +200,7 @@ export default function Desk() {
     limitRef.current = limit;
   }, [limit]);
   useEffect(() => guardSession(member, stop), [member]);
-  const authorized = member?.role === "operator" || member?.role === "admin";
+  const authorized = member.role === "operator" || member.role === "admin";
   const [providers, setProviders] = useState({
       meko: false,
       nvidia: false,
@@ -262,13 +261,6 @@ export default function Desk() {
           ?.scrollIntoView({ block: "nearest" }),
       );
     refresh();
-    identity()
-      .then(setMember)
-      .catch(() =>
-        setProblem(
-          "Workspace unavailable. Local inspection remains available.",
-        ),
-      );
     fetch("/api/v1/providers")
       .then((r) => {
         if (!r.ok) throw Error();
@@ -528,7 +520,7 @@ export default function Desk() {
           headers: {
             "Content-Type": "application/json",
             ...(authorized
-              ? { "X-Venturo-User": String(member?.id) }
+              ? { "X-Venturo-User": String(member.id) }
               : { Authorization: "Bearer " + access }),
           },
           body: JSON.stringify({
@@ -900,26 +892,24 @@ export default function Desk() {
                 Flags visual changes and image quality. A technician must verify
                 defects and equipment condition.
               </p>
-              {member && (
-                <Presets
-                  key={member.id}
-                  uid={member.id}
-                  running={!!kind}
-                  current={{ source: tab, zone, threshold: limit }}
-                  apply={(p) => {
-                    if (kind) return;
-                    setProblem("");
-                    setTab(p.source);
-                    setUrl("");
-                    setDevice("");
-                    setLimit(p.threshold);
-                    setZone(p.zone);
-                    document
-                      .getElementById("source-controls")
-                      ?.scrollIntoView({ block: "start" });
-                  }}
-                />
-              )}
+              <Presets
+                key={member.id}
+                uid={member.id}
+                running={!!kind}
+                current={{ source: tab, zone, threshold: limit }}
+                apply={(p) => {
+                  if (kind) return;
+                  setProblem("");
+                  setTab(p.source);
+                  setUrl("");
+                  setDevice("");
+                  setLimit(p.threshold);
+                  setZone(p.zone);
+                  document
+                    .getElementById("source-controls")
+                    ?.scrollIntoView({ block: "start" });
+                }}
+              />
             </aside>
             <section className="dg-audit" id="decisions">
               <div className="dg-strip">

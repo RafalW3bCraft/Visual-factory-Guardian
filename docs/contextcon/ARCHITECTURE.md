@@ -6,7 +6,7 @@ Status on December 17, 2026 — supervised single-site pilot.
 
 ## Hosted application
 
-The release uses backend.api.hosted with explicit page routes and static asset directories. The overview and /dashboard request the current session and, for a signed-in user, that user's measurements. The historical scenario service is outside the runtime image. Vite builds only the product entry point and publishes an explicit media allowlist. The licensed test video stays in the checkout for local verification. Do not use the legacy development server for a deployment.
+The release uses backend.api.hosted with explicit page routes and static asset directories. The overview, dashboard, inspection desk and assistant require an active session. The administration page also requires the admin role. Signed-out visitors are directed to /account. Registration, login, session status, readiness and published static material remain public. Each service router requires a session before it can handle a request. The historical scenario service is outside the runtime image. Vite builds only the product entry point and publishes an explicit media allowlist. The licensed test video stays in the checkout for local verification. Do not use the legacy development server for a deployment.
 
 Readiness checks for a built UI. Check database access and provider responses independently. See the [release gates](RELEASE.md).
 

@@ -601,3 +601,57 @@ def test_reported_quiet_requires_usable_view(clients):
         assert u.post("/api/work/event", json={**data, **change}).status_code == 422
     assert "unconfirmed" in u.post("/api/work/event", json=data).json()["detail"]
     assert u.get("/api/work/events").json()[0]["signal"] == "low motion"
+
+
+@pytest.mark.parametrize("path", ["/", "/dashboard", "/inspect", "/admin"])
+def test_signed_out_pages_require_an_account(path):
+    with TestClient(app, base_url=origin, follow_redirects=False) as client:
+        response = client.get(path)
+        assert response.status_code == 303
+        assert response.headers["location"].startswith("/account?next=")
+        assert "no-store" in response.headers["cache-control"]
+
+
+def test_signed_out_services_are_closed(monkeypatch):
+    monkeypatch.delenv("VENTURO_ORIGIN", raising=False)
+    with TestClient(app, base_url=origin, headers={"origin": origin}) as client:
+        for path in ("me", "events", "presets", "users", "credits", "sessions"):
+            assert client.get("/api/work/" + path).status_code == 401
+        for path in (
+            "assist",
+            "credits/assist",
+            "dictation",
+            "review",
+            "voice",
+            "event",
+        ):
+            assert client.post("/api/work/" + path, json={}).status_code == 401
+        assert client.get("/api/v1/providers").status_code == 401
+        assert client.post("/api/v1/review", json={}).status_code == 401
+
+
+def test_desk_requires_an_active_session(clients, tmp_path, monkeypatch):
+    from backend.api import hosted
+
+    monkeypatch.setattr(hosted, "DIST", tmp_path)
+    (tmp_path / "index.html").write_text("workspace")
+    user, admin = clients
+    user.follow_redirects = False
+    assert user.get("/account").status_code == 200
+    assert (
+        user.get("/inspect?source=camera").headers["location"]
+        == "/account?next=inspect&source=camera"
+    )
+    assert user.post("/api/work/register", json=creds).status_code == 200
+    for path in ("/", "/dashboard", "/inspect", "/api/v1/providers"):
+        assert user.get(path).status_code == 200
+    assert user.get("/admin").status_code == 403
+    login_admin(admin)
+    assert admin.get("/admin").status_code == 200
+    assert user.post("/api/work/logout", json={}).is_success
+    assert user.get("/inspect").status_code == 303
+    uid = user.post("/api/work/login", json=creds).json()["id"]
+    with ws.database() as db:
+        db.execute("UPDATE vt_sessions SET expires=now() WHERE uid=%s", (uid,))
+    assert user.get("/inspect").status_code == 303
+    assert user.get("/api/v1/providers").status_code == 401

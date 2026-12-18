@@ -8,7 +8,7 @@ import {
   ClipboardList,
 } from "lucide-react";
 import Nav from "./Nav";
-import { identity, guardSession, request, type Member } from "./work";
+import { guardSession, request, type Member } from "./work";
 type Reading = {
   id: number;
   created: string;
@@ -21,47 +21,29 @@ const sources = [
   ["camera", "Device camera", "Use a built-in or USB camera", Camera],
   ["gateway", "Network CCTV", "Connect a secure HTTPS feed", Cctv],
 ] as const;
-export default function Overview() {
-  const [me, setMe] = useState<Member | null>();
-  const [rows, setRows] = useState<Reading[]>([]);
+export default function Overview({ me }: { me: Member }) {
+  const [rows, setRows] = useState<Reading[]>();
   const [error, setError] = useState(false);
   const [revision, refresh] = useState(0);
   useEffect(() => {
     let live = true;
     setError(false);
-    setRows([]);
-    setMe(undefined);
-    async function load() {
-      try {
-        const member = await identity();
-        if (!live) return;
-        const history = member
-          ? await request<Reading[]>("events", undefined, member.id)
-          : [];
-        if (live) {
-          setRows(history);
-          setMe(member);
-        }
-      } catch {
+    setRows(undefined);
+    request<Reading[]>("events", undefined, me.id)
+      .then((history) => {
+        if (live) setRows(history);
+      })
+      .catch(() => {
         if (live) setError(true);
-      }
-    }
-    void load();
+      });
     const retry = () => refresh((n) => n + 1);
     window.addEventListener("online", retry);
     return () => {
       live = false;
       window.removeEventListener("online", retry);
     };
-  }, [revision]);
-  useEffect(
-    () =>
-      guardSession(me ?? null, () => {
-        setMe(null);
-        setRows([]);
-      }),
-    [me],
-  );
+  }, [me.id, revision]);
+  useEffect(() => guardSession(me, () => setRows(undefined)), [me]);
   return (
     <div className="desk overview">
       <Nav member={me} />
@@ -96,20 +78,11 @@ export default function Overview() {
           </h2>
           {error ? (
             <div role="alert">
-              History is unavailable. You can still inspect local recordings.{" "}
+              History is unavailable.{" "}
               <button onClick={() => refresh((n) => n + 1)}>Retry</button>
             </div>
-          ) : me === undefined ? (
-            <p role="status">Checking your session…</p>
-          ) : !me ? (
-            <div>
-              <p>
-                Sign in to save readings, manage alerts and try NVIDIA with
-                daily credits. Request extras from your workspace. No
-                subscription.
-              </p>
-              <a href="/account">Open workspace ↗</a>
-            </div>
+          ) : !rows ? (
+            <p role="status">Loading observations…</p>
           ) : (
             <>
               {rows.length ? (

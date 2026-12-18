@@ -16,7 +16,12 @@ export default defineConfig({
   webServer: {
     command:
       "python -m uvicorn backend.api.hosted:app --app-dir .. --host 127.0.0.1 --port 4173 --no-access-log",
-    url: "http://127.0.0.1:4173",
-    reuseExistingServer: !process.env.CI,
+    url: "http://127.0.0.1:4173/readyz",
+    reuseExistingServer: false,
+    env: {
+      DATABASE_URL: process.env.TEST_DATABASE_URL || "",
+      VENTURO_ORIGIN: "",
+      VENTURO_PROVIDER_CHECK: "",
+    },
   },
 });

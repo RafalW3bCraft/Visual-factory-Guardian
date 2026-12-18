@@ -1,5 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
+import { register } from "./account";
+
+test.beforeEach(async ({ page }) => {
+  await register(page);
+});
+
 for (const width of [390, 1363]) {
   test("Assistant controls the desk at " + width, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 850 });

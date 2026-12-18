@@ -28,6 +28,13 @@ def client(monkeypatch):
     for name in ("MEKO_API_KEY", "MEKO_DATAPACK_ID", "NVIDIA_API_KEY"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("VFG_OPERATOR_TOKEN", key)
+    # Isolate provider tests from the database. The hosted access boundary is
+    # exercised without overrides in test_workspace.py.
+    from backend.api import workspace
+
+    monkeypatch.setitem(
+        app.dependency_overrides, workspace.session, lambda: {"role": "operator"}
+    )
     with TestClient(app) as client:
         yield client
 

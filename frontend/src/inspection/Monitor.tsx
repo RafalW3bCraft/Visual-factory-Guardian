@@ -16,7 +16,7 @@ type Params = {
   draft: RefObject<Rule | null>;
   capture: () => boolean;
   report: () => boolean;
-  me: Member | null;
+  me: Member;
   stats: Stats;
   zone: Zone;
   threshold: number;
@@ -247,11 +247,9 @@ export default function Monitor({
       return false;
     attach(false);
     answer(
-      !me
-        ? "Sign in as an operator or administrator for Meko cloud review. As a guest you can capture decisions and export a local report."
-        : me.role === "viewer"
-          ? "You’re a viewer. You can capture decisions and export a local report. Meko cloud review requires operator or administrator access. Ask your administrator for operator access, then sign in again. Trial credits do not change your role."
-          : "Your role permits cloud review. With Meko configured, capture a decision, select it in the log and choose Review selected decision. This shares measurements and a shift label. Verify the outcome before saving it to memory.",
+      me.role === "viewer"
+        ? "You’re a viewer. You can capture decisions and export a local report. Meko cloud review requires operator or administrator access. Ask your administrator for operator access, then sign in again. Trial credits do not change your role."
+        : "Your role permits cloud review. With Meko configured, capture a decision, select it in the log and choose Review selected decision. This shares measurements and a shift label. Verify the outcome before saving it to memory.",
       "Venturo · Access help · Local",
     );
     return true;
@@ -1000,7 +998,6 @@ export default function Monitor({
                   {pending ? "Reviewing…" : "Ask NVIDIA"}
                 </button>
               )}
-              {!me && <a href="/account">Sign in or register</a>}
             </div>
             {credits && (
               <Credits
@@ -1020,11 +1017,7 @@ export default function Monitor({
               {me?.nim
                 ? "Enter runs locally. NVIDIA receives your question, readings and up to three prior NVIDIA exchanges."
                 : "Enter runs local commands. "}
-              {!me
-                ? "Sign in for daily NVIDIA credits."
-                : !me.nim
-                  ? " Cloud AI unavailable."
-                  : ""}
+              {!me.nim && " Cloud AI unavailable."}
             </p>
             {me?.dictation && (
               <Dictate
@@ -1170,33 +1163,24 @@ export default function Monitor({
             <Volume2 size={16} />
             Read replies on device or chime
           </label>
-          {me ? (
-            <>
-              <label>
-                <input
-                  disabled={!kind}
-                  type="checkbox"
-                  checked={monitor}
-                  onChange={(e) => watch(e.target.checked)}
-                />
-                Save flagged measurements to my workspace{" "}
-                {canMail ? "and email me" : ""}
-              </label>
-              <p>
-                {canMail
-                  ? "Flagged saves can email your verified address."
-                  : me.mail
-                    ? "Verify and enable email in your workspace."
-                    : "Email sender unavailable."}{" "}
-                <a href="/account">Notification settings</a>
-              </p>
-            </>
-          ) : (
-            <p>
-              <a href="/account">Sign in or register</a> for saved readings and
-              email preferences.
-            </p>
-          )}
+          <label>
+            <input
+              disabled={!kind}
+              type="checkbox"
+              checked={monitor}
+              onChange={(e) => watch(e.target.checked)}
+            />
+            Save flagged measurements to my workspace{" "}
+            {canMail ? "and email me" : ""}
+          </label>
+          <p>
+            {canMail
+              ? "Flagged saves can email your verified address."
+              : me.mail
+                ? "Verify and enable email in your workspace."
+                : "Email sender unavailable."}{" "}
+            <a href="/account">Notification settings</a>
+          </p>
           {operator && me?.nim && (
             <label>
               <input

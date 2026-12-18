@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from threading import Thread
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -30,10 +30,11 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None,
 )
-app.include_router(router)
-app.include_router(workspace.router)
-app.include_router(support.router)
-app.include_router(credits.router)
+app.include_router(workspace.auth_router)
+# Require a live session by default, including for provider metadata and local review.
+# FastAPI reuses this dependency for the existing operator/admin role checks.
+for protected in (router, workspace.router, support.router, credits.router):
+    app.include_router(protected, dependencies=[Depends(workspace.session)])
 
 
 @app.exception_handler(RequestValidationError)
@@ -123,13 +124,27 @@ def current_member(request: Request):
         raise
 
 
-@app.get("/", include_in_schema=False)
 @app.get("/account", include_in_schema=False)
+def account():
+    return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/", include_in_schema=False)
 @app.get("/admin", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 @app.get("/inspect", include_in_schema=False)
-def dashboard():
-    return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-cache"})
+def dashboard(request: Request):
+    member = current_member(request)
+    path = request.url.path
+    if not member:
+        target = "/account?next=" + (path.lstrip("/") or "dashboard")
+        source = request.query_params.get("source")
+        if path == "/inspect" and source in ("file", "camera", "gateway"):
+            target += "&source=" + source
+        return RedirectResponse(target, 303, headers={"Cache-Control": "no-store"})
+    if path == "/admin":
+        workspace.admin(member)
+    return account()
 
 
 @app.get("/favicon.svg", include_in_schema=False)

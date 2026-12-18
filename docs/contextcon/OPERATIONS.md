@@ -2,7 +2,7 @@
 
 [Venturo Assistant · operator workflow, monitoring limits and deployment checks](ASSISTANT.md)
 
-Open [the desk](https://venturo.cv/inspect). Use only media you have permission to inspect. Check a known recording before connecting a line. The [overview](https://venturo.cv/dashboard) shows your saved observations after sign-in. If history is unavailable, retry after reconnecting.
+[Sign in or register](https://venturo.cv/account) before opening [the desk](https://venturo.cv/inspect). Use only media you have permission to inspect. Check a known recording before connecting a line. The [overview](https://venturo.cv/dashboard) shows your saved observations after sign-in. If history is unavailable, retry after reconnecting.
 
 ## Source setup
 

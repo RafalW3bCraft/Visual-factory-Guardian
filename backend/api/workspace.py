@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 from .inspection import nim_key
 
+auth_router = APIRouter(prefix="/api/work")
 router = APIRouter(prefix="/api/work")
 initialized = False
 lock = threading.Lock()
@@ -63,9 +64,7 @@ CREATE TABLE IF NOT EXISTS vt_events (
 def database():
     global initialized
     if not os.getenv("DATABASE_URL"):
-        raise HTTPException(
-            503, "Account storage is offline. Local inspection is available."
-        )
+        raise HTTPException(503, "Account storage is offline. Try again shortly.")
     try:
         with psycopg.connect(
             os.environ["DATABASE_URL"], connect_timeout=5, row_factory=dict_row
@@ -230,7 +229,7 @@ def issue(db, u, response):
     return profile(u)
 
 
-@router.post("/register")
+@auth_router.post("/register")
 def register(data: Login, response: Response):
     throttle("registration", 20)
     if data.email != owner():
@@ -246,7 +245,7 @@ def register(data: Login, response: Response):
     raise HTTPException(409, "Address unavailable. Sign in or use another email.")
 
 
-@router.post("/login")
+@auth_router.post("/login")
 def login(data: Login, response: Response):
     throttle("logins", 50)
     throttle(("auth", digest(data.email)), 8)

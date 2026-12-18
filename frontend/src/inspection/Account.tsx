@@ -32,6 +32,23 @@ type User = Member & { enabled: boolean };
 type Audit = { created: string; actor: number; target: number; action: string };
 const date = (s: string) => new Date(s).toLocaleString();
 const isAdmin = location.pathname === "/admin";
+// Only restore known app destinations. Never navigate to an arbitrary URL.
+function destination(role: Member["role"]) {
+  const params = new URLSearchParams(location.search);
+  const next = params.get("next");
+  if (next === "dashboard") return "/dashboard";
+  if (next === "admin") return role === "admin" ? "/admin" : "/account";
+  if (next !== "inspect") return null;
+  const source = params.get("source");
+  const query =
+    source && ["file", "camera", "gateway"].includes(source)
+      ? "?source=" + source
+      : "";
+  return (
+    "/inspect" + query + (location.hash === "#assistant" ? "#assistant" : "")
+  );
+}
+
 export default function Account() {
   const [user, setUser] = useState<Member | null>(),
     [creating, create] = useState(false),
@@ -54,6 +71,11 @@ export default function Account() {
       setSessions([]);
       setUsers([]);
       setAudit([]);
+      return;
+    }
+    const target = !isAdmin && destination(me.role);
+    if (target) {
+      location.replace(target);
       return;
     }
     if (isAdmin && me.role === "admin") {
@@ -209,7 +231,10 @@ export default function Account() {
                   {creating ? "Use an existing account" : "Create account"}
                 </button>
               )}
-              <a href="/inspect">Try a recording without signing in</a>
+              <p>
+                Sign in or create an account to use the inspection desk and
+                assistant.
+              </p>
             </form>
           </div>
         ) : (
