@@ -356,6 +356,33 @@ async def context(case, signal):
                 return {**turn, "steps": steps}
 
 
+REVIEW_STEPS = {
+    "REPLAY": "Review the frames immediately before and after this capture.",
+    "LIGHTING": "Check the image for shadows or glare.",
+    "FOCUS": "Check whether the inspection area is in focus.",
+    "COMPARE": "Compare the capture with a known normal cycle.",
+}
+
+
+def review_text(case: Case, signal: str, matches: list[str] | None, choice: str) -> str:
+    # The model can select one suggestion. It cannot supply measurements,
+    # lookup status, a verdict, or instructions for operating machinery.
+    step = REVIEW_STEPS.get(choice.strip().upper())
+    if not step:
+        raise ValueError("Unrecognized review step")
+    if matches is None:
+        memory = "Meko lookup unconfirmed."
+    elif not matches:
+        memory = "Meko returned no matching prior label."
+    else:
+        labels = ", ".join(label.rsplit(" | ", 1)[-1] for label in matches)
+        memory = f"Meko found earlier labels ({labels}). Assess this event separately."
+    return (
+        f"At {case.time}s, {signal} with {case.change}% change "
+        f"and a {case.threshold}% threshold. {memory} Suggested check — {step}"
+    )
+
+
 async def summarize(case, signal, matches):
     model = os.getenv("NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b")
     async with httpx.AsyncClient(timeout=20) as client:
@@ -372,7 +399,7 @@ async def summarize(case, signal, matches):
                 "messages": [
                     {
                         "role": "system",
-                        "content": "Summarize the supplied visual measurements and past classifications for a human inspector in two sentences. Emphasize uncertainty. You have no images or sensor data. Change and threshold are percentages. Time is a position in seconds. If prior_labels is null, retrieval is unconfirmed. Never infer a defect, safety, a cause or machine operating instructions.",
+                        "content": "Select the next visual check for a human inspector. REPLAY for motion, LIGHTING for light or glare, FOCUS for poor detail, COMPARE for a baseline comparison. Reply with exactly one word from REPLAY, LIGHTING, FOCUS, COMPARE.",
                     },
                     {
                         "role": "user",
@@ -387,16 +414,17 @@ async def summarize(case, signal, matches):
                         ),
                     },
                 ],
-                "max_tokens": 640,
-                "temperature": 0.15,
+                "max_tokens": 32,
+                "temperature": 0,
             },
         )
         response.raise_for_status()
         data = response.json()
         text = data["choices"][0]["message"]["content"].strip()
-        if not text or "<think>" in text:
-            raise ValueError("Missing final response")
-        return {"text": text[:900], "tokens": data.get("usage", {}).get("total_tokens")}
+        return {
+            "text": review_text(case, signal, matches, text),
+            "tokens": data.get("usage", {}).get("total_tokens"),
+        }
 
 
 @router.post("/review")

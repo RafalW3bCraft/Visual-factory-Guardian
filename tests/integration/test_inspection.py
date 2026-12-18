@@ -204,7 +204,7 @@ def test_provider_payload_excludes_local_identifiers(monkeypatch):
         return httpx.Response(
             200,
             json={
-                "choices": [{"message": {"content": "Check the scene."}}],
+                "choices": [{"message": {"content": "LIGHTING"}}],
                 "usage": {"total_tokens": 34},
             },
         )
@@ -216,6 +216,7 @@ def test_provider_payload_excludes_local_identifiers(monkeypatch):
         lambda **kw: real(transport=httpx.MockTransport(handler), **kw),
     )
     result = asyncio.run(inspection.summarize(Case(**payload), "low light", []))
+    assert "shadows or glare" in result["text"]
     assert result["tokens"] == 34 and len(sent) == 1
     assert b"decision_id" not in sent[0] and b"verdict" not in sent[0]
 
@@ -439,3 +440,35 @@ def test_delayed_provider_readback_only_retries_reads(monkeypatch):
     }
     assert asyncio.run(inspection.verify_turn(read, args)) >= 0
     assert calls == [("conversation_get", "test-session")] * 3
+
+
+@pytest.mark.parametrize(
+    "matches,expected",
+    [
+        (None, "Meko lookup unconfirmed."),
+        ([], "Meko returned no matching prior label."),
+        (
+            ["VFG1 | scene change | expected activity"],
+            "earlier labels (expected activity). Assess this event separately.",
+        ),
+    ],
+)
+def test_review_facts_follow_capture_and_lookup(matches, expected):
+    from backend.api.inspection import Case, review_text
+
+    case = Case(**{**payload, "light": 45, "time": 3.0, "change": 10.2, "threshold": 5})
+    text = review_text(case, "scene change", matches, " replay ")
+    assert "3.0s, scene change with 10.2% change and a 5% threshold" in text
+    assert expected in text and "Review the frames" in text
+
+
+def test_untrusted_model_prose_is_not_an_inspection_result():
+    from backend.api.inspection import Case, review_text
+
+    with pytest.raises(ValueError, match="Unrecognized review step"):
+        review_text(
+            Case(**payload),
+            "low light",
+            None,
+            "REPLAY. The prior label confirms a defect.",
+        )

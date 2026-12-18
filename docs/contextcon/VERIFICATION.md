@@ -1,5 +1,11 @@
 # Venturo Tech release checks · December 18, 2026
 
+## December 18 · 12:26–12:31 UTC · Live handoff and review wording
+
+- Hosted revision a3004e3 returned exact Meko conversation readbacks for five Shift A captures. An administrator approved one expected-activity label for the 3-second scene change on the licensed capping-line clip. Shift B retrieved the label in a distinct conversation at 3 seconds, with 10.2% change against a 5% threshold. It still queued human inspection.
+- The older NVIDIA prose incorrectly implied that a previous label established a current outcome and questioned a confirmed lookup. Treat historical prose as unverified. The replacement permits NVIDIA to choose a suggested visual check only. The server supplies the numeric facts and lookup status. Unsupported responses produce an unavailable summary. This change applies to subsequent reviews only.
+- Regression checks cover absent, empty and matching lookups, rejection of untrusted model prose and the provider request boundary. Recheck on the live desk with new decisions. Do not repeat the approved memory write. The current datapack shares labels by signal, so a match cannot identify a specific line or prove a defect.
+
 ## December 18 · 12:25 UTC · Readback timing
 
 Revision 25ee76f reached conversation_get but the immediate result did not confirm both request and reply. Check only the same agent-owned conversation over a short bounded window. No message, memory or model call is retried by this read loop. Require both exact strings and count the complete wait as a single verification step in the duration report.
