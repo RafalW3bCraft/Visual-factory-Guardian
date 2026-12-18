@@ -1,5 +1,13 @@
 # Venturo Tech release checks · December 18, 2026
 
+## December 18 · 12:32–12:36 UTC · Cross-shift audit
+
+- Render deployed 68c121e at 12:32:50 UTC. Four new Shift B lookups on venturo.cv returned measured facts, the confirmed lookup state and a bounded suggestion. At 9 and 17 seconds there were no matches. At 11 and 13 seconds, changes of 5.3% and 6.1% retrieved the approved label and still queued human inspection. The browser console captured repeated browser extension metadata errors, with no other error type in the inspected Shift B log.
+- Two local exports each held ten captures. scripts/trace_audit.py counted ten distinct decision and conversation pairs, five per shift, with five inspection and five routine routes. Three unconfirmed review attempts were excluded. The 3-second Shift A review and approval share one conversation. No second approval occurred. The other ten captures had no confirmed cloud review.
+- Matched all ten pairs by fingerprint to the Venturo Tech Meko portal. Checked shift, time, change, prior labels and route. The portal listed ten conversations and one exact VFG1 memory from Shift A. It also extracts session memories automatically. The app reports MCP timings, while portal decision traces describe provider processing. Do not conflate them. The same clip was replayed twice, with no field accuracy inference.
+- The build, type checks, changed Python lint, 45 frontend tests, 11 product browser tests and 179 Python tests passed. Two optional integrations skipped without local credentials. Coverage was 855/974 statements (88%) across six hosted API modules. Local verification scripts passed for inspection, workspace and alerts with isolated storage and provider doubles. The lazy HLS chunk still triggers a build warning.
+- Next audit should verify guest recovery on the deployed revision and live mobile workflows. Confirm site-specific label isolation, retention and recovery before real plant use. Keep gate 25 open until eligibility and signed-out access to the presentation and video are verified. Retain only approved, redacted evidence for public use.
+
 ## December 18 · 12:26–12:31 UTC · Live handoff and review wording
 
 - Hosted revision a3004e3 returned exact Meko conversation readbacks for five Shift A captures. An administrator approved one expected-activity label for the 3-second scene change on the licensed capping-line clip. Shift B retrieved the label in a distinct conversation at 3 seconds, with 10.2% change against a 5% threshold. It still queued human inspection.

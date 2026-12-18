@@ -24,10 +24,14 @@ In the [timed test](timed-shift.txt), the sample at 18.5 seconds had adequate li
 - The browser reads a local file, a device camera or a trusted HTTPS gateway. It samples frames locally, computes measurements, applies ordered quality rules and assigns a decision ID. The default review sends measurements. A separate, explicit operator choice can send JPEG previews to NVIDIA. Camera credentials stay at the gateway.
 - Shift A and Shift B use separate agent IDs for cloud review. The review service reconstructs the signal and asks Meko for a small set of outcomes for that signal. A matching prior inspection request can escalate an otherwise routine entry. A matching camera issue can trigger a camera check. New visibility problems and scene changes always require attention.
 - The service reconnects to the same Meko session for the same decision, shift and measurements. The conversation includes the evidence, route and any prior labels. Approval requires a successful review and an operator-selected outcome. Only the approval path calls the memory write tool. The service cannot prevent provider-side extraction of facts from saved turns.
-- Optional NVIDIA NIM summarizes measurements and prior labels as text. Its output never drives the route. The audit includes provider tool timings and reported token totals when available. No dollar cost estimate is inferred.
+- NVIDIA NIM can select a suggested check from four choices. The server supplies the measurements and lookup status. Its output never drives the route. The audit includes provider tool timings and reported token totals when available. No dollar cost estimate is inferred.
 - Playback is a local seek while the original recording is still attached. Cloud recovery retries the same decision using a stable session and message seed. A process-local guard rejects repeat approval attempts for an hour. Check the actual datapack after any uncertain write. No durable exactly-once guarantee is made.
 
-## Required live proof before submission
+## Live evidence on December 18
+
+On the licensed replay, Shift A saw 11.3% change at three seconds against a 5% threshold. The approved outcome was expected activity. Shift B measured 10.2% at the same position, retrieved that earlier label and kept the new event queued for a person. This was a second playback of the same clip. It shows context transfer, with no claim of independent fault validation. The [audit](VERIFICATION.md) reconciled five conversations per shift. Keep raw IDs private. Do not repeat the memory write for a recording.
+
+## Reproduction guide and outstanding submission work
 
 Use an isolated Meko datapack and an authorized operator. Keep tokens and portal credentials out of the recording. Record the following only after completing the [provider setup](OPERATIONS.md).
 
