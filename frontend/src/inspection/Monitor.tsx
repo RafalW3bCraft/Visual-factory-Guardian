@@ -1,3 +1,4 @@
+import { Credits } from "./Credits";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { AudioLines, Bell, ScanEye, SlidersHorizontal } from "lucide-react";
 import { type Kind, type Stats, type Zone, signal } from "./signals";
@@ -196,7 +197,7 @@ export default function Monitor({
       window.speechSynthesis.speak(words);
     }
   }
-  async function consult(prompt: string, include: boolean) {
+  async function consult(prompt: string, include: boolean, spend?: boolean) {
     if (pending) return;
     propose(null);
     wait(true);
@@ -205,8 +206,8 @@ export default function Monitor({
       const jpeg = include && ready ? preview(video.current!, zone) : undefined;
       if (include && !jpeg) throw Error("Start your source to share a frame.");
       const result = await request<{ model: string; answer: string }>(
-        "assist",
-        { question: prompt, case: ready ? current() : undefined, jpeg },
+        spend === undefined ? "assist" : "credits/assist",
+        { question: prompt, case: ready ? current() : undefined, jpeg, spend },
         me?.id,
       );
       answer(
@@ -247,6 +248,12 @@ export default function Monitor({
     const q = question.trim().toLowerCase();
     const action = instruction(q);
     propose(null);
+    if (/^(hi|hello|hey)[!.]?$/.test(q)) {
+      answer(
+        "Hi! I can open a recording, set up CCTV or calibrate your source. Use Ask NVIDIA for cloud analysis when signed in.",
+      );
+      return;
+    }
     if (action) {
       if (!ready && !action.stop) {
         answer("Play a source first, then request this change.");
@@ -346,7 +353,7 @@ export default function Monitor({
     }
   }, [stats.samples, playing]);
   return (
-    <div className="vt-monitor">
+    <div className="vt-monitor" id="assistant">
       <small>LINE ASSISTANT</small>
       <h2>Monitor this source</h2>
       <p>
@@ -451,12 +458,12 @@ export default function Monitor({
           </button>
         )}
       </div>
-      {operator && me?.nim ? (
+      {me?.nim ? (
         <>
           <p>
-            Ask NVIDIA sends your question and current measurements. Leave
-            passwords, addresses and personal data out. Only share authorized
-            frames.
+            Enter runs local help. Ask NVIDIA sends your question and current
+            measurements. Leave passwords, addresses and personal data out. Only
+            share authorized frames.
           </p>
           <label>
             <input
@@ -467,22 +474,43 @@ export default function Monitor({
             />
             Include one JPEG of the selected view with my question
           </label>
-          <label>
-            <input
-              type="checkbox"
-              disabled={!kind}
-              checked={analyze}
-              onChange={(e) => scan(e.target.checked)}
-            />
-            Send a JPEG and measurements to NVIDIA on sustained flags, at most
-            once per minute
-          </label>
+          {operator && (
+            <label>
+              <input
+                type="checkbox"
+                disabled={!kind}
+                checked={analyze}
+                onChange={(e) => scan(e.target.checked)}
+              />
+              Send a JPEG and measurements to NVIDIA on sustained flags, at most
+              once per minute
+            </label>
+          )}
         </>
       ) : (
         <p>
-          Local help can select a source or calibrate the threshold. Cloud image
-          review requires operator access and a configured NVIDIA key.
+          Local help can select a source or calibrate the threshold.{" "}
+          {me ? (
+            "Cloud AI is currently unavailable."
+          ) : (
+            <a href="/account">Sign in for daily NVIDIA trial credits.</a>
+          )}
         </p>
+      )}
+      {me?.role === "viewer" && (
+        <Credits
+          key={me.id}
+          user={me}
+          pending={pending}
+          send={async (spend) => {
+            if (!question.trim()) {
+              answer("Type a question before using a credit.");
+              return;
+            }
+            await consult(question.trim(), image, spend);
+            attach(false);
+          }}
+        />
       )}
       {proposal && (
         <div className="vt-controls">

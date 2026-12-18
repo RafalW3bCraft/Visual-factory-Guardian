@@ -11,7 +11,7 @@ WORKDIR /app
 COPY requirements-render.txt ./
 RUN pip install --no-cache-dir -r requirements-render.txt
 COPY backend/__init__.py backend/
-COPY backend/api/__init__.py backend/api/hosted.py backend/api/workspace.py backend/api/support.py backend/api/checks.py backend/api/inspection.py backend/api/
+COPY backend/api/__init__.py backend/api/hosted.py backend/api/credits.py backend/api/workspace.py backend/api/support.py backend/api/checks.py backend/api/inspection.py backend/api/
 COPY --from=assets /ui/dist/ frontend/dist/
 USER 10001:10001
 EXPOSE 10000

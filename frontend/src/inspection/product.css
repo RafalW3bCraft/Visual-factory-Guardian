@@ -311,3 +311,65 @@ body:has(.desk) {
     font-size: 21px;
   }
 }
+.desk .vt-credit {
+  background: #f3faef;
+  border: 1px solid #bfd7b7;
+  border-radius: 16px;
+  padding: clamp(14px, 3vw, 23px);
+  margin: 18px 0;
+  overflow-wrap: anywhere;
+}
+.credit-line,
+.credit-totals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.credit-totals {
+  justify-content: flex-start;
+  gap: 14px;
+  margin: 14px 0;
+}
+.credit-totals div {
+  padding: 10px 15px;
+  border-radius: 12px;
+  color: #1d472c;
+  background: white;
+  border: 1px solid #cddfc9;
+}
+.credit-totals b {
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  display: block;
+}
+.desk .vt-credit p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #36523a;
+  margin: 10px 0;
+}
+.desk .vt-credit summary {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 700;
+  padding: 10px 0;
+}
+.desk .vt-credit input[type="number"] {
+  display: block;
+  max-width: 120px;
+  margin-top: 6px;
+}
+.desk .credit-refresh {
+  font-size: 13px;
+  padding: 8px 12px;
+}
+.credit-item {
+  border-top: 1px solid #bfd7b7;
+  padding-top: 12px;
+}
+#assistant {
+  scroll-margin-top: 24px;
+}

@@ -103,8 +103,9 @@ export default function Overview() {
           ) : !me ? (
             <div>
               <p>
-                Sign in to save readings, manage alerts and review previous
-                inspections.
+                Sign in to save readings, manage alerts and try NVIDIA with
+                daily credits. Request extras from your workspace. No
+                subscription.
               </p>
               <a href="/account">Open workspace ↗</a>
             </div>

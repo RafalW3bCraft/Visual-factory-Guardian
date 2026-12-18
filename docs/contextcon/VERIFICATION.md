@@ -1,4 +1,10 @@
-# Venturo Tech release checks · December 17, 2026
+# Venturo Tech release checks · December 18, 2026
+
+## December 18 · 06:23 UTC · Daily viewer credits
+
+- [Trial terms and operations](CREDITS.md). TypeScript, Vite, Prettier and Ruff on changed modules passed. The lazy HLS chunk still produces a size warning. 41 frontend tests, five responsive Playwright checks and 160 Python tests passed. Two optional legacy tests skipped without .env. Statement coverage was 87% for the six hosted API modules and 95% for credits.
+- Disposable PostgreSQL covered refill, exhaustion, stale follow-ups, approved extra spending order, failed inference, isolation, invalid amounts, the site cap and racing grants and calls. Local Chromium ran scripts/verify_workspace.py and scripts/verify_alerts.py. A mobile viewer asked twice in one minute, requested extras and retained the grant after admin review. Provider calls used doubles.
+- Next check the deployed sign-up prompt, then verify one real viewer question with an authorized account and confirm its debit. Retest a grant after a database restore before relying on persistent balances. These results do not change the historical 14/25 release baseline or establish real provider delivery or field accuracy.
 
 ## December 17 · 18:06–18:15 UTC · Product build
 

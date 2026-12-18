@@ -2,6 +2,12 @@
 
 Track 07, Show Your Work. Baseline c97c6ec8, before ContextCon changes. The existing AMD scenario, industrial artwork, frontend and Python analysis engine remain separately identifiable. Confirm reuse eligibility with the organizers before entering.
 
+## Viewer pilot · December 18, 2026
+
+Use [free daily credits and reviewed requests](CREDITS.md) as the only trial offer. Give each viewer five one-minute NVIDIA sessions per UTC day. Let them ask for 1–60 extra credits without changing roles. Keep local tools available when credits run out. Defer paid plans, payment collection and subscriptions.
+
+Track successful first replies, requests awaiting review, provider failures and shared capacity limits. Review demand weekly before adjusting the allowance. Keep the site cap at 120 reserved trial calls per day during initial testing. Prove database recovery, address duplicate signups and validate provider usage before increasing access. Evaluate plant benefit separately from public trial activity.
+
 ## Release sequence
 
 1. Restore the broken TypeScript merge, restrict scenario lookup and deploy a single Render service with a readiness check. Keep the historical scenario outside the hosted app and production assets. Track the [release gates](RELEASE.md) each cycle.

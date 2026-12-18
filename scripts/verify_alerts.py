@@ -120,7 +120,8 @@ def exercise(browser, base):
         ROOT / "frontend/public/capping.webm"
     )
     expect(page.get_by_role("button", name="Save observation")).to_be_enabled()
-    expect(page.get_by_role("button", name="Ask NVIDIA")).to_have_count(0)
+    expect(page.get_by_role("button", name="Ask NVIDIA", exact=True)).to_have_count(0)
+    expect(page.get_by_role("button", name="Ask NVIDIA · use 1 credit")).to_be_visible()
     page.locator("input[type=range]").fill("1")
     page.get_by_label("Save flagged measurements", exact=False).check()
     shows("Notification: accepted")
@@ -142,6 +143,25 @@ def exercise(browser, base):
         "PASS registered recipient, verification, opt-in, automatic notification, cooldown and viewer limits",
         flush=True,
     )
+    page.goto(base + "/inspect")
+    page.get_by_label("Ask for setup help").fill("hi")
+    click("Guide me locally")
+    shows("Hi! I can open a recording")
+    assert not questions
+    click("Ask NVIDIA · use 1 credit")
+    shows("Review the camera angle.")
+    shows("4 / 5")
+    click("Ask NVIDIA · active minute")
+    expect(
+        page.get_by_role("button", name="Ask NVIDIA · active minute")
+    ).to_be_enabled()
+    assert questions == ["hi", "hi"]
+    questions.clear()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    page.get_by_text("Request extra credits", exact=True).click()
+    page.get_by_label("Credits requested", exact=False).fill("12")
+    click("Send request")
+    shows("12 credits · pending")
     admin = browser.new_page()
     admin.goto(base + "/admin")
     admin.get_by_label("Email address").fill(os.environ["VENTURO_ADMIN_EMAIL"])
@@ -149,6 +169,18 @@ def exercise(browser, base):
         os.environ["VENTURO_ADMIN_PASSWORD"]
     )
     admin.get_by_role("button", name="Sign in", exact=True).click()
+    admin.once("dialog", lambda dialog: dialog.accept())
+    admin.get_by_role("button", name="Approve", exact=True).click()
+    expect(admin.get_by_text("No pending credit requests.")).to_be_visible()
+    page.goto(base + "/account")
+    shows("12 credits · approved")
+    shows("4 / 5")
+    expect(page.locator(".credit-totals b").nth(1)).to_have_text("12")
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    print(
+        "PASS mobile viewer trial, follow-up, credit request, admin approval, preserved balance",
+        flush=True,
+    )
     admin.get_by_label("Role for " + recipient).select_option("operator")
     row = admin.locator(".vt-row").filter(
         has=admin.get_by_label("Role for " + recipient)
@@ -231,6 +263,8 @@ def main():
         "VENTURO_ADMIN_EMAIL": "admin@example.invalid",
         "VENTURO_ADMIN_PASSWORD": secrets.token_urlsafe(32),
         "NVIDIA_API_KEY": "fixture",
+        "VENTURO_DAILY_CREDITS": "5",
+        "VENTURO_TRIAL_CALLS_PER_DAY": "120",
         "RESEND_API_KEY": "fixture",
         "VENTURO_MAIL_FROM": "alerts@example.invalid",
         "ASSEMBLYAI_API_KEY": "fixture",

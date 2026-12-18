@@ -430,7 +430,7 @@ export default function Desk() {
   }, [playing, zone, kind]);
   // A stalled live stream must never produce new decisions from an old frame.
   useEffect(() => {
-    if (kind !== "camera" && kind !== "gateway") return;
+    if (status === "Ended" || (kind !== "camera" && kind !== "gateway")) return;
     const generation = sequence.current;
     const timer = window.setTimeout(
       () => {
@@ -1156,7 +1156,7 @@ export default function Desk() {
             <p>
               {cloud
                 ? "Capture a decision to request review."
-                : "Local screening is active. Cloud review requires operator access and a configured provider."}
+                : "Local screening is active. Full decision review requires operator access. Viewer credits cover the NVIDIA assistant."}
             </p>
           )}
         </section>

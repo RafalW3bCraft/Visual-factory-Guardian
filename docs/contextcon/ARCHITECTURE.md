@@ -20,7 +20,7 @@ flowchart TD
   E -->|Save or monitor| G[FastAPI workspace]
   D -->|Optional selected JPEG| G
   G --> H[(PostgreSQL)]
-  G -->|Operator question or frame| I[NVIDIA NIM]
+  G -->|Operator or metered viewer question or frame| I[NVIDIA NIM]
   G -->|Fixed alert phrase| J[AssemblyAI]
   G -->|Verified recipient| K[Resend]
   G -->|Operator review| L[Meko datapack]
@@ -40,7 +40,7 @@ The camera remains under browser control. Video playback, local measurement, cal
 
 Render supplies the internal database URL. PostgreSQL is restricted to private traffic. Password verifiers use scrypt with random salts. Only digests of random session identifiers are stored. Cookies are secure, HTTP-only and same-site restricted. Sessions expire after twelve hours and each account keeps up to five. A role change invalidates existing sessions. Changing the configured admin password invalidates previous admin sessions. Registration cannot create administrators.
 
-Browser write operations require JSON and a matching origin. Hosted cloud review uses the authenticated operator endpoint. The original operator-token endpoint is restricted to standalone mode. A few original VFG environment aliases and the VFG1 retrieval format remain for backwards compatibility. The Render web service targets the contextcon/venturo-tech branch. Its original generated hostname remains a compatibility address. Use https://venturo.cv for workspaces.
+Browser write operations require JSON and a matching origin. Full decision review uses the authenticated operator endpoint. Manual viewer questions use the separate [credit ledger](CREDITS.md) and trial endpoint. The original operator-token endpoint is restricted to standalone mode. A few original VFG environment aliases and the VFG1 retrieval format remain for backwards compatibility. The Render web service targets the contextcon/venturo-tech branch. Its original generated hostname remains a compatibility address. Use https://venturo.cv for workspaces.
 
 ## Voice fallback
 

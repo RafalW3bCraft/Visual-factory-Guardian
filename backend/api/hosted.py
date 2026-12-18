@@ -10,7 +10,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import support, workspace
+from . import credits, support, workspace
 from .inspection import router
 
 
@@ -33,6 +33,7 @@ app = FastAPI(
 app.include_router(router)
 app.include_router(workspace.router)
 app.include_router(support.router)
+app.include_router(credits.router)
 
 
 @app.exception_handler(RequestValidationError)

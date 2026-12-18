@@ -18,14 +18,16 @@ A supervisor can open a recording, select a camera or connect a plant video gate
 
 Select **Recording** and **Browse files** to open a video you are authorized to inspect. Watch light, detail and movement, capture a decision and export a shift report. The desk screens visual changes locally. Defect accuracy and operator safety have yet to be validated. Cloud review requires separate configuration.
 
+**Daily AI credits.** [Register as a viewer](https://venturo.cv/account) to try the NVIDIA assistant. Five credits refill each day at 00:00 UTC. Each successful start opens a minute for questions. [Request additional credits](docs/contextcon/CREDITS.md) for admin review. No paid plans or subscriptions.
+
 ## Choose a workspace
 
 | Area | Who can use it | What to try |
 | --- | --- | --- |
 | [Inspection desk](https://venturo.cv/inspect) | Anyone | Select a video or camera, calibrate a region and export the decision log. |
 | [Personal workspace](https://venturo.cv/account) | Registered viewers | Save source presets and readings, monitor changes, manage history, rotate a password and sign out other devices. |
-| [Line assistant](https://venturo.cv/inspect) | Local guidance for everyone, cloud features for operators | Type “set up CCTV” or “set threshold to 25%”. Confirm proposed threshold changes before applying them. Operators can choose whether to share a single frame or request automatic review of sustained flags. |
-| [Access management](https://venturo.cv/admin) | Administrator | Grant operator access, suspend users and check the access history. |
+| [Line assistant](https://venturo.cv/inspect) | Local guidance for everyone, manual NVIDIA trials for viewers, advanced features for operators | Type “set up CCTV” or “set threshold to 25%”. Confirm proposed threshold changes before applying them. Operators can choose whether to share a single frame or request automatic review of sustained flags. |
+| [Access management](https://venturo.cv/admin) | Administrator | Review extra credit requests, grant operator access, suspend users and check the access history. |
 | [Overview](https://venturo.cv/dashboard) | Anyone | Open a source or sign in to review your own recent readings and notification status. |
 
 ## Architecture and release

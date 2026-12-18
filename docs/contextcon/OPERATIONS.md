@@ -18,7 +18,7 @@ Select the reviewer, capture decisions, then export before leaving. The latest 1
 
 Use the Render service's Environment settings to set secrets. Keep values out of version control, chat and Vite variables. Use a dedicated pilot datapack.
 
-- The hosted application uses operator or admin sessions for cloud review. The shared operator key only applies to standalone deployments without VENTURO_ORIGIN.
+- The hosted application uses operator or admin sessions for full cloud review. Viewers have a separate [daily NVIDIA trial](CREDITS.md). The shared operator key only applies to standalone deployments without VENTURO_ORIGIN.
 - Set MEKO_API_KEY and MEKO_DATAPACK_ID together for retrieval and approved memory.
 - Set NVIDIA_API_KEY for summaries and frame review. The existing NVIDA_API_KEY spelling is accepted as a fallback. NVIDIA_MODEL and NVIDIA_VISION_MODEL override the text and image models. Confirm endpoint access and usage limits before testing.
 - After deployment check /readyz and /api/v1/providers. Provider flags reflect configuration only. A real successful call is required to verify access.
@@ -37,7 +37,7 @@ Expand a log entry and choose **Select for review**. The latest entry starts sel
 
 ## Personal workspace and administration
 
-1. Register at [My workspace](https://venturo.cv/account). Use a unique passphrase between 15 and 128 characters. New accounts start as viewers. Anyone can run local inspection. Saving observations requires a session.
+1. Register at [My workspace](https://venturo.cv/account). Use a unique passphrase between 15 and 128 characters. New accounts start as viewers with five daily AI credits. Use the workspace for balances and requests and Access management for approvals. Anyone can run local inspection. Saving observations requires a session.
 2. The operator responsible for this deployment signs in at [Access management](https://venturo.cv/admin) with the VENTURO_ADMIN_EMAIL identifier and Render-generated VENTURO_ADMIN_PASSWORD. The default identifier is admin@venturo.cv. It does not provision a mailbox. Keep the password inside the deployment secret store. Never share it in a report, chat or commit.
 3. Check the member's identity independently. Select Operator and Active, then Apply access. Ask the member to sign in again. To revoke access, choose Suspended. Each change closes the affected sessions and creates a history entry. Only the configured administrator can manage access.
 4. From the workspace choose Recording, Device camera or Network CCTV. On mobile, scroll below the player for source controls. Use **Guide me locally** with “set up CCTV”, “connect camera”, “open recording” or “calibrate”. Calibration requires recent playback of known normal activity. Direct device connection still requires explicit user action and browser permission.

@@ -337,3 +337,137 @@ def test_hosted_session_and_history_exclude_old_samples(clients):
         db.execute("update vt_sessions set expires=now()-interval '1 minute'")
     assert user.get("/api/work/session").json() is None
     assert user.get("/api/work/events").status_code == 401
+
+
+TRIAL = "/api/work/credits"
+TOPUPS = TRIAL + "/requests"
+ASK = TRIAL + "/assist"
+PROMPT = {"question": "hi", "spend": True}
+
+
+def trial_user(clients, monkeypatch):
+    from backend.api import support
+
+    u, a = clients
+    monkeypatch.setenv("NVIDIA_API_KEY", "fake")
+    monkeypatch.setenv("VENTURO_DAILY_CREDITS", "1")
+    monkeypatch.setattr(
+        support, "ask_nim", lambda data: {"answer": "hello", "model": "simulated"}
+    )
+    u.post("/api/work/register", json=creds).raise_for_status()
+    return u, a
+
+
+def test_credit_lease_and_midnight(clients, monkeypatch):
+    u, _ = trial_user(clients, monkeypatch)
+    assert 0 < u.get(TRIAL).json()["reset_in"] <= 86400
+    assert u.get(TRIAL).json()["daily"] == 1
+    assert u.post(ASK, json=PROMPT).json()["spent"]
+    followup = dict(PROMPT, spend=False)
+    assert not u.post(ASK, json=followup).json()["spent"]
+    assert u.get(TRIAL).json()["daily"] == 0
+    assert 0 < u.get(TRIAL).json()["seconds"] <= 60
+    with ws.database() as db:
+        db.execute("update vt_trial_calls set finished=now()-interval '70 seconds'")
+    assert u.post(ASK, json=followup).status_code == 409
+    ws.limits.clear()
+    assert u.post(ASK, json=PROMPT).status_code == 429
+    with ws.database() as db:
+        db.execute("update vt_trial_calls set started=now()-interval '1 day'")
+    assert u.get(TRIAL).json()["daily"] == 1
+    assert u.post(ASK, json=PROMPT).is_success
+
+
+def test_credit_admin_and_extra_order(clients, monkeypatch):
+    u, a = trial_user(clients, monkeypatch)
+    assert a.get(TRIAL).status_code == 401
+    for amount in [0, 61, -1, 1.5, True]:
+        assert u.post(TOPUPS, json={"amount": amount}).status_code == 422
+    request = {"amount": 12}
+    rid = u.post(TOPUPS, json=request).json()["id"]
+    assert u.post(TOPUPS, json=request).status_code == 409
+    assert u.get(TOPUPS).status_code == 403
+    path = f"{TOPUPS}/{rid}"
+    approval = {"state": "approved"}
+    assert u.post(path, json=approval).status_code == 403
+    login_admin(a)
+    assert a.get(TOPUPS).json()[0]["amount"] == 12
+    assert a.post(path, json=approval).is_success
+    assert a.post(path, json=approval).status_code == 409
+    assert u.get(TRIAL).json()["extra"] == 12
+    assert u.post(ASK, json=PROMPT).is_success
+    assert u.get(TRIAL).json()["extra"] == 12
+    with ws.database() as db:
+        db.execute("update vt_trial_calls set finished=now()-interval '2 minutes'")
+    assert u.post(ASK, json=PROMPT).is_success
+    assert u.get(TRIAL).json()["extra"] == 11
+    assert u.post(TOPUPS, json=request).status_code == 409
+    assert "approved" in a.get("/api/work/audit").json()[0]["action"]
+    assert u.post("/api/work/assist", json={"question": "hi"}).status_code == 403
+    assert u.get("/api/work/me").json()["role"] == "viewer"
+    with ws.database() as db:
+        db.execute("update vt_credit_requests set created=now()-interval '1 day'")
+    rid = u.post(TOPUPS, json=request).json()["id"]
+    assert a.post(f"{TOPUPS}/{rid}", json={"state": "declined"}).is_success
+    assert u.get(TRIAL).json()["extra"] == 11
+
+
+def test_credit_failed_provider_and_replay(clients, monkeypatch):
+    from backend.api import credits, support
+
+    u, other = trial_user(clients, monkeypatch)
+
+    def fail(data):
+        raise support.HTTPException(502, "offline")
+
+    monkeypatch.setattr(support, "ask_nim", fail)
+    assert u.post(ASK, json=PROMPT).status_code == 502
+    assert u.get(TRIAL).json()["daily"] == 1
+    assert (
+        u.post(ASK, json=dict(PROMPT, question="https://private.invalid")).status_code
+        == 422
+    )
+    assert (
+        u.post(ASK, json=PROMPT, headers={"X-Venturo-User": "888"}).status_code == 409
+    )
+    uid = u.get("/api/work/me").json()["id"]
+    credits.reserve(uid, True)
+    assert u.post(ASK, json=PROMPT).status_code == 409
+    with ws.database() as db:
+        db.execute("update vt_trial_calls set started=now()-interval '2 minutes'")
+    assert u.get(TRIAL).json()["daily"] == 1
+    assert u.post(TOPUPS, json={"amount": 5}).is_success
+    other.post(
+        "/api/work/register", json={**creds, "email": "second@example.invalid"}
+    ).raise_for_status()
+    assert other.get(TRIAL).json()["history"] == []
+    monkeypatch.setenv("VENTURO_TRIAL_CALLS_PER_DAY", "0")
+    assert other.post(ASK, json=PROMPT).status_code == 429
+    assert other.get(TRIAL).json()["daily"] == 1
+
+
+def test_racing_approvals_and_reservations(clients, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from backend.api import credits
+
+    u, a = trial_user(clients, monkeypatch)
+    login_admin(a)
+    rid = u.post(TOPUPS, json={"amount": 3}).json()["id"]
+    uid = u.get("/api/work/me").json()["id"]
+
+    def reserve_once(i):
+        try:
+            credits.reserve(uid, True)
+            return 200
+        except credits.HTTPException as exc:
+            return exc.status_code
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert sorted(pool.map(reserve_once, range(2))) == [200, 409]
+        responses = pool.map(
+            lambda _: a.post(f"{TOPUPS}/{rid}", json={"state": "approved"}).status_code,
+            range(2),
+        )
+        assert sorted(responses) == [200, 409]
+    assert u.get(TRIAL).json()["extra"] == 3

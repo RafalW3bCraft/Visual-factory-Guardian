@@ -1,3 +1,4 @@
+import { Credits, CreditQueue } from "./Credits";
 import Nav from "./Nav";
 import { useState, useEffect, useRef, type FormEvent } from "react";
 import {
@@ -163,8 +164,8 @@ export default function Account() {
                 last shift left off.
               </h1>
               <p>
-                Review time-stamped observations and choose how you hear about
-                changes on the line.
+                Get daily NVIDIA trial credits, save observations and request
+                extra time. No card or subscription.
               </p>
             </div>
             <form onSubmit={submit}>
@@ -233,10 +234,11 @@ export default function Account() {
                 </p>
               ) : (
                 <>
+                  <CreditQueue user={user} onDecision={reload} />
                   <section className="dg-audit">
                     <h2>Team members</h2>
                     <p>
-                      Viewers can inspect locally and save measurements.
+                      Viewers can try NVIDIA with credits and save measurements.
                       Operators can also request cloud analysis and voice. Every
                       access change ends that member’s sessions.
                     </p>
@@ -290,8 +292,8 @@ export default function Account() {
                     {audit.length ? (
                       audit.map((a, i) => (
                         <p key={i}>
-                          {date(a.created)} · Admin #{a.actor} set member #
-                          {a.target} to {a.action}
+                          {date(a.created)} · Admin #{a.actor} · member #
+                          {a.target} · {a.action}
                         </p>
                       ))
                     ) : (
@@ -328,6 +330,9 @@ export default function Account() {
                     </a>
                   ))}
                 </div>
+                {user.role === "viewer" && (
+                  <Credits key={user.id} user={user} />
+                )}
                 <div className="vt-layout">
                   <section className="dg-audit">
                     <small>PERSONAL HISTORY / LAST 100</small>
