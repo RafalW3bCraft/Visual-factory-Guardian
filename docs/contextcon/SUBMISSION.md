@@ -1,6 +1,6 @@
 # Venturo Tech · ContextCon 07
 
-Draft for [Show Your Work](https://www.hackerearth.com/lp/challenges/contextcon). Target deadline January 17, 2027, 11:59 PM Pacific. Submission and project reuse eligibility are pending. The current branch is a pilot.
+Entry for [Show Your Work](https://www.hackerearth.com/lp/challenges/contextcon). Target deadline January 17, 2027, 11:59 PM Pacific. This supervised pilot extends an earlier open repository. See the provenance section below.
 
 [Inspection desk](https://venturo.cv/inspect) · [Source](https://github.com/RafalW3bCraft/venturo-tech/tree/contextcon/venturo-tech) · [Setup](OPERATIONS.md) · [Evidence](VERIFICATION.md)
 
@@ -12,7 +12,7 @@ When a production camera flags a change, the next shift needs to know what moved
 
 1. Open the desk and set the change threshold to 5% to make normal line motion visible in the exercise. Select **Recording** and **Browse files** to open the [licensed test clip](../../frontend/public/capping.webm) from a local checkout. Press **Capture every 2 seconds** promptly. Let the recording finish.
 2. In the log, expand a scene change. **Replay frame** seeks to that moment in the current recording. Compare it with the prior frames using the playback controls. The operator decides whether to investigate.
-3. Scroll to **Explain this decision**. Follow the measured change, matching context if any, route, and operator label. Choose an outcome after examining the clip. **Record locally** keeps the review in this browser tab.
+3. Scroll to **Explain this decision**. Follow the measured change, matching context if any, route, and operator label. Where permitted, choose an outcome after examining the clip. **Record locally** keeps the review in this browser tab.
 4. Export the report. Check the counts for local decisions, confirmed cloud conversations, and approved memory writes. The public exercise makes no claim of live provider evidence.
 
 ## One decision in plain language
@@ -38,7 +38,7 @@ Use an isolated Meko datapack and an authorized operator. Keep tokens and portal
 1. Review a Shift A decision in the cloud and inspect its conversation in the Meko portal. Confirm the signal, search and route. Verify an appropriate outcome, approve it once and check the resulting memory. Never invent a label to obtain a particular result.
 2. Capture a comparable signal under Shift B and review it. Check whether retrieval actually returned the earlier label. Show the resulting route. Record a miss as a miss, and verify the datapack and indexing before retrying.
 3. Collect at least ten distinct, confirmed decision conversations. For each selected entry use **Review selected decision** and reconcile its ID and tool history against the Meko portal. Repeated requests on one decision count once. Retain the exported report and a redacted portal walkthrough. Keep within usage limits.
-4. Record the end-to-end flow in under five minutes, including the live traces and one decision explained in under two minutes. The current local walkthrough is a rehearsal. Verify the public video and repository links in a signed-out browser before submitting.
+4. Record the end-to-end flow in under five minutes, including the live traces and one decision explained in under two minutes. The [hosted walkthrough](https://venturo.cv/assets/contextcon/watch.html) and [redacted audit](https://venturo.cv/assets/contextcon/audit.html) use the two recorded shifts. Verify the public video and repository links in a signed-out browser before submitting.
 
 ## Provenance and scope
 

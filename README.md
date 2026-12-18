@@ -14,6 +14,10 @@ A supervisor can open a recording, select a camera or connect a plant video gate
 
 ## ContextCon inspection pilot
 
+[Watch the 65-second walkthrough](https://venturo.cv/assets/contextcon/watch.html) · [Explore ten decision traces](https://venturo.cv/assets/contextcon/audit.html) · [Project scope and provenance](docs/contextcon/SUBMISSION.md)
+
+For Challenge 7, Show Your Work, we replayed a licensed capping-line clip under two shift agents. At three seconds Shift B found an earlier label in Meko, but the 10.2% change exceeded the 5% threshold. The operator still had to review that capture. The report removes private IDs and separates 10 verified cloud conversations from 20 local captures.
+
 [Open the inspection desk](https://venturo.cv/inspect) · [Connect a camera](docs/contextcon/OPERATIONS.md) · [Review test evidence](docs/contextcon/VERIFICATION.md) · [Release gates](docs/contextcon/RELEASE.md) · [Release plan](docs/contextcon/PLAN.md) · [Judge walkthrough](docs/contextcon/SUBMISSION.md)
 
 Select **Recording** and **Browse files** to open a video you are authorized to inspect. Watch light, detail and movement, capture a decision and export a shift report. The desk screens visual changes locally. Defect accuracy and operator safety have yet to be validated. Cloud review requires separate configuration.

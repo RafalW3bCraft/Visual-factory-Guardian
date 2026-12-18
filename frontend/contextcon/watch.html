@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Venturo Tech | Shift handoff walkthrough</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      border-top: 6px solid #aaff36;
+      background: #f7faf6;
+      color: #10241e;
+      font:
+        17px/1.55 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1000px;
+      padding: 20px 5vw 44px;
+      margin: auto;
+    }
+    header,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header b {
+      font-size: 21px;
+    }
+    small,
+    footer {
+      color: #475c51;
+    }
+    h1 {
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.13;
+      letter-spacing: -0.035em;
+      margin: 30px 0 12px;
+    }
+    p {
+      max-width: 76ch;
+      margin: 0 0 20px;
+    }
+    video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #10241e;
+      border-radius: 8px;
+    }
+    nav {
+      margin: 20px 0 30px;
+    }
+    a {
+      color: #15552f;
+      text-underline-offset: 3px;
+    }
+    a:focus-visible,
+    video:focus-visible {
+      outline: 3px solid #264fed;
+      outline-offset: 3px;
+    }
+    nav a:first-child {
+      background: #aaff36;
+      color: #10241e;
+      padding: 10px 16px;
+      font-weight: 650;
+      border-radius: 6px;
+      text-decoration: none;
+    }
+    footer {
+      font-size: 14px;
+      border-top: 1px solid #c1d1c7;
+      padding-top: 16px;
+    }
+  </style>
+  <main>
+    <header>
+      <b>Venturo Tech</b><small>ContextCon 07 / Show Your Work</small>
+    </header>
+    <h1>Why did Shift B flag the bottles again?</h1>
+    <p>
+      Follow one event across two playbacks of a capping line. The second shift
+      finds an earlier label in Meko and checks the new reading against the
+      operator’s threshold.
+    </p>
+    <video
+      controls
+      playsinline
+      preload="metadata"
+      aria-label="Venturo Tech walkthrough, 65 seconds with English captions"
+      src="walkthrough.mp4"
+    >
+      <a href="walkthrough.mp4">Open the video</a>
+    </video>
+    <nav>
+      <a href="audit.html">Explore all 10 decisions</a
+      ><a href="/inspect">Try the inspection desk</a
+      ><a href="walkthrough.mp4">Open MP4</a>
+    </nav>
+    <p>
+      This controlled replay tests how shifts share evidence. Testing on a
+      physical line with confirmed fault labels is still needed to measure
+      defect accuracy.
+    </p>
+    <footer>
+      Video excerpts from
+      <a
+        href="https://commons.wikimedia.org/wiki/File:Capping_machine_in_action.webm"
+        >Capping machine in action</a
+      >
+      by Work With Sounds / La Fonderie,
+      <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.
+      Muted, resized and excerpted. Narration by Rhys via ElevenLabs. Browser
+      captures from 18 December 2026.
+    </footer>
+  </main>
+</html>

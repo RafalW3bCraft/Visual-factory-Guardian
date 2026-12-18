@@ -8,3 +8,8 @@ for (const name of [
 ])
   copyFileSync("public/" + name, "dist/" + name);
 cpSync("public/licenses", "dist/licenses", { recursive: true });
+
+// The published case study is separate from the inspection desk and its inputs.
+mkdirSync("dist/assets/contextcon", { recursive: true });
+for (const name of ["walkthrough.mp4", "watch.html", "audit.html", "audit.js"])
+  copyFileSync("contextcon/" + name, "dist/assets/contextcon/" + name);
