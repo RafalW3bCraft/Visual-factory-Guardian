@@ -24,10 +24,10 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from collections.abc import Iterable
+from typing import Any
 
 from ..reasoning.service import ReasoningService
-from ..root_cause.schema import SensorReading, InspectionEvent
 
 _log = logging.getLogger("vfg.analysis_adapter")
 
@@ -36,15 +36,15 @@ _log = logging.getLogger("vfg.analysis_adapter")
 # Stable, distinct evidence_ids keyed by (event_id, sensor_id) so the API and
 # the frontend agree on identifiers regardless of execution order.
 # --------------------------------------------------------------------------- #
-def _evidence_ids_for(event_id: str, sensor_ids: Iterable[str]) -> Dict[str, str]:
+def _evidence_ids_for(event_id: str, sensor_ids: Iterable[str]) -> dict[str, str]:
     """Return a deterministic ``sensor_id -> evidence_id`` mapping."""
-    out: Dict[str, str] = {}
+    out: dict[str, str] = {}
     for idx, sensor_id in enumerate(sorted(set(sensor_ids)), start=1):
         out[sensor_id] = f"{event_id}-E{idx:02d}"
     return out
 
 
-def _build_summary(ev: Dict[str, Any]) -> str:
+def _build_summary(ev: dict[str, Any]) -> str:
     """Produce a single-line, operator-facing evidence summary.
 
     Keeps the units and z-score so the dashboard can render the same string
@@ -76,12 +76,12 @@ def _build_summary(ev: Dict[str, Any]) -> str:
 
 
 def _filter_readings_for_event(
-    readings: List[Dict[str, Any]],
+    readings: list[dict[str, Any]],
     *,
     scenario_id: str,
     line_id: str,
     event_ts: str,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Restrict readings to the matching scenario/line and to the historical
     window (timestamp <= event timestamp).
 
@@ -99,7 +99,7 @@ def _filter_readings_for_event(
     except ValueError:
         event_dt = None
 
-    out: List[Dict[str, Any]] = []
+    out: list[dict[str, Any]] = []
     for r in readings:
         if r.get("scenario_id") and r.get("scenario_id") != scenario_id:
             continue
@@ -125,9 +125,9 @@ def _to_frontend_analysis(
     event_id: str,
     scenario_id: str,
     line_id: str,
-    service_result: Dict[str, Any],
-    sensor_id_to_evidence: Dict[str, str],
-) -> Dict[str, Any]:
+    service_result: dict[str, Any],
+    sensor_id_to_evidence: dict[str, str],
+) -> dict[str, Any]:
     """Map ``ReasoningService.analyse()`` output to the frontend Analysis shape.
 
     - ``sensor_evidence``: stable ``evidence_id`` per sensor; one item per
@@ -146,7 +146,7 @@ def _to_frontend_analysis(
       ``Human review required``; the action never triggers machine control.
     """
     evidence_items = service_result.get("sensor_evidence", [])
-    sensor_ids_in_order: List[str] = []
+    sensor_ids_in_order: list[str] = []
     seen_signal = set()
     for ev in evidence_items:
         sid = ev.get("signal", "")
@@ -165,7 +165,7 @@ def _to_frontend_analysis(
             sensor_id_to_evidence[sid] = f"{event_id}-E{len(sensor_id_to_evidence) + 1:02d}"
     id_by_signal = dict(sensor_id_to_evidence)
 
-    sensor_evidence_payload: List[Dict[str, Any]] = []
+    sensor_evidence_payload: list[dict[str, Any]] = []
     for ev in evidence_items:
         sid = ev.get("signal", "")
         ev_id = id_by_signal.get(sid)
@@ -180,11 +180,11 @@ def _to_frontend_analysis(
         )
 
     valid_ids = {item["evidence_id"] for item in sensor_evidence_payload}
-    candidate_payload: List[Dict[str, Any]] = []
+    candidate_payload: list[dict[str, Any]] = []
     for c in service_result.get("candidate_causes", []):
         cause_text = c.get("cause", "")
         signals = c.get("evidence_signals", []) or []
-        eids: List[str] = []
+        eids: list[str] = []
         for s in signals:
             mapped = id_by_signal.get(s)
             if mapped and mapped in valid_ids and mapped not in eids:
@@ -202,7 +202,7 @@ def _to_frontend_analysis(
             }
         )
 
-    citations_payload: List[Dict[str, Any]] = []
+    citations_payload: list[dict[str, Any]] = []
     for m in service_result.get("manual_citations", []) or []:
         source = m.get("source", "")
         section = m.get("section", "")
@@ -242,12 +242,12 @@ def build_analysis_payload(
     scenario_id: str,
     line_id: str,
     event_timestamp: str,
-    event_dict: Dict[str, Any],
-    readings: List[Dict[str, Any]],
-    sensor_id_to_evidence: Optional[Dict[str, str]] = None,
-    prefer_llm: Optional[bool] = None,
-    service: Optional[ReasoningService] = None,
-) -> Dict[str, Any]:
+    event_dict: dict[str, Any],
+    readings: list[dict[str, Any]],
+    sensor_id_to_evidence: dict[str, str] | None = None,
+    prefer_llm: bool | None = None,
+    service: ReasoningService | None = None,
+) -> dict[str, Any]:
     """Run the reasoning service and adapt its output to the frontend shape.
 
     ``sensor_id_to_evidence`` is the optional pre-computed mapping from the
@@ -286,13 +286,13 @@ def build_analysis_payload(
     )
 
 
-def _build_stable_ids(event_id: str, sensor_ids: List[str]) -> Dict[str, str]:
+def _build_stable_ids(event_id: str, sensor_ids: list[str]) -> dict[str, str]:
     return _evidence_ids_for(event_id, sensor_ids)
 
 
 def build_sensor_id_to_evidence(
-    event_id: str, sensor_records: Iterable[Dict[str, Any]]
-) -> Dict[str, str]:
+    event_id: str, sensor_records: Iterable[dict[str, Any]]
+) -> dict[str, str]:
     """Build the stable mapping from the live sensor stream (no API calls)."""
     ids = sorted(
         {

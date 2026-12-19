@@ -120,3 +120,15 @@ test("A failed identity check never mounts the desk", async ({ page }) => {
   await page.getByRole("button", { name: "Retry" }).click();
   await expect(page.getByLabel("Message Venturo Assistant")).toBeVisible();
 });
+
+test("A failed workspace session lookup offers a retry", async ({ page }) => {
+  await register(page);
+  await page.route("**/api/work/session", (r) => r.abort(), { times: 1 });
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("Workspace unavailable");
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await page.getByRole("button", { name: "Retry" }).click();
+  await expect(
+    page.getByRole("heading", { name: "My workspace" }),
+  ).toBeVisible();
+});

@@ -129,8 +129,9 @@ with sync_playwright() as p:
     desk.get_by_role("button", name="Alerts", exact=True).click()
     expect(desk.get_by_role("button", name="Save observation")).to_be_enabled()
     user.get_by_role("button", name="Sign out", exact=True).click()
-    expect(desk.get_by_role("link", name="Sign in or register")).to_be_visible()
-    expect(desk.get_by_role("button", name="Browse files")).to_be_visible()
+    desk.wait_for_url("**/account?next=inspect")
+    expect(desk.get_by_role("heading", name="Sign in")).to_be_visible()
+    expect(desk.get_by_role("button", name="Browse files")).to_have_count(0)
     print(
         "PASS history deletion, password rotation and cross-tab stop on logout",
         flush=True,

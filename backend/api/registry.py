@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import threading
 from dataclasses import dataclass
-from typing import Iterable
 
 from ..event_alignment.aligner import AlignedInspection, align
 from ..scenario.loader import Scenario, load_scenario
@@ -76,4 +75,4 @@ class RuntimeRegistry:
             return sorted(self._runtimes)
 
 
-__all__ = ["ScenarioRuntime", "RuntimeRegistry"]
+__all__ = ["RuntimeRegistry", "ScenarioRuntime"]

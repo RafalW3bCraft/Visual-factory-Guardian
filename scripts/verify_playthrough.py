@@ -2,11 +2,12 @@
 
 import os
 import re
+import secrets
 import subprocess
 import tempfile
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory() as temp, sync_playwright() as p:
@@ -14,6 +15,12 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as p:
         executable_path=os.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE")
     )
     page = browser.new_page()
+    page.goto("http://127.0.0.1:8127/account")
+    page.get_by_role("button", name="Create account").click()
+    page.get_by_label("Email address").fill(secrets.token_hex(5) + "@example.invalid")
+    page.get_by_label("Password", exact=True).fill(secrets.token_hex(16))
+    page.get_by_role("button", name="Register").click()
+    expect(page.get_by_role("heading", name="My workspace")).to_be_visible()
     page.goto("http://127.0.0.1:8127/inspect")
     for minutes, speed in [(60, 16), (1, 1)]:
         clip = Path(temp) / f"test-{minutes}.webm"

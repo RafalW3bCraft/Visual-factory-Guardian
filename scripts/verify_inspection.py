@@ -7,6 +7,7 @@ External accounts and real feeds are never used.
 import argparse
 import json
 import os
+import secrets
 import socket
 import subprocess
 import sys
@@ -145,6 +146,20 @@ def verify(report, media):
                 posts = []
                 page.on("pageerror", lambda e: issues.append(str(e)))
 
+                # The hosted desk requires an active account. Register a
+                # throwaway viewer before intercepting network traffic so the
+                # registration POST is not mistaken for a cloud review.
+                page.goto(url + "/account")
+                page.get_by_role("button", name="Create account").click()
+                page.get_by_label("Email address").fill(
+                    "inspector-" + secrets.token_hex(4) + "@example.invalid"
+                )
+                page.get_by_label("Password", exact=True).fill(secrets.token_hex(16))
+                page.get_by_role("button", name="Register").click()
+                expect(
+                    page.get_by_role("heading", name="My workspace")
+                ).to_be_visible()
+
                 def intercept(route):
                     req = route.request
                     if req.url.startswith(url + "/"):
@@ -195,7 +210,7 @@ def verify(report, media):
                 if report:
                     Path(report).write_text(data)
                 page.wait_for_function("()=>document.querySelector('video').ended")
-                page.locator("summary").last.click()
+                page.locator(".dg-log summary").last.click()
                 button("Replay frame").click()
                 page.wait_for_function(
                     "()=>{const v=document.querySelector('video');return v.paused && !v.seeking && v.currentTime < 5}"
@@ -285,8 +300,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--report")
     args = parser.parse_args()
+    from urllib.parse import urlparse
+
+    db = os.environ.get("TEST_DATABASE_URL", "")
+    if urlparse(db).hostname != "127.0.0.1":
+        raise RuntimeError(
+            "Set TEST_DATABASE_URL to a disposable loopback PostgreSQL instance"
+        )
+    os.environ.pop("VENTURO_ORIGIN", None)
     os.environ.update(
         {
+            "DATABASE_URL": db,
+            "VENTURO_ADMIN_EMAIL": "admin@example.invalid",
+            "VENTURO_ADMIN_PASSWORD": secrets.token_hex(24),
+            "VENTURO_PROVIDER_CHECK": "",
             "VFG_OPERATOR_TOKEN": KEY,
             "VFG_VISION_BACKEND": "synthetic",
             "MEKO_API_KEY": "offline",

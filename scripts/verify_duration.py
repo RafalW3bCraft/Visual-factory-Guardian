@@ -1,6 +1,7 @@
 """Check each minute-length recording locally at three positions, using repeated public footage."""
 
 import os
+import secrets
 import subprocess
 import tempfile
 from pathlib import Path
@@ -14,6 +15,12 @@ with tempfile.TemporaryDirectory() as temp, sync_playwright() as p:
     )
     page = browser.new_page()
     page.set_default_timeout(12000)
+    page.goto("http://127.0.0.1:8127/account")
+    page.get_by_role("button", name="Create account").click()
+    page.get_by_label("Email address").fill(secrets.token_hex(5) + "@example.invalid")
+    page.get_by_label("Password", exact=True).fill(secrets.token_hex(16))
+    page.get_by_role("button", name="Register").click()
+    expect(page.get_by_role("heading", name="My workspace")).to_be_visible()
     page.goto("http://127.0.0.1:8127/inspect")
     clip = Path(temp) / "test.webm"
     for minutes in range(1, 61):

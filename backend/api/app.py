@@ -18,8 +18,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 
 from ..scenario.loader import list_scenarios
-from ..vision.inference import VisionBackend, build_backend
-from ..vision.inference import VisionInput
+from ..vision.inference import VisionBackend, VisionInput, build_backend
 from .analysis_adapter import (
     build_analysis_payload,
     build_sensor_id_to_evidence,
@@ -36,7 +35,6 @@ from .schemas import (
     ScenarioStopResponse,
     Sensor,
 )
-
 
 REQUIRED_CAPABILITIES = ["scenarios", "events", "sensors", "analysis"]
 
@@ -179,8 +177,8 @@ async def _lifespan(app: FastAPI):
         # The server still boots so /health can report the failure rather
         # than silently 503-ing every other endpoint.
         backend_error = str(exc)
-        logging.getLogger("vfg.backend").error(
-            "Vision backend init failed: %s", exc, exc_info=True
+        logging.getLogger("vfg.backend").exception(
+            "Vision backend init failed: %s", backend_error
         )
     app.state.registry = registry
     app.state.backend = backend
@@ -198,6 +196,7 @@ async def _lifespan(app: FastAPI):
     )
     if os.getenv("VENTURO_PROVIDER_CHECK"):
         from threading import Thread
+
         from .checks import probe
 
         Thread(target=probe, daemon=True).start()
@@ -553,7 +552,7 @@ def create_app() -> FastAPI:
         # The event timestamp the frontend and the rest of the system use is
         # epoch_utc + at_seconds. Reconstruct the matching ISO Z timestamp so
         # the reasoning service sees the same wall-clock the live API returns.
-        from datetime import datetime, timedelta, timezone
+        from datetime import timedelta, timezone
 
         event_dt = runtime.scenario.epoch_utc + timedelta(seconds=insp.at_seconds)
         if event_dt.tzinfo is None:
@@ -599,4 +598,4 @@ def create_app() -> FastAPI:
 app = create_app()
 
 
-__all__ = ["create_app", "app"]
+__all__ = ["app", "create_app"]

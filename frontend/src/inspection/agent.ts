@@ -50,17 +50,17 @@ export function parse(text: string): Command {
   if (/^(hi|hello|hey)( venturo)?$/.test(q)) return { type: "greet" };
   if (/^(help|what can you do\??|commands)$/.test(q)) return { type: "help" };
   if (
-    /\b(don't|don’t|do not|never|avoid|without|not|no need|unless)\b|^(how |why should|what if|if |should |would it)/.test(
-      q,
-    )
-  )
-    return { type: "none" };
-  if (
     /missing (bottle )?caps?|defect|restricted area|intrud|worker|motor sound|bearing|abnormal sound|daily report|yesterday|previous shift|every day|schedule.*report|send.*report|camera \d|equipment health|temperature|vibration|(?:turn|switch|shut) off (?:the )?machine/.test(
       q,
     )
   )
     return { type: "unsupported" };
+  if (
+    /\b(don't|don’t|do not|never|avoid|without|not|no need|unless)\b|^(how |why should|what if|if |should |would it)/.test(
+      q,
+    )
+  )
+    return { type: "none" };
   const simple = instruction(q.replace("the threshold", "threshold"));
   if (simple?.limit) return { type: "threshold", limit: simple.limit };
   if (simple?.calibrate) return { type: "calibrate" };

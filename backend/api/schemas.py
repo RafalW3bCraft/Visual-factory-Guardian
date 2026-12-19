@@ -6,6 +6,7 @@ here, and every extra field is rejected.
 """
 from __future__ import annotations
 
+import math
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -33,7 +34,7 @@ class Detection(BaseModel):
     @field_validator("anomaly_score")
     @classmethod
     def _finite(cls, v: float) -> float:
-        if v != v or v in (float("inf"), float("-inf")):
+        if math.isnan(v) or math.isinf(v):
             raise ValueError("anomaly_score must be finite")
         return v
 
@@ -65,7 +66,7 @@ class Sensor(BaseModel):
     @field_validator("value")
     @classmethod
     def _finite(cls, v: float) -> float:
-        if v != v or v in (float("inf"), float("-inf")):
+        if math.isnan(v) or math.isinf(v):
             raise ValueError("value must be finite")
         return v
 
@@ -125,16 +126,16 @@ class ScenarioStopResponse(BaseModel):
 
 
 __all__ = [
-    "HealthResponse",
+    "Analysis",
+    "CandidateCause",
     "Detection",
     "Event",
-    "Sensor",
-    "SensorEvidenceItem",
-    "CandidateCause",
+    "HealthResponse",
     "ManualCitation",
-    "Analysis",
     "ScenarioStartRequest",
     "ScenarioStartResponse",
     "ScenarioStopRequest",
     "ScenarioStopResponse",
+    "Sensor",
+    "SensorEvidenceItem",
 ]

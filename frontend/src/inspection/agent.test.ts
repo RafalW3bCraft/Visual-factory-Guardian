@@ -36,6 +36,9 @@ it("converts mixed setup and notification requests into a single reviewable rule
     "Check whether the motor sounds abnormal",
     "Send me a daily production report at 6 PM",
     "show defects from yesterday",
+    "How many defective caps were produced yesterday?",
+    "What if the motor sounds abnormal?",
+    "How do I turn off the machine?",
   ])
     expect(parse(q).type).toBe("unsupported");
 });

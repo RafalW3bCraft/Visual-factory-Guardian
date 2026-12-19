@@ -14,19 +14,28 @@ export async function request<T = unknown>(
   body?: unknown,
   subject?: number,
 ): Promise<T> {
-  const r = await fetch("/api/work/" + path, {
-    headers: {
-      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
-      ...(subject ? { "X-Venturo-User": String(subject) } : {}),
-    },
-    ...(body !== undefined
-      ? {
-          method: "POST",
-          body: JSON.stringify(body),
-        }
-      : {}),
-    signal: AbortSignal.timeout(38000),
-  });
+  let r: Response;
+  try {
+    r = await fetch("/api/work/" + path, {
+      headers: {
+        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        ...(subject ? { "X-Venturo-User": String(subject) } : {}),
+      },
+      ...(body !== undefined
+        ? {
+            method: "POST",
+            body: JSON.stringify(body),
+          }
+        : {}),
+      signal: AbortSignal.timeout(38000),
+    });
+  } catch (e) {
+    throw Error(
+      e instanceof DOMException && e.name === "TimeoutError"
+        ? "The workspace did not respond. Try again shortly."
+        : "Workspace unavailable. Check your connection and try again.",
+    );
+  }
   if (!r.ok)
     throw Error(
       (await r.json().catch(() => ({}))).detail ||
@@ -35,10 +44,15 @@ export async function request<T = unknown>(
   return r.json();
 }
 export async function identity(): Promise<Member | null> {
-  const r = await fetch("/api/work/session", {
-    cache: "no-store",
-    signal: AbortSignal.timeout(10000),
-  });
+  let r: Response;
+  try {
+    r = await fetch("/api/work/session", {
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    throw Error("Workspace unavailable. Check your connection and try again.");
+  }
   if (r.status === 401) return null;
   if (!r.ok) throw Error("Workspace unavailable. Try again shortly.");
   return r.json();

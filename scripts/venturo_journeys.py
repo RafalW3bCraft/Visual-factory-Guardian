@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import os
+import secrets
 import socket
 import statistics
 import subprocess
@@ -29,11 +30,32 @@ MODES = [
 WIDTHS = [360, 390, 430, 768, 1024, 1280, 1440, 1536]
 
 
+async def signup_state(browser, base):
+    """Register one throwaway account and reuse its cookie for this worker."""
+    ctx = await browser.new_context(viewport={"width": 1280, "height": 830})
+    page = await ctx.new_page()
+    page.set_default_timeout(12000)
+    await page.goto(base + "/account")
+    await page.get_by_role("button", name="Create account").click()
+    await page.get_by_label("Email address").fill(
+        "journey-" + secrets.token_hex(6) + "@example.invalid"
+    )
+    await page.get_by_label("Password", exact=True).fill(secrets.token_hex(16))
+    await page.get_by_role("button", name="Register").click()
+    await expect(page.get_by_role("heading", name="My workspace")).to_be_visible(
+        timeout=30000
+    )
+    state = await ctx.storage_state()
+    await ctx.close()
+    return state
+
+
 async def execute(base, n, workers, screens):
     jobs = asyncio.Queue()
     for i in range(n):
         jobs.put_nowait(i)
     results = []
+    expect.set_options(timeout=15000)
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(
             executable_path=os.getenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE"),
@@ -44,15 +66,21 @@ async def execute(base, n, workers, screens):
             ],
         )
 
+        state = await signup_state(browser, base)
+
         async def worker():
-            while not jobs.empty():
-                i = jobs.get_nowait()
+            while True:
+                try:
+                    i = jobs.get_nowait()
+                except asyncio.QueueEmpty:
+                    return
                 mode = MODES[i % len(MODES)]
                 width = WIDTHS[(i + i // 8) % 8]
                 ctx = await browser.new_context(
                     viewport={"width": width, "height": 830},
                     permissions=["camera"],
                     accept_downloads=True,
+                    storage_state=state,
                 )
                 start = time.monotonic()
                 errors = []
@@ -152,7 +180,7 @@ async def execute(base, n, workers, screens):
                             timeout=11000
                         )
                         await button("Capture decision").click()
-                        await page.locator("summary").first.click()
+                        await page.locator(".dg-log summary").first.click()
                         await expect(page.locator("details[open]")).to_contain_text(
                             "samples"
                         )

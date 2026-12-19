@@ -1,4 +1,73 @@
-# Venturo Tech release checks · December 18, 2026
+# Venturo Tech release checks · updated December 19, 2026
+
+## December 19 · Production audit and hardening
+
+Baseline: `main`, `origin/main` and `origin/contextcon/venturo-tech` all at `7f3c8ae`. Render service `venturo-tech` (`srv-dchpkemgekts73fksi8g`) reported deploy `dep-dcio95on74is739f7r00` live on `7f3c8ae` (finished 2026-12-18 19:08:34 UTC). The local production build produced the same asset hashes as the live origin (`index-CW6_KCIa.js`, `index-D79-3FUk.css`). Render PostgreSQL `venturo-tech-db` (`dpg-dchtkk1sksfps73aes0j0-a`) was available on the free plan and expires 2027-01-16 12:49 UTC. No live accounts, provider calls, email, DNS, funds or production load tests were used.
+
+Environment: Debian Linux, no sudo; Node 22.23.5 / npm 9.2.0 (the README asks for Node 24); Python 3.13.5 in an isolated `.venv` (the README asks for 3.12); Ruff 0.17.8; Playwright Python 1.66.1; Playwright Node 1.55; Chromium 1260 and headless shell 1248; FFmpeg n9.0.2 via `imageio-ffmpeg` (system `ffmpeg` absent); PostgreSQL 17.12 in a private loopback cluster on port 55432 (no sudo to start the system cluster); Docker commands were served by Podman 5.4.2; Render CLI absent (Render MCP used instead); `kane-cli` 0.10.20 installed from npm but not authenticated (no credentials), so no Kane run was executed and the limitation is recorded below.
+
+### Defects found and fixed
+
+| ID | Impact | Root cause | Fix | Regression test | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| D1 | Documented verification scripts failed after the 7f3c8ae account gate: `verify_inspection.py` and `verify_alerts.py` could not open the signed-out desk; `verify_workspace.py` asserted the removed guest desk after logout; `verify_duration.py`, `verify_playthrough.py` and `venturo_journeys.py` also assumed a guest desk. | The scripts were not updated when the hosted pages and service routers became session-gated. | Scripts now register a throwaway account against a disposable loopback database; `verify_workspace.py` asserts the new `/account?next=inspect` redirect after cross-tab logout; `venturo_journeys.py` reuses one per-run cookie state, targets `.dg-log` summaries and uses a 15 s expect timeout. | `scripts/verify_inspection.py`, `scripts/verify_workspace.py`, `scripts/verify_alerts.py`, `scripts/verify_duration.py`, `scripts/verify_playthrough.py`, `scripts/venturo_journeys.py` | All six scripts pass on the rebuilt production build (details below). |
+| D2 | A capability question phrased as a question ("How many defective caps were produced yesterday?") answered "I couldn't match that to a desk action" instead of the explicit "defects are unavailable" message. | The `none` guard (which suppresses commands inside questions) ran before the unsupported-capability check in `agent.ts`. | Unsupported-capability check now runs first; question phrasing still returns `none` for non-capability questions ("how do I calibrate?"). | `frontend/src/inspection/agent.test.ts` (added three question-phrased cases) | Frontend unit suite 45/45 passed. |
+| D3 | A transient session lookup failure on the workspace showed the raw browser message "Failed to fetch" and offered no recovery control. | `identity()` let the raw `fetch` TypeError escape; the workspace error alert had no Retry. | `identity()` and `request()` now map network/timeout failures to friendly messages; the workspace error alert shows a Retry button when the session lookup failed. | `frontend/tests/product/workflows.spec.ts` "A failed workspace session lookup offers a retry" | 14/14 product browser tests passed. |
+| D4 | `python -m ruff check backend/api` failed with 55 findings under Ruff 0.17.8 (legacy modules only; hosted modules were clean). | Ruff's newer default rule set flagged legacy typing/import/logging style; seven real unused imports existed. | Mechanical lint fixes across `analysis_adapter.py`, `app.py`, `payloads.py`, `registry.py`, `schemas.py` (typing modernization, import order, unused imports, `math.isnan/isinf`, logging exception). No hosted behavior changed. | `python -m ruff check backend/api` | Exit 0; 185 Python tests passed (2 legacy live AMD tests excluded, see below). |
+| D5 | The legacy `App.test.tsx` first test intermittently timed out at 5 s when the full Vitest suite ran while the host was busy. | Default Vitest test timeout was too short for the large legacy investigation UI under parallel load. | `vitest.config.ts` sets `testTimeout` and `hookTimeout` to 15 s. | `npm test` | 45/45 passed in repeated runs; single-file run 7/7 in 8.7 s. |
+
+### Verification results (December 19, 2026 UTC)
+
+- Frontend build: `npm run build` (TypeScript `tsc -b`, Vite, asset publisher) passed. The lazy `hls.js` chunk still triggers the 500 kB chunk-size warning (597.5 kB, 187 kB gzip). New build hashes: `index-DiTOMr59.js`, `Desk-*.js`, etc.
+- Formatting: `npm run format:check` passed.
+- Lint: `python -m ruff check backend/api` passed (exit 0).
+- Frontend unit tests: 45/45 passed (`npm test`).
+- Python tests: 185 passed, 2 deselected (`pytest -q -k 'not live_amd_endpoint'`) with a disposable PostgreSQL 17 database. The two excluded tests are optional legacy live AMD gateway probes; with the local `.env` present they fail with HTTP 401 because that AMD key is unauthorized, and without `.env` they skip. They are outside the hosted product.
+- Product browser tests: 14/14 passed (`npx playwright test`) — 4 responsive navigation/accessibility runs, overview failure recovery, sign-in return path and cross-tab logout, failed identity guard, new workspace retry, assistant workflows at 390/1363, NVIDIA suggestion approval/context, reminder, dictation, and viewer Meko access guidance.
+- `scripts/verify_inspection.py --report /tmp/venturo-timed-shift.txt`: passed all 6 checks (timed decisions, local export, replay, local label, HLS, disconnect; device loss, two shifts, approval and redaction with offline provider doubles; four visibility probes: normal, darkened, washed out, lost detail). Report: 10 records, 0 Meko conversations, 0 memory writes, 5 escalated, no file paths or operator key.
+- `scripts/verify_workspace.py`: passed all 4 checks (registration/sessions/promotion/revocation/login/mobile; private CCTV preset without address persistence; guided setup/calibration/history/flags/report; history deletion/password rotation/cross-tab stop on logout).
+- `scripts/verify_alerts.py`: passed all 5 checks (URL rejection/recovery/local voice; verification/opt-in/automatic notification/cooldown/viewer limits; mobile trial/follow-up/credit request/admin approval; operator voice/outage fallback/text/single JPEG/automatic JPEG/consent reset/opt-out; suspension ends access). Provider calls used local doubles; no email was sent.
+- `scripts/verify_duration.py`: 60/60 minute-length clips produced "Within Threshold" at start, middle and end (180 readings).
+- `scripts/verify_playthrough.py`: 60 min at 16× → 829 comparisons, final position 3600.05 s; 1 min at 1× → 239 comparisons, final position 60.082 s.
+- `scripts/venturo_journeys.py`: 64/64 completed across all eight flows and eight widths (360–1536 px) with two workers; median 8202 ms, max 11467 ms, zero failures. The historical 400/400 run on the earlier screening build remains labelled as historical and was not repeated on this 3-core host.
+- Accessibility: axe (`wcag2a`, `wcag2aa`, `wcag21aa`) reported 0 violations at 390 and 1440 px on account, dashboard, inspection desk (idle and playing a recording) and administration.
+- Responsive: no horizontal overflow at 320, 390, 768 and 1440 px on dashboard, account, inspection desk and administration; live signed-out account page at 320 and 390 px also fits.
+- Live origin checks (signed out, fresh Chromium): `/`, `/dashboard`, `/inspect#assistant` and `/admin` redirect to `/account?next=...` preserving the fragment and `source`; `/account` renders the sign-in form; `/readyz` returns `{"ready":true}`; protected APIs return 401; cross-origin POST returns 403; demo/scenario routes and `/capping.webm` return 404; `/assets/contextcon/watch.html` and `audit.html` load (10 audit entries); no console errors or failed requests. Render logs since Dec 18 12:00 UTC contain no error-level entries; the free service spins down after inactivity and cold-starts on the next request.
+- Docker image (`podman build -t venturo-tech:audit .`): built with the pinned Node 24 assets stage and Python 3.12 runtime; the container runs as UID 10001. `/readyz`, `/account`, the `/inspect` redirect, `/assets/contextcon/watch.html` and `audit.html` returned 200; demo routes returned 404; protected APIs returned 401. `verify_workspace.py` passed end-to-end against the container on a disposable PostgreSQL database. Idle RSS was 43.3 MB. With an unavailable database the shell stayed ready (200), signed-out pages redirected, and login returned 503 "Account storage is unavailable. Try again shortly." without a stack trace.
+- Provider boundaries: automated checks used controlled doubles only. No live NVIDIA, Meko, AssemblyAI or Resend calls were made in this cycle; historical December 17 Render probes remain the only live connectivity evidence and are labelled as such.
+
+### Competitive comparison (first-party pages accessed 2026-12-19)
+
+Sources: [Invisible AI Production Management](https://www.invisible.ai/production/), [How It Works](https://www.invisible.ai/how-it-works/), [Security & Privacy](https://www.invisible.ai/security-privacy/), [FAQ](https://www.invisible.ai/faq/); [Retrocausal Video Traceability & Analytics](https://retrocausal.ai/video-traceability-analytics/), [Worker Privacy](https://retrocausal.ai/privacy/), [Security](https://retrocausal.ai/security/), [Cloud & On-Premise](https://retrocausal.ai/cloud-and-on-premise/); [Instrumental Digital Thread](https://instrumental.com/digital-thread/), [Product](https://instrumental.com/product/), [Security](https://instrumental.com/security/).
+
+- Source setup: Invisible AI requires proprietary 3D edge cameras (RealSense + NVIDIA chip + up to 4 TB SSD, PoE) and states 1–3 labeled examples per process variation; Retrocausal uses an edge Windows client with a cloud portal or on-prem (25+ stations minimum) and solutions engineers; Instrumental uses drop-in stations, three ingestion routes, 3–6 months of model training and specialist installation. Venturo uses a browser with a local recording, device camera or HTTPS HLS gateway; no proprietary hardware, RTSP requires a site gateway.
+- Time-linked replay and evidence retrieval: all three link video to production context (cycle/step/serial number) and offer search or comparison; Venturo offers "Replay frame" only for the attached recording and exports local TXT/CSV/JSON/print plus a Meko conversation trace. A cross-shift searchable capture store is deferred (needs retention/tenant design).
+- Alert fatigue: Invisible AI advertises configurable role/time alerts; Retrocausal and Instrumental advertise real-time detection. Venturo requires three consecutive flagged samples, 30 s voice/save cooldowns, 60 s image cooldown, 5-minute email cooldown, one incident per quiet interval and separates acknowledgment from resolution (ISA-18.2 guidance).
+- Human correction and handoff: the competitors' public pages do not demonstrate an operator correction workflow; Venturo makes local-tab labels and approved Meko memory writes explicit, never lets prior labels downgrade a fresh measurement, and exports a shift report for handoff.
+- Privacy/security: Invisible AI offers on-prem storage and one-click face blur; Retrocausal offers face blur/fixed-region pixelation, ISO 27001 policies, SSO and SIEM; Instrumental offers ITAR GovCloud and self-hosting. Venturo keeps video local by default, sends one JPEG only on explicit opt-in, and uses scrypt, hashed sessions and CSP; MFA, retention, shared quotas and independent review remain open gates.
+- Marketing claims vs demonstrated behavior: competitor ROI and deployment-time figures are marketing claims; none of the pages showed an interactive demo of correction or handoff. Venturo claims only local visual screening and makes no defect-accuracy or machine-stop claim.
+- Hardware/staffing assumptions: all three competitors assume installed cameras/stations and specialist deployment; Venturo assumes an operator browser, existing cameras/gateway and a person to review flags; it cannot run unattended.
+- Decisions: implemented D2–D3 (clear unavailable-capability answers, workspace recovery); deferred cross-shift capture search, face redaction, MFA and durable collector (gates 20–22); rejected billing/subscriptions, machine control and new surveillance capabilities.
+
+### Shift-supervisor walkthrough
+
+1. Signed out, `/inspect#assistant` redirects to `/account?next=inspect#assistant`; registration returns directly to the assistant. Empty `/dashboard` shows the three source cards and "No observations yet".
+2. In the desk, choose Recording → `capping.webm`, set threshold 5%, play and use "Capture every 2 seconds". Ten decisions appear; five cross the 5% threshold. Expanding one shows timestamp, source, zone, samples, light/detail, threshold, the plain-language reason and the route.
+3. "Explain this decision" separates the image check, prior Meko lookup and the operator label. "Replay frame" pauses at the captured time. "Record locally" marks "This tab only"; "Export report" downloads the TXT shift report; "Download summary" downloads the monitoring summary; the assistant exports CSV/JSON and opens Print/Save PDF.
+4. The assistant drafts "Connect my CCTV and notify me by voice and email if movement stops for 10 seconds" into a 10 s low-motion rule, states email is unavailable until verified and configured, and requires confirmation before arming.
+5. A second shift can retrieve only saved observations or approved Meko labels; the report separates local captures, confirmed conversations and approved writes. Time to first sustained decision was ~18.6 s of media time (about 1 s to the first sample, 2 clicks to open and explain a decision, 1 click to replay).
+
+### Open limitations
+
+- `kane-cli` 0.10.20 was installed but is not authenticated; no Kane run was executed. Local Playwright, Chromium and interactive browser checks were used instead.
+- Node 24 and Python 3.12 were not available; verification used Node 22.23.5 and Python 3.13.5. The Docker image uses Node 24 and Python 3.12 as specified.
+- System `ffmpeg` was absent; verification used the static FFmpeg binary from `imageio-ffmpeg` (n9.0.2, with libx264 and libvpx).
+- The local `.env` AMD key is unauthorized (HTTP 401); the two legacy live AMD tests therefore fail when `.env` is present and skip without it. They are outside the hosted product.
+- The free Render service spins down after inactivity (observed in Render logs) and cold-starts on the next request.
+- The 400-session browser journey suite could not be completed in this audit window on a 3-core host at load average ~29; a 64-session run covering all eight flows and eight widths completed, and the historical 400/400 run remains labelled as historical.
+
+---
+
 
 ## December 18 · 12:32–12:36 UTC · Cross-shift audit
 
@@ -135,20 +204,27 @@ No participant study or 400-concurrent-user capacity test was performed. The scr
 
 ## Repeat the desk check
 
-From the repository root in a clean Python 3.12 environment with Node 24, run the following. The script serves its own loopback instance and removes provider and operator variables from its child process.
+From the repository root in a clean Python 3.12 environment with Node 24, set `TEST_DATABASE_URL` and `DATABASE_URL` to disposable loopback PostgreSQL databases. `verify_inspection.py` and `verify_alerts.py` start their own loopback server and register throwaway accounts; `verify_workspace.py`, `verify_duration.py` and `verify_playthrough.py` expect a local production build served at `127.0.0.1:8127` with `DATABASE_URL` and private `VENTURO_ADMIN_*` values. Disable real provider side effects.
 
 ```sh
 python -m pip install -r requirements-render.txt ".[dev]" playwright pytest-cov ruff
 python -m backend.vision.fixtures
+python -m ruff check backend/api
 python -m pytest -q
 python -m playwright install chromium
-(cd frontend && npm ci && npm run build && npm test)
-python scripts/venturo_journeys.py --count 400 --workers 6 --out /tmp/venturo-results.json
-# Requires FFmpeg with libx264 and libvpx
-python scripts/verify_inspection.py --report /tmp/timed-shift.txt
+(cd frontend && npm ci && npm run build && npm run format:check && npm test)
+TEST_DATABASE_URL=postgresql://... python scripts/verify_inspection.py --report /tmp/timed-shift.txt
+TEST_DATABASE_URL=postgresql://... python scripts/verify_alerts.py
+# With a local server on 127.0.0.1:8127 using a disposable DATABASE_URL:
+python scripts/verify_workspace.py
+python scripts/verify_duration.py
+python scripts/verify_playthrough.py
+DATABASE_URL=postgresql://... python scripts/venturo_journeys.py --count 64 --workers 2 --out /tmp/venturo-results.json
 # Product navigation and accessibility against the hosted FastAPI app
 (cd frontend && npx playwright install chromium && npx playwright test)
 ```
+
+FFmpeg with libx264 and libvpx is required for `verify_inspection.py`, `verify_duration.py`, `verify_playthrough.py`, the product assistant suite and the 400-session journey run. The 400-session command (`--count 400 --workers 6`) is the historical screening soak; scale `--count` and `--workers` to the host when it is CPU-limited.
 
 ## Before a real trial
 

@@ -6,8 +6,6 @@ that the frontend's Zod schemas accept.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
-from typing import Iterable
 
 from ..scenario.loader import Scenario
 from ..sensor_evidence.builder import EvidenceBundle
@@ -199,4 +197,4 @@ def _unit_for(metric: str) -> str:
     return {"temperature": "degC", "vibration": "mm/s", "current": "A"}.get(metric, "")
 
 
-__all__ = ["event_to_payload", "analysis_to_payload"]
+__all__ = ["analysis_to_payload", "event_to_payload"]

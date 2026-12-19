@@ -137,6 +137,13 @@ export default function Account() {
       setBusy(false);
     }
   }
+  function retry() {
+    fail("");
+    reload().catch((e) => {
+      setUser(null);
+      fail(e.message || "Workspace unavailable. Reconnect and reload.");
+    });
+  }
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -166,7 +173,12 @@ export default function Account() {
       <main>
         {error && (
           <p className="vt-msg" role="alert">
-            {error}
+            {error}{" "}
+            {user === null && (
+              <button type="button" onClick={retry} disabled={busy}>
+                Retry
+              </button>
+            )}
           </p>
         )}
         {notice && (
